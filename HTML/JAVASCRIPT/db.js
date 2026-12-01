@@ -139,19 +139,17 @@ const cursos = {
     return linhas;
   },
   async criar(dados) {
-    const { nome, carga_horaria, descricao } = validarCurso(dados);
     const [resultado] = await pool.execute(
       'INSERT INTO cursos (nome, carga_horaria, descricao) VALUES (?, ?, ?)',
-      [nome, carga_horaria, descricao]
+      validarCurso(dados)
     );
     return { id: resultado.insertId };
   },
   async atualizar(dados) {
     const id = validarId(dados?.id);
-    const { nome, carga_horaria, descricao } = validarCurso(dados);
     const [resultado] = await pool.execute(
       'UPDATE cursos SET nome = ?, carga_horaria = ?, descricao = ? WHERE id = ?',
-      [nome, carga_horaria, descricao, id]
+      [...validarCurso(dados), id]
     );
     return confirmarRegistro(resultado, id, 'Curso não encontrado. Atualize a lista.');
   },
@@ -162,23 +160,40 @@ const cursos = {
 };
 
 const matriculas = {
+  async opcoes() {
+    const [[alunos], [cursos]] = await Promise.all([
+      pool.execute('SELECT id, nome FROM alunos ORDER BY nome, id'),
+      pool.execute('SELECT id, nome FROM cursos ORDER BY nome, id')
+    ]);
+    return { alunos, cursos };
+  },
   async listar() {
-    const [linhas] = await pool.execute(
-      `SELECT m.id, m.aluno_id, a.nome as aluno_nome, m.curso_id, c.nome as curso_nome, m.data_matricula
-       FROM matriculas m
-       JOIN alunos a ON m.aluno_id = a.id
-       JOIN cursos c ON m.curso_id = c.id
-       ORDER BY m.id DESC`
-    );
+    const [linhas] = await pool.execute(`
+      SELECT m.id, m.aluno_id, m.curso_id,
+             a.nome AS aluno_nome, c.nome AS curso_nome,
+             DATE_FORMAT(m.data_matricula, '%Y-%m-%d') AS data_matricula,
+             DATE_FORMAT(m.data_matricula, '%d/%m/%Y') AS data_formatada
+      FROM matriculas AS m
+      INNER JOIN alunos AS a ON a.id = m.aluno_id
+      INNER JOIN cursos AS c ON c.id = m.curso_id
+      ORDER BY m.id DESC
+    `);
     return linhas;
   },
   async criar(dados) {
-    const { aluno_id, curso_id, data_matricula } = validarMatricula(dados);
     const [resultado] = await pool.execute(
       'INSERT INTO matriculas (aluno_id, curso_id, data_matricula) VALUES (?, ?, ?)',
-      [aluno_id, curso_id, data_matricula]
+      validarMatricula(dados)
     );
     return { id: resultado.insertId };
+  },
+  async atualizar(dados) {
+    const id = validarId(dados?.id);
+    const [resultado] = await pool.execute(
+      'UPDATE matriculas SET aluno_id = ?, curso_id = ?, data_matricula = ? WHERE id = ?',
+      [...validarMatricula(dados), id]
+    );
+    return confirmarRegistro(resultado, id, 'Matrícula não encontrada. Atualize a lista.');
   },
   async excluir(id) {
     const [resultado] = await pool.execute('DELETE FROM matriculas WHERE id = ?', [validarId(id)]);
@@ -202,6 +217,36 @@ async function listarCursosParaSelect() {
 // ===== CÓDIGO DA AULA 7/8 - FIM =====
 
 // ===== CÓDIGO DA AULA 6 - INÍCIO =====
+function validarCurso(dados) {
+  const nome = texto(dados?.nome);
+  const cargaHoraria = numero(dados?.carga_horaria);
+  const descricao = texto(dados?.descricao);
+  if (!nome || nome.length > 100) {
+    erroValidacao('Informe um nome de curso de até 100 caracteres.');
+  }
+  if (!Number.isInteger(cargaHoraria) || cargaHoraria < 1 || cargaHoraria > 10000) {
+    erroValidacao('Informe uma carga horária inteira entre 1 e 10.000 horas.');
+  }
+  if (descricao.length > 200) {
+    erroValidacao('Use até 200 caracteres na descrição.');
+  }
+  return [nome, cargaHoraria, descricao];
+}
+
+function validarMatricula(dados) {
+  const alunoId = validarId(numero(dados?.aluno_id), 'Selecione um aluno.');
+  const cursoId = validarId(numero(dados?.curso_id), 'Selecione um curso.');
+  const dataMatricula = texto(dados?.data_matricula);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dataMatricula) || dataMatricula < '1000-01-01') {
+    erroValidacao('Informe uma data válida.');
+  }
+  const data = new Date(dataMatricula + 'T00:00:00Z');
+  if (Number.isNaN(data.getTime()) || data.toISOString().slice(0, 10) !== dataMatricula) {
+    erroValidacao('Informe uma data válida.');
+  }
+  return [alunoId, cursoId, dataMatricula];
+}
+
 function confirmarRegistro(resultado, id, mensagem) {
   if (!resultado.affectedRows) {
     erroValidacao(mensagem);
