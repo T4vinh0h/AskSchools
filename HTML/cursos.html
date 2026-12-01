@@ -7,7 +7,7 @@
 <title>Cadastro de cursos</title>
 <link rel="stylesheet" href="CSS/style.css">
 <script src="JAVASCRIPT/cadastro.js" defer></script>
-<script src="JAVASCRIPT/renderer_cursos.js" defer></script>
+<script src="JAVASCRIPT/cursos.js" defer></script>
 </head>
 <body>
 <main>
@@ -23,10 +23,10 @@
 <h2 id="tituloFormulario">Novo curso</h2>
 <label for="nome">Nome</label>
 <input id="nome" name="nome" type="text" maxlength="100" required>
-<label for="carga_horaria">Carga horária</label>
-<input id="carga_horaria" name="carga_horaria" type="number" min="1" required>
-<label for="descricao">Descrição</label>
-<textarea id="descricao" name="descricao" maxlength="2000" rows="3"></textarea>
+<label for="cargaHoraria">Carga horária em horas</label>
+<input id="cargaHoraria" name="carga_horaria" type="number" min="1" max="10000" step="1" required>
+<label for="descricao">Descrição (opcional)</label>
+<textarea id="descricao" name="descricao" maxlength="200" rows="2"></textarea>
 <div class="acoes">
 <button id="salvar" type="submit">Cadastrar</button>
 <button id="cancelar" type="button" class="secundario" hidden>Cancelar edição</button>
@@ -51,7 +51,7 @@
 <tr>
 <th scope="col">Código</th>
 <th scope="col">Nome</th>
-<th scope="col">Carga horária</th>
+<th scope="col">Carga horária (h)</th>
 <th scope="col">Descrição</th>
 <th scope="col">Ações</th>
 </tr>

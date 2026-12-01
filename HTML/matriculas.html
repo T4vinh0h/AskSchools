@@ -7,7 +7,7 @@
 <title>Cadastro de matrículas</title>
 <link rel="stylesheet" href="CSS/style.css">
 <script src="JAVASCRIPT/cadastro.js" defer></script>
-<script src="JAVASCRIPT/renderer_matriculas.js" defer></script>
+<script src="JAVASCRIPT/matriculas.js" defer></script>
 </head>
 <body>
 <main>
@@ -21,16 +21,16 @@
 </header>
 <form id="formulario">
 <h2 id="tituloFormulario">Nova matrícula</h2>
-<label for="aluno_id">Aluno</label>
-<select id="aluno_id" name="aluno_id" required>
+<label for="aluno">Aluno</label>
+<select id="aluno" name="aluno_id" required>
 <option value="">Selecione o aluno</option>
 </select>
-<label for="curso_id">Curso</label>
-<select id="curso_id" name="curso_id" required>
+<label for="curso">Curso</label>
+<select id="curso" name="curso_id" required>
 <option value="">Selecione o curso</option>
 </select>
-<label for="data_matricula">Data da matrícula</label>
-<input id="data_matricula" name="data_matricula" type="date" required>
+<label for="dataMatricula">Data da matrícula</label>
+<input id="dataMatricula" name="data_matricula" type="date" min="1000-01-01" max="9999-12-31" required>
 <div class="acoes">
 <button id="salvar" type="submit">Cadastrar</button>
 <button id="cancelar" type="button" class="secundario" hidden>Cancelar edição</button>
