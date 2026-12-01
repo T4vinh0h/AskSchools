@@ -23,11 +23,8 @@ function apiCadastro(pagina) {
 contextBridge.exposeInMainWorld('alunos', apiCadastro('alunos'));
 contextBridge.exposeInMainWorld('cursos', apiCadastro('cursos'));
 contextBridge.exposeInMainWorld('matriculas', {
-  listar: () => ipcRenderer.invoke('matriculas:listar'),
-  criar: dados => ipcRenderer.invoke('matriculas:criar', dados),
-  excluir: id => ipcRenderer.invoke('matriculas:excluir', id),
-  listarAlunos: () => ipcRenderer.invoke('matriculas:listarAlunos'),
-  listarCursos: () => ipcRenderer.invoke('matriculas:listarCursos')
+  ...apiCadastro('matriculas'),
+  opcoes: () => ipcRenderer.invoke('matriculas:opcoes')
 });
 
 // contextBridge.exposeInMainWorld('auth', {

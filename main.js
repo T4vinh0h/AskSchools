@@ -38,6 +38,17 @@ function mensagemErro(erro) {
 // ===== CÓDIGO DA AULA 4 - INÍCIO =====
 function respostaErro(erro, pagina) {
   console.error(`Erro em ${pagina}:`, erro.code || 'ERRO');
+  if (erro.code === 'ER_DUP_ENTRY') {
+    const mensagens = {
+      alunos: 'E-mail já cadastrado.',
+      cursos: 'Já existe um curso com este nome.',
+      matriculas: 'Este aluno já está matriculado neste curso.'
+    };
+    return { ok: false, erro: mensagens[pagina] || 'Registro duplicado.' };
+  }
+  if (erro.code === 'ER_ROW_IS_REFERENCED_2' || erro.code === 'ER_ROW_IS_REFERENCED') {
+    return { ok: false, erro: 'Não é possível excluir: existem registros vinculados.' };
+  }
   return { ok: false, erro: mensagemErro(erro) };
 }
 
@@ -126,28 +137,8 @@ function registrarCadastro(pagina, nome, cadastro) {
 registrarCadastro('alunos', 'aluno', db.alunos);
 registrarCadastro('cursos', 'curso', db.cursos);
 
-registrar('matriculas', 'listar', db.matriculas.listar);
-registrar('matriculas', 'criar', db.matriculas.criar);
-registrar('matriculas', 'excluir', async (id, evento) => {
-  if (!Number.isInteger(id) || id <= 0 || id > 4294967295) {
-    return { cancelado: true };
-  }
-  const sessaoAtual = sessao;
-  const escolha = await dialog.showMessageBox(janela, {
-    type: 'question',
-    title: 'Excluir matrícula',
-    message: `Excluir a matrícula de código ${id}?`,
-    buttons: ['Cancelar', 'Excluir'],
-    defaultId: 0,
-    cancelId: 0
-  });
-  if (escolha.response !== 1 || sessao !== sessaoAtual || !origemValida(evento, 'matriculas')) {
-    return { cancelado: true };
-  }
-  return db.matriculas.excluir(id);
-});
-registrar('matriculas', 'listarAlunos', db.listarAlunosParaSelect);
-registrar('matriculas', 'listarCursos', db.listarCursosParaSelect);
+registrarCadastro('matriculas', 'matrícula', db.matriculas);
+registrar('matriculas', 'opcoes', db.matriculas.opcoes);
 // ===== CÓDIGO DA AULA 6 - FIM =====
 
 function criarJanela() {
