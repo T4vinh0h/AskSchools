@@ -272,87 +272,6 @@ alunos.excluir = async function(id) {
 
 function fechar() { return pool.end(); }
 
-// ===== QUERIES DE DASHBOARD =====
-const dashboard = {
-  async totais() {
-    const [[alunos], [cursos], [matriculas]] = await Promise.all([
-      pool.execute('SELECT COUNT(*) as total FROM alunos'),
-      pool.execute('SELECT COUNT(*) as total FROM cursos'),
-      pool.execute('SELECT COUNT(*) as total FROM matriculas')
-    ]);
-    return {
-      alunos: alunos[0].total,
-      cursos: cursos[0].total,
-      matriculas: matriculas[0].total
-    };
-  },
-  async matriculasPorCurso() {
-    const [linhas] = await pool.execute(`
-      SELECT c.id, c.nome as curso_nome, COUNT(m.id) as total_matriculas
-      FROM cursos c
-      LEFT JOIN matriculas m ON c.id = m.curso_id
-      GROUP BY c.id, c.nome
-      ORDER BY total_matriculas DESC
-    `);
-    return linhas;
-  },
-  async alunosSemMatricula() {
-    const [linhas] = await pool.execute(`
-      SELECT a.id, a.nome
-      FROM alunos a
-      LEFT JOIN matriculas m ON a.id = m.aluno_id
-      WHERE m.id IS NULL
-      ORDER BY a.nome
-    `);
-    return linhas;
-  },
-  async cursosSemAlunos() {
-    const [linhas] = await pool.execute(`
-      SELECT c.id, c.nome
-      FROM cursos c
-      LEFT JOIN matriculas m ON c.id = m.curso_id
-      WHERE m.id IS NULL
-      ORDER BY c.nome
-    `);
-    return linhas;
-  },
-  async buscarMatriculas(nome = '', cursoId = null) {
-    let query = `
-      SELECT m.id, a.id as aluno_id, a.nome as aluno_nome, c.nome as curso_nome,
-             DATE_FORMAT(m.data_matricula, '%d/%m/%Y') as data_formatada
-      FROM matriculas m
-      INNER JOIN alunos a ON m.aluno_id = a.id
-      INNER JOIN cursos c ON m.curso_id = c.id
-    `;
-    const params = [];
-    const conditions = [];
-    if (nome) {
-      conditions.push('a.nome LIKE ?');
-      params.push(`%${nome}%`);
-    }
-    if (cursoId) {
-      conditions.push('c.id = ?');
-      params.push(cursoId);
-    }
-    if (conditions.length) {
-      query += ' WHERE ' + conditions.join(' AND ');
-    }
-    query += ' ORDER BY a.nome';
-    const [linhas] = await pool.execute(query, params);
-    return linhas;
-  },
-  async ocupacaoPorCurso() {
-    const [linhas] = await pool.execute(`
-      SELECT c.id, c.nome, COUNT(m.id) as ocupadas, 50 as vagas_oferecidas
-      FROM cursos c
-      LEFT JOIN matriculas m ON c.id = m.curso_id
-      GROUP BY c.id, c.nome
-      ORDER BY ocupadas DESC
-    `);
-    return linhas;
-  }
-};
-
 // ===== CÓDIGO ATUAL (COMENTADO - ATIVIDADE 4) =====
 // Funções para cursos
 // function validarCurso(dados) {
@@ -467,6 +386,5 @@ module.exports = {
   matriculas,
   listarAlunosParaSelect,
   listarCursosParaSelect,
-  dashboard,
   fechar
 };

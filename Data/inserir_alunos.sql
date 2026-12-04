@@ -1,65 +1,14 @@
--- ============================================================
--- SCRIPT COMPLETO DO SISTEMA ACADÊMICO
--- Banco de dados, tabelas, alunos, cursos e matrículas
--- ============================================================
-
--- 1. CRIAÇÃO DO BANCO DE DADOS
-CREATE DATABASE IF NOT EXISTS escola_electron_simples
-CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE escola_electron_simples;
 
--- 2. CRIAÇÃO DAS TABELAS
-DROP TABLE IF EXISTS matriculas;
-DROP TABLE IF EXISTS cursos;
 DROP TABLE IF EXISTS alunos;
-DROP TABLE IF EXISTS usuarios;
-
-CREATE TABLE usuarios (
-  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  usuario VARCHAR(100) NOT NULL UNIQUE,
-  senha CHAR(32) NOT NULL
-) ENGINE = InnoDB;
 
 CREATE TABLE alunos (
-  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  nome VARCHAR(100) NOT NULL,
-  email VARCHAR(150) NOT NULL UNIQUE,
-  telefone VARCHAR(20) NOT NULL DEFAULT ''
+id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+nome VARCHAR(100) NOT NULL,
+email VARCHAR(150) NOT NULL UNIQUE,
+telefone VARCHAR(20) NOT NULL DEFAULT ''
 ) ENGINE = InnoDB;
 
-CREATE TABLE cursos (
-  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  nome VARCHAR(100) NOT NULL UNIQUE,
-  carga_horaria INT UNSIGNED NOT NULL,
-  descricao VARCHAR(2000) NOT NULL DEFAULT ''
-) ENGINE = InnoDB;
-
-CREATE TABLE matriculas (
-  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  aluno_id INT UNSIGNED NOT NULL,
-  curso_id INT UNSIGNED NOT NULL,
-  data_matricula DATE NOT NULL,
-  CONSTRAINT uq_matricula_aluno_curso UNIQUE (aluno_id, curso_id),
-  CONSTRAINT Fk_matriculas_aluno FOREIGN KEY (aluno_id)
-  REFERENCES alunos (id) ON DELETE RESTRICT,
-  CONSTRAINT Fk_matriculas_curso FOREIGN KEY (curso_id)
-  REFERENCES cursos (id) ON DELETE RESTRICT
-) ENGINE = InnoDB;
-
--- 3. USUÁRIO ADMIN
-INSERT INTO usuarios (usuario, senha)
-VALUES ('admin', MD5('Aula#123'))
-ON DUPLICATE KEY UPDATE id = id;
-
--- 4. CRIAÇÃO DO USUÁRIO DO BANCO E PERMISSÕES
-CREATE USER IF NOT EXISTS 'escola_app'@'localhost'
-IDENTIFIED BY 'EscolaDB#2026!';
-GRANT SELECT ON escola_electron_simples.usuarios TO 'escola_app'@'localhost';
-GRANT SELECT, INSERT, UPDATE, DELETE ON escola_electron_simples.alunos TO 'escola_app'@'localhost';
-GRANT SELECT, INSERT, UPDATE, DELETE ON escola_electron_simples.cursos TO 'escola_app'@'localhost';
-GRANT SELECT, INSERT, UPDATE, DELETE ON escola_electron_simples.matriculas TO 'escola_app'@'localhost';
-
--- 5. INSERÇÃO DE ALUNOS (192 alunos)
 INSERT INTO alunos (nome, email, telefone) VALUES
 ('Ana Silva', 'ana.silva@email.com', '11987654321'),
 ('Bruno Santos', 'bruno.santos@email.com', '11987654322'),
@@ -242,101 +191,5 @@ INSERT INTO alunos (nome, email, telefone) VALUES
 ('Yuri Alberto', 'yuri.alberto@email.com', '11987654499'),
 ('Ze Roberto', 'ze.roberto@email.com', '11987654500');
 
--- 6. INSERÇÃO DE CURSOS (13 cursos)
-INSERT IGNORE INTO cursos (nome, carga_horaria, descricao) VALUES
-('Desenvolvimento de Sistemas', 100, 'O Técnico em Desenvolvimento de Sistemas do Senac-RS é uma formação profissionalizante voltada para capacitar estudantes a criar, testar e manter softwares completos.'),
-('Análise e Desenvolvimento de Sistemas', 1200, 'Formação para análise, projeto, desenvolvimento e manutenção de sistemas de informação.'),
-('Ciência da Computação', 3200, 'Bacharelado focado em fundamentos teóricos e práticos da computação e algoritmos.'),
-('Engenharia de Software', 3600, 'Formação para projetar, construir e gerenciar sistemas de software complexos.'),
-('Banco de Dados', 400, 'Curso técnico em modelagem, administração e otimização de bancos de dados.'),
-('Redes de Computadores', 400, 'Formação em infraestrutura, protocolos e segurança de redes de computadores.'),
-('Segurança da Informação', 400, 'Curso sobre proteção de dados, criptografia e auditoria de sistemas.'),
-('Inteligência Artificial', 400, 'Estudo de machine learning, redes neurais e aplicações de IA.'),
-('Desenvolvimento Web', 600, 'Curso prático de front-end e back-end para aplicações web modernas.'),
-('Desenvolvimento Mobile', 600, 'Criação de aplicativos para Android e iOS com frameworks modernos.'),
-('DevOps', 400, 'Automação de deploy, integração contínua e infraestrutura como código.'),
-('Cibersegurança', 400, 'Defesa contra ataques cibernéticos, pentest e resposta a incidentes.'),
-('Análise de Dados', 600, 'Coleta, tratamento e visualização de dados para tomada de decisão.');
-
--- 7. INSERÇÃO DE MATRÍCULAS (explícitas)
--- Bruno (id 2) vinculado ao curso 1
-INSERT IGNORE INTO matriculas (aluno_id, curso_id, data_matricula)
-VALUES (2, 1, '2026-01-15');
-
--- Demais alunos distribuídos nos cursos 2 a 13
-INSERT IGNORE INTO matriculas (aluno_id, curso_id, data_matricula) VALUES
-(1, 2, '2026-01-15'), (3, 3, '2026-01-15'), (4, 4, '2026-01-15'), (5, 5, '2026-01-15'),
-(6, 6, '2026-01-15'), (7, 7, '2026-01-15'), (8, 8, '2026-01-15'), (9, 9, '2026-01-15'),
-(10, 10, '2026-01-15'), (11, 11, '2026-01-15'), (12, 12, '2026-01-15'), (13, 13, '2026-01-15'),
-(14, 2, '2026-01-15'), (15, 3, '2026-01-15'), (16, 4, '2026-01-15'), (17, 5, '2026-01-15'),
-(18, 6, '2026-01-15'), (19, 7, '2026-01-15'), (20, 8, '2026-01-15'), (21, 9, '2026-01-15'),
-(22, 10, '2026-01-15'), (23, 11, '2026-01-15'), (24, 12, '2026-01-15'), (25, 13, '2026-01-15'),
-(26, 2, '2026-01-15'), (27, 3, '2026-01-15'), (28, 4, '2026-01-15'), (29, 5, '2026-01-15'),
-(30, 6, '2026-01-15'), (31, 7, '2026-01-15'), (32, 8, '2026-01-15'), (33, 9, '2026-01-15'),
-(34, 10, '2026-01-15'), (35, 11, '2026-01-15'), (36, 12, '2026-01-15'), (37, 13, '2026-01-15'),
-(38, 2, '2026-01-15'), (39, 3, '2026-01-15'), (40, 4, '2026-01-15'), (41, 5, '2026-01-15'),
-(42, 6, '2026-01-15'), (43, 7, '2026-01-15'), (44, 8, '2026-01-15'), (45, 9, '2026-01-15'),
-(46, 10, '2026-01-15'), (47, 11, '2026-01-15'), (48, 12, '2026-01-15'), (49, 13, '2026-01-15'),
-(50, 2, '2026-01-15'), (51, 3, '2026-01-15'), (52, 4, '2026-01-15'), (53, 5, '2026-01-15'),
-(54, 6, '2026-01-15'), (55, 7, '2026-01-15'), (56, 8, '2026-01-15'), (57, 9, '2026-01-15'),
-(58, 10, '2026-01-15'), (59, 11, '2026-01-15'), (60, 12, '2026-01-15'), (61, 13, '2026-01-15'),
-(62, 2, '2026-01-15'), (63, 3, '2026-01-15'), (64, 4, '2026-01-15'), (65, 5, '2026-01-15'),
-(66, 6, '2026-01-15'), (67, 7, '2026-01-15'), (68, 8, '2026-01-15'), (69, 9, '2026-01-15'),
-(70, 10, '2026-01-15'), (71, 11, '2026-01-15'), (72, 12, '2026-01-15'), (73, 13, '2026-01-15'),
-(74, 2, '2026-01-15'), (75, 3, '2026-01-15'), (76, 4, '2026-01-15'), (77, 5, '2026-01-15'),
-(78, 6, '2026-01-15'), (79, 7, '2026-01-15'), (80, 8, '2026-01-15'), (81, 9, '2026-01-15'),
-(82, 10, '2026-01-15'), (83, 11, '2026-01-15'), (84, 12, '2026-01-15'), (85, 13, '2026-01-15'),
-(86, 2, '2026-01-15'), (87, 3, '2026-01-15'), (88, 4, '2026-01-15'), (89, 5, '2026-01-15'),
-(90, 6, '2026-01-15'), (91, 7, '2026-01-15'), (92, 8, '2026-01-15'), (93, 9, '2026-01-15'),
-(94, 10, '2026-01-15'), (95, 11, '2026-01-15'), (96, 12, '2026-01-15'), (97, 13, '2026-01-15'),
-(98, 2, '2026-01-15'), (99, 3, '2026-01-15'), (100, 4, '2026-01-15'), (101, 5, '2026-01-15'),
-(102, 6, '2026-01-15'), (103, 7, '2026-01-15'), (104, 8, '2026-01-15'), (105, 9, '2026-01-15'),
-(106, 10, '2026-01-15'), (107, 11, '2026-01-15'), (108, 12, '2026-01-15'), (109, 13, '2026-01-15'),
-(110, 2, '2026-01-15'), (111, 3, '2026-01-15'), (112, 4, '2026-01-15'), (113, 5, '2026-01-15'),
-(114, 6, '2026-01-15'), (115, 7, '2026-01-15'), (116, 8, '2026-01-15'), (117, 9, '2026-01-15'),
-(118, 10, '2026-01-15'), (119, 11, '2026-01-15'), (120, 12, '2026-01-15'), (121, 13, '2026-01-15'),
-(122, 2, '2026-01-15'), (123, 3, '2026-01-15'), (124, 4, '2026-01-15'), (125, 5, '2026-01-15'),
-(126, 6, '2026-01-15'), (127, 7, '2026-01-15'), (128, 8, '2026-01-15'), (129, 9, '2026-01-15'),
-(130, 10, '2026-01-15'), (131, 11, '2026-01-15'), (132, 12, '2026-01-15'), (133, 13, '2026-01-15'),
-(134, 2, '2026-01-15'), (135, 3, '2026-01-15'), (136, 4, '2026-01-15'), (137, 5, '2026-01-15'),
-(138, 6, '2026-01-15'), (139, 7, '2026-01-15'), (140, 8, '2026-01-15'), (141, 9, '2026-01-15'),
-(142, 10, '2026-01-15'), (143, 11, '2026-01-15'), (144, 12, '2026-01-15'), (145, 13, '2026-01-15'),
-(146, 2, '2026-01-15'), (147, 3, '2026-01-15'), (148, 4, '2026-01-15'), (149, 5, '2026-01-15'),
-(150, 6, '2026-01-15'), (151, 7, '2026-01-15'), (152, 8, '2026-01-15'), (153, 9, '2026-01-15'),
-(154, 10, '2026-01-15'), (155, 11, '2026-01-15'), (156, 12, '2026-01-15'), (157, 13, '2026-01-15'),
-(158, 2, '2026-01-15'), (159, 3, '2026-01-15'), (160, 4, '2026-01-15'), (161, 5, '2026-01-15'),
-(162, 6, '2026-01-15'), (163, 7, '2026-01-15'), (164, 8, '2026-01-15'), (165, 9, '2026-01-15'),
-(166, 10, '2026-01-15'), (167, 11, '2026-01-15'), (168, 12, '2026-01-15'), (169, 13, '2026-01-15'),
-(170, 2, '2026-01-15'), (171, 3, '2026-01-15'), (172, 4, '2026-01-15'), (173, 5, '2026-01-15'),
-(174, 6, '2026-01-15'), (175, 7, '2026-01-15'), (176, 8, '2026-01-15'), (177, 9, '2026-01-15'),
-(178, 10, '2026-01-15'), (179, 11, '2026-01-15'), (180, 12, '2026-01-15'), (181, 13, '2026-01-15'),
-(182, 2, '2026-01-15'), (183, 3, '2026-01-15'), (184, 4, '2026-01-15'), (185, 5, '2026-01-15'),
-(186, 6, '2026-01-15'), (187, 7, '2026-01-15'), (188, 8, '2026-01-15'), (189, 9, '2026-01-15'),
-(190, 10, '2026-01-15'), (191, 11, '2026-01-15'), (192, 12, '2026-01-15');
-
--- 8. VERIFICAÇÃO DE DADOS
-SELECT '=== TOTAIS ===' AS info;
-SELECT 
-    (SELECT COUNT(*) FROM alunos) AS total_alunos,
-    (SELECT COUNT(*) FROM cursos) AS total_cursos,
-    (SELECT COUNT(*) FROM matriculas) AS total_matriculas;
-
-SELECT '=== MATRÍCULAS POR CURSO ===' AS info;
-SELECT curso_id, COUNT(*) AS total_alunos
-FROM matriculas
-GROUP BY curso_id
-ORDER BY curso_id;
-
-SELECT '=== ALUNOS SEM MATRÍCULA ===' AS info;
-SELECT a.id, a.nome
-FROM alunos a
-LEFT JOIN matriculas m ON a.id = m.aluno_id
-WHERE m.id IS NULL
-ORDER BY a.nome;
-
-SELECT '=== CURSOS SEM ALUNOS ===' AS info;
-SELECT c.id, c.nome
-FROM cursos c
-LEFT JOIN matriculas m ON c.id = m.curso_id
-WHERE m.id IS NULL
-ORDER BY c.nome;
+SELECT COUNT(*) as total_alunos FROM alunos;
+SELECT * FROM alunos ORDER BY nome ASC LIMIT 10;
