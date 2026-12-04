@@ -8,7 +8,8 @@ contextBridge.exposeInMainWorld('auth', {
 
 contextBridge.exposeInMainWorld('menu', {
   abrir: destino => ipcRenderer.send('menu:abrir', destino),
-  inicio: () => ipcRenderer.send('menu:inicio')
+  inicio: () => ipcRenderer.send('menu:inicio'),
+  voltar: () => ipcRenderer.send('menu:inicio')
 });
 
 function apiCadastro(pagina) {
@@ -25,6 +26,15 @@ contextBridge.exposeInMainWorld('cursos', apiCadastro('cursos'));
 contextBridge.exposeInMainWorld('matriculas', {
   ...apiCadastro('matriculas'),
   opcoes: () => ipcRenderer.invoke('matriculas:opcoes')
+});
+
+contextBridge.exposeInMainWorld('dashboard', {
+  totais: () => ipcRenderer.invoke('dashboard:totais'),
+  matriculasPorCurso: () => ipcRenderer.invoke('dashboard:matriculasPorCurso'),
+  alunosSemMatricula: () => ipcRenderer.invoke('dashboard:alunosSemMatricula'),
+  cursosSemAlunos: () => ipcRenderer.invoke('dashboard:cursosSemAlunos'),
+  buscarMatriculas: (nome, cursoId) => ipcRenderer.invoke('dashboard:buscarMatriculas', { nome, cursoId }),
+  ocupacaoPorCurso: () => ipcRenderer.invoke('dashboard:ocupacaoPorCurso')
 });
 
 // contextBridge.exposeInMainWorld('auth', {

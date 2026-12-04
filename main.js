@@ -7,13 +7,16 @@ const paginas = {
   principal: pathToFileURL(path.join(__dirname, 'HTML/principal.html')).href,
   alunos: pathToFileURL(path.join(__dirname, 'HTML/alunos.html')).href,
   cursos: pathToFileURL(path.join(__dirname, 'HTML/cursos.html')).href,
-  matriculas: pathToFileURL(path.join(__dirname, 'HTML/matriculas.html')).href
+  matriculas: pathToFileURL(path.join(__dirname, 'HTML/matriculas.html')).href,
+  indicadores: pathToFileURL(path.join(__dirname, 'HTML/indicadores.html')).href,
+  pesquisas_filtros: pathToFileURL(path.join(__dirname, 'HTML/pesquisas_filtros.html')).href,
+  gestao_vagas: pathToFileURL(path.join(__dirname, 'HTML/gestao_vagas.html')).href
 };
 let janela;
 let sessao = null;
 
 // ===== CÓDIGO DA AULA 4 - INÍCIO =====
-const cadastros = ['alunos', 'cursos', 'matriculas'];
+const cadastros = ['alunos', 'cursos', 'matriculas', 'indicadores', 'pesquisas_filtros', 'gestao_vagas'];
 // ===== CÓDIGO DA AULA 4 - FIM =====
 
 function origemValida(evento, pagina) {
@@ -22,7 +25,8 @@ function origemValida(evento, pagina) {
   if (!evento.senderFrame || evento.senderFrame !== janela.webContents.mainFrame) return false;
   const urlEsperada = paginas[pagina];
   if (!urlEsperada) return false;
-  return evento.senderFrame.url === urlEsperada;
+  const urlAtual = evento.senderFrame.url;
+  return urlAtual === urlEsperada || urlAtual.startsWith(urlEsperada);
 }
 
 function mensagemErro(erro) {
@@ -92,7 +96,7 @@ ipcMain.on('menu:abrir', (evento, destino) => {
 });
 
 ipcMain.on('menu:inicio', evento => {
-  if (sessao && cadastros.some(pagina => origemValida(evento, pagina))) {
+  if (sessao && (origemValida(evento, 'principal') || cadastros.some(pagina => origemValida(evento, pagina)))) {
     abrirTela('principal');
   }
 });
@@ -140,6 +144,61 @@ registrarCadastro('cursos', 'curso', db.cursos);
 registrarCadastro('matriculas', 'matrícula', db.matriculas);
 registrar('matriculas', 'opcoes', db.matriculas.opcoes);
 // ===== CÓDIGO DA AULA 6 - FIM =====
+
+// ===== DASHBOARD HANDLERS =====
+ipcMain.handle('dashboard:totais', async (evento) => {
+  if (!sessao) return { ok: false, erro: 'Não autenticado.' };
+  try {
+    return { ok: true, dados: await db.dashboard.totais() };
+  } catch (erro) {
+    return respostaErro(erro, 'dashboard');
+  }
+});
+
+ipcMain.handle('dashboard:matriculasPorCurso', async (evento) => {
+  if (!sessao) return { ok: false, erro: 'Não autenticado.' };
+  try {
+    return { ok: true, dados: await db.dashboard.matriculasPorCurso() };
+  } catch (erro) {
+    return respostaErro(erro, 'dashboard');
+  }
+});
+
+ipcMain.handle('dashboard:alunosSemMatricula', async (evento) => {
+  if (!sessao) return { ok: false, erro: 'Não autenticado.' };
+  try {
+    return { ok: true, dados: await db.dashboard.alunosSemMatricula() };
+  } catch (erro) {
+    return respostaErro(erro, 'dashboard');
+  }
+});
+
+ipcMain.handle('dashboard:cursosSemAlunos', async (evento) => {
+  if (!sessao) return { ok: false, erro: 'Não autenticado.' };
+  try {
+    return { ok: true, dados: await db.dashboard.cursosSemAlunos() };
+  } catch (erro) {
+    return respostaErro(erro, 'dashboard');
+  }
+});
+
+ipcMain.handle('dashboard:buscarMatriculas', async (evento, dados) => {
+  if (!sessao) return { ok: false, erro: 'Não autenticado.' };
+  try {
+    return { ok: true, dados: await db.dashboard.buscarMatriculas(dados.nome, dados.cursoId) };
+  } catch (erro) {
+    return respostaErro(erro, 'dashboard');
+  }
+});
+
+ipcMain.handle('dashboard:ocupacaoPorCurso', async (evento) => {
+  if (!sessao) return { ok: false, erro: 'Não autenticado.' };
+  try {
+    return { ok: true, dados: await db.dashboard.ocupacaoPorCurso() };
+  } catch (erro) {
+    return respostaErro(erro, 'dashboard');
+  }
+});
 
 function criarJanela() {
   sessao = null;
