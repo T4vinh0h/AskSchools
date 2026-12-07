@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Analytics</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: #F8F9FA;
+            min-height: 100vh;
+            padding: 40px;
+        }
+
+        .dashboard-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        /* Left Section - KPI Cards Grid */
+        .kpi-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            grid-template-rows: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .kpi-card {
+            border-radius: 12px;
+            padding: 24px;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 180px;
+        }
+
+        .kpi-card.orange {
+            background: linear-gradient(135deg, #FB6340 0%, #F97316 100%);
+        }
+
+        .kpi-card.dark {
+            background-color: #212529;
+        }
+
+        .kpi-icon {
+            width: 48px;
+            height: 48px;
+            background-color: #FFFFFF;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            color: #212529;
+        }
+
+        .kpi-card.orange .kpi-icon {
+            color: #FB6340;
+        }
+
+        .kpi-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+        }
+
+        .kpi-value {
+            font-size: 48px;
+            font-weight: 700;
+            color: #FFFFFF;
+            line-height: 1;
+        }
+
+        .kpi-label {
+            font-size: 14px;
+            font-weight: 400;
+            color: rgba(255, 255, 255, 0.8);
+            margin-top: 8px;
+        }
+
+        .kpi-change {
+            font-size: 16px;
+            font-weight: 600;
+            color: #FFFFFF;
+            text-align: right;
+        }
+
+        /* Right Section - Reviews Panel */
+        .reviews-section {
+            background-color: #FFFFFF;
+            border-radius: 12px;
+            padding: 32px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .reviews-title {
+            font-size: 24px;
+            font-weight: 600;
+            color: #212529;
+            margin-bottom: 32px;
+        }
+
+        .review-item {
+            margin-bottom: 24px;
+        }
+
+        .review-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .review-label {
+            font-size: 14px;
+            font-weight: 500;
+            color: #6C757D;
+        }
+
+        .review-percentage {
+            font-size: 14px;
+            font-weight: 600;
+            color: #212529;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background-color: #E9ECEF;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #FB6340 0%, #F97316 100%);
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+
+        .reviews-footer {
+            margin-top: auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 24px;
+            border-top: 1px solid #E9ECEF;
+        }
+
+        .reviews-stats {
+            font-size: 14px;
+            color: #6C757D;
+            max-width: 60%;
+        }
+
+        .reviews-stats strong {
+            color: #212529;
+            font-weight: 600;
+        }
+
+        .view-reviews-btn {
+            background-color: #212529;
+            color: #FFFFFF;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .view-reviews-btn:hover {
+            background-color: #343A40;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .dashboard-container {
+                grid-template-columns: 1fr;
+            }
+
+            .kpi-section {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 20px;
+            }
+
+            .kpi-section {
+                grid-template-columns: 1fr;
+            }
+
+            .kpi-card {
+                min-height: 150px;
+            }
+
+            .kpi-value {
+                font-size: 36px;
+            }
+
+            .reviews-footer {
+                flex-direction: column;
+                gap: 16px;
+                align-items: flex-start;
+            }
+
+            .reviews-stats {
+                max-width: 100%;
+            }
+
+            .view-reviews-btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Left Section - KPI Cards -->
+        <div class="kpi-section">
+            <!-- Users Active - Orange Card -->
+            <div class="kpi-card orange">
+                <div class="kpi-icon">
+                    <i class="fas fa-user"></i>
+                </div>
+                <div class="kpi-content">
+                    <div>
+                        <div class="kpi-value">1600</div>
+                        <div class="kpi-label">Users Active</div>
+                    </div>
+                    <div class="kpi-change">+55%</div>
+                </div>
+            </div>
+
+            <!-- Click Events - Dark Card -->
+            <div class="kpi-card dark">
+                <div class="kpi-icon">
+                    <i class="fas fa-hand-pointer"></i>
+                </div>
+                <div class="kpi-content">
+                    <div>
+                        <div class="kpi-value">357</div>
+                        <div class="kpi-label">Click Events</div>
+                    </div>
+                    <div class="kpi-change">+124%</div>
+                </div>
+            </div>
+
+            <!-- Purchases - Dark Card -->
+            <div class="kpi-card dark">
+                <div class="kpi-icon">
+                    <i class="fas fa-shopping-cart"></i>
+                </div>
+                <div class="kpi-content">
+                    <div>
+                        <div class="kpi-value">2300</div>
+                        <div class="kpi-label">Purchases</div>
+                    </div>
+                    <div class="kpi-change">+15%</div>
+                </div>
+            </div>
+
+            <!-- Likes - Dark Card -->
+            <div class="kpi-card dark">
+                <div class="kpi-icon">
+                    <i class="fas fa-thumbs-up"></i>
+                </div>
+                <div class="kpi-content">
+                    <div>
+                        <div class="kpi-value">940</div>
+                        <div class="kpi-label">Likes</div>
+                    </div>
+                    <div class="kpi-change">+90%</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Section - Reviews Panel -->
+        <div class="reviews-section">
+            <h2 class="reviews-title">Reviews</h2>
+
+            <!-- Positive Reviews -->
+            <div class="review-item">
+                <div class="review-header">
+                    <span class="review-label">Positive Reviews</span>
+                    <span class="review-percentage">80%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: 80%;"></div>
+                </div>
+            </div>
+
+            <!-- Neutral Reviews -->
+            <div class="review-item">
+                <div class="review-header">
+                    <span class="review-label">Neutral Reviews</span>
+                    <span class="review-percentage">17%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: 17%;"></div>
+                </div>
+            </div>
+
+            <!-- Negative Reviews -->
+            <div class="review-item">
+                <div class="review-header">
+                    <span class="review-label">Negative Reviews</span>
+                    <span class="review-percentage">3%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: 3%;"></div>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="reviews-footer">
+                <p class="reviews-stats">
+                    More than <strong>1,500,000</strong> developers used Creative Tim's products and over <strong>700,000</strong> projects were created.
+                </p>
+                <button class="view-reviews-btn">View all reviews</button>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

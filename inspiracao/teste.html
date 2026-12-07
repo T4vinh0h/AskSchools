@@ -1,0 +1,944 @@
+<html lang="en" class="perfect-scrollbar-on"><head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <meta name="agent:instructions" content="Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown."><meta name="agent:endpoint" content="https://demos.creative-tim.com/.well-known/search?q={query}"><meta name="agent:method" content="GET"><meta name="agent:documentation" content="https://developers.cloudflare.com/ai-search/how-to/search-for-agents/"><link rel="apple-touch-icon" sizes="76x76" href="../assets/img/apple-icon.png">
+  <link rel="icon" type="image/png" href="../assets/img/favicon.png">
+  <link rel="stylesheet" href="teste.css">
+  <title>
+    Black Dashboard by Creative Tim
+  </title>
+  <!-- Extra details for Live View on GitHub Pages -->
+  <!-- Canonical SEO -->
+  <link rel="canonical" href="https://www.creative-tim.com/product/black-dashboard">
+  <!--  Social tags      -->
+  <meta name="keywords" content="creative tim, html dashboard, html css dashboard, web dashboard, bootstrap 4 dashboard, bootstrap 4, css3 dashboard, bootstrap 4 admin, Black dashboard bootstrap 4 dashboard, frontend, responsive bootstrap 4 dashboard, free dashboard, free admin dashboard, free bootstrap 4 admin dashboard">
+  <meta name="description" content="Black Dashboard is a beautiful Bootstrap 4 admin dashboard with a large number of components, designed to look beautiful and organized. If you are looking for a tool to manage and visualize data about your business, this dashboard is the thing for you.">
+  <!-- Schema.org markup for Google+ -->
+  <meta itemprop="name" content="Black Dashboard by Creative Tim">
+  <meta itemprop="description" content="Black Dashboard is a beautiful Bootstrap 4 admin dashboard with a large number of components, designed to look beautiful and organized. If you are looking for a tool to manage and visualize data about your business, this dashboard is the thing for you.">
+  <meta itemprop="image" content="https://s3.amazonaws.com/creativetim_bucket/products/93/original/opt_bd_thumbnail.jpg">
+  <!-- Twitter Card data -->
+  <meta name="twitter:card" content="product">
+  <meta name="twitter:site" content="@creativetim">
+  <meta name="twitter:title" content="Black Dashboard by Creative Tim">
+  <meta name="twitter:description" content="Black Dashboard is a beautiful Bootstrap 4 admin dashboard with a large number of components, designed to look beautiful and organized. If you are looking for a tool to manage and visualize data about your business, this dashboard is the thing for you.">
+  <meta name="twitter:creator" content="@creativetim">
+  <meta name="twitter:image" content="https://s3.amazonaws.com/creativetim_bucket/products/93/original/opt_bd_thumbnail.jpg">
+  <!-- Open Graph data -->
+  <meta property="fb:app_id" content="655968634437471">
+  <meta property="og:title" content="Black Dashboard by Creative Tim">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="http://demos.creative-tim.com/black-dashboard/examples/dashboard.html">
+  <meta property="og:image" content="https://s3.amazonaws.com/creativetim_bucket/products/93/original/opt_bd_thumbnail.jpg">
+  <meta property="og:description" content="Black Dashboard is a beautiful Bootstrap 4 admin dashboard with a large number of components, designed to look beautiful and organized. If you are looking for a tool to manage and visualize data about your business, this dashboard is the thing for you.">
+  <meta property="og:site_name" content="Creative Tim">
+  <!--  -->
+  <!--     Fonts and icons     -->
+  <link href="https://fonts.googleapis.com/css?family=Poppins:200,300,400,600,700,800" rel="stylesheet">
+  <link href="https://use.fontawesome.com/releases/v5.0.6/css/all.css" rel="stylesheet">
+  <!-- Nucleo Icons -->
+  <link href="../assets/css/nucleo-icons.css" rel="stylesheet">
+  <!-- CSS Files -->
+  <link href="../assets/css/black-dashboard.min.css?v=1.0.0" rel="stylesheet">
+  <!-- CSS Just for demo purpose, don't include it in your project -->
+  <link href="../assets/demo/demo.css" rel="stylesheet">
+  <!-- Google Tag Manager -->
+  <script src="https://ct.pinterest.com/static/ct/token_create.js"></script><script async="" src="https://scripts.clarity.ms/0.8.81-beta/clarity.js"></script><script type="text/javascript" async="" src="https://www.googletagmanager.com/gtag/js?id=G-ZF0KSVVM14&amp;cx=c&amp;_slc=1"></script><script async="" src="https://s.pinimg.com/ct/lib/main.24b92102.js"></script><script type="text/javascript" async="" src="https://www.clarity.ms/tag/u0t3hpfw7z?ref=gtm"></script><script type="text/javascript" async="" src="https://s.pinimg.com/ct/core.js"></script><script type="text/javascript" async="" src="https://www.google-analytics.com/analytics.js"></script><script type="text/javascript" async="" src="https://www.googletagmanager.com/gtag/js?id=G-LMRL06STSS&amp;cx=c&amp;gtm=4e6c30"></script><script src="https://connect.facebook.net/signals/config/111649226022273?v=2.9.442&amp;r=stable&amp;domain=demos.creative-tim.com&amp;hme=c97a47f1e76c62dde8dda24b5deedf53964e725149daf3171ca373767bd2e783&amp;ex_m=119%2C243%2C172%2C27%2C82%2C83%2C163%2C78%2C77%2C11%2C182%2C102%2C20%2C154%2C142%2C46%2C85%2C90%2C184%2C111%2C150%2C177%2C8%2C4%2C5%2C7%2C6%2C3%2C103%2C116%2C162%2C72%2C186%2C110%2C185%2C212%2C264%2C37%2C84%2C285%2C284%2C283%2C14%2C25%2C28%2C40%2C62%2C118%2C68%2C10%2C73%2C112%2C113%2C114%2C120%2C145%2C38%2C36%2C147%2C148%2C149%2C144%2C143%2C173%2C86%2C176%2C174%2C175%2C57%2C69%2C67%2C138%2C19%2C180%2C52%2C336%2C337%2C338%2C335%2C32%2C17%2C31%2C18%2C33%2C34%2C35%2C55%2C164%2C87%2C127%2C22%2C24%2C51%2C47%2C49%2C48%2C95%2C104%2C108%2C125%2C161%2C165%2C53%2C126%2C29%2C26%2C134%2C79%2C43%2C167%2C166%2C168%2C158%2C156%2C30%2C42%2C66%2C124%2C179%2C80%2C21%2C129%2C93%2C76%2C23%2C97%2C98%2C131%2C96%2C152%2C151%2C155%2C109%2C178%2C181%2C41%2C352%2C354%2C375%2C257%2C239%2C70%2C240%2C238%2C378%2C369%2C59%2C258%2C122%2C146%2C92%2C136%2C61%2C54%2C56%2C128%2C135%2C141%2C140%2C65%2C74%2C169%2C88%2C89%2C130%2C44%2C39%2C60%2C63%2C115%2C183%2C1%2C139%2C16%2C137%2C12%2C2%2C64%2C105%2C15%2C75%2C71%2C133%2C101%2C100%2C188%2C189%2C106%2C107%2C9%2C117%2C187%2C58%2C159%2C99%2C91%2C81%2C132%2C121%2C170%2C50%2C160%2C0%2C94%2C153%2C157%2C171%2C45%2C123%2C13%2C190" async=""></script><script async="" src="//connect.facebook.net/en_US/fbevents.js"></script><script async="" src="https://www.googletagmanager.com/gtm.js?id=GTM-NKDMSK6"></script><script>
+    (function(w, d, s, l, i) {
+      w[l] = w[l] || [];
+      w[l].push({
+        'gtm.start': new Date().getTime(),
+        event: 'gtm.js'
+      });
+      var f = d.getElementsByTagName(s)[0],
+        j = d.createElement(s),
+        dl = l != 'dataLayer' ? '&l=' + l : '';
+      j.async = true;
+      j.src =
+        'https://www.googletagmanager.com/gtm.js?id=' + i + dl;
+      f.parentNode.insertBefore(j, f);
+    })(window, document, 'script', 'dataLayer', 'GTM-NKDMSK6');
+  </script>
+  <!-- End Google Tag Manager -->
+<style type="text/css">/* Chart.js */
+@-webkit-keyframes chartjs-render-animation{from{opacity:0.99}to{opacity:1}}@keyframes chartjs-render-animation{from{opacity:0.99}to{opacity:1}}.chartjs-render-monitor{-webkit-animation:chartjs-render-animation 0.001s;animation:chartjs-render-animation 0.001s;}</style><style id="dark-reader-style" type="text/css">@media screen {
+html {-webkit-transition : -webkit-filter 300ms linear; transition: -webkit-filter 300ms linear;}
+}</style><style data-glasp-print="rule">@media print{[data-glasp-print="hide"]{display:none !important}}</style><style id="monica-reading-highlight-style">
+        .monica-reading-highlight {
+          animation: fadeInOut 1.5s ease-in-out;
+        }
+
+        @keyframes fadeInOut {
+          0%, 100% { background-color: transparent; }
+          30%, 70% { background-color: rgba(2, 118, 255, 0.20); }
+        }
+      </style><meta http-equiv="origin-trial" content="A7JYkbIvWKmS8mWYjXO12SIIsfPdI7twY91Y3LWOV/YbZmN1ZhYv8O+Zs6/IPCfBE99aV9tIC8sWZSCN09vf7gkAAACWeyJvcmlnaW4iOiJodHRwczovL2N0LnBpbnRlcmVzdC5jb206NDQzIiwiZmVhdHVyZSI6IkRpc2FibGVUaGlyZFBhcnR5U3RvcmFnZVBhcnRpdGlvbmluZzIiLCJleHBpcnkiOjE3NDIzNDIzOTksImlzU3ViZG9tYWluIjp0cnVlLCJpc1RoaXJkUGFydHkiOnRydWV9"><script type="text/javascript" charset="UTF-8" src="https://maps.googleapis.com/maps-api-v3/api/js/67/3d/intl/pt_br/common.js"></script><script type="text/javascript" charset="UTF-8" src="https://maps.googleapis.com/maps-api-v3/api/js/67/3d/intl/pt_br/util.js"></script></head>
+
+<body class="" monica-id="ofpnmcalabcbjgholdjcjblkibolbppb" monica-version="9.0.24">
+  <!-- Extra details for Live View on GitHub Pages -->
+  <!-- Google Tag Manager (noscript) -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-NKDMSK6" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  <!-- End Google Tag Manager (noscript) -->
+  <div class="wrapper">
+    <div class="sidebar">
+      <!--
+        Tip 1: You can change the color of the sidebar using: data-color="blue | green | orange | red"
+    -->
+      <div class="sidebar-wrapper ps">
+        <div class="logo">
+          <a href="javascript:void(0)" class="simple-text logo-mini">
+            CT
+          </a>
+          <a href="javascript:void(0)" class="simple-text logo-normal">
+            Creative Tim
+          </a>
+        </div>
+        <ul class="nav">
+          <li class="active ">
+            <a href="./dashboard.html">
+              <i class="tim-icons icon-chart-pie-36"></i>
+              <p>Dashboard</p>
+            </a>
+          </li>
+          <li>
+            <a href="./icons.html">
+              <i class="tim-icons icon-atom"></i>
+              <p>Icons</p>
+            </a>
+          </li>
+          <li>
+            <a href="./map.html">
+              <i class="tim-icons icon-pin"></i>
+              <p>Maps</p>
+            </a>
+          </li>
+          <li>
+            <a href="./notifications.html">
+              <i class="tim-icons icon-bell-55"></i>
+              <p>Notifications</p>
+            </a>
+          </li>
+          <li>
+            <a href="./user.html">
+              <i class="tim-icons icon-single-02"></i>
+              <p>User Profile</p>
+            </a>
+          </li>
+          <li>
+            <a href="./tables.html">
+              <i class="tim-icons icon-puzzle-10"></i>
+              <p>Table List</p>
+            </a>
+          </li>
+          <li>
+            <a href="./typography.html">
+              <i class="tim-icons icon-align-center"></i>
+              <p>Typography</p>
+            </a>
+          </li>
+          <li>
+            <a href="./rtl.html">
+              <i class="tim-icons icon-world"></i>
+              <p>RTL Support</p>
+            </a>
+          </li>
+          <li class="active-pro">
+            <a href="./upgrade.html">
+              <i class="tim-icons icon-spaceship"></i>
+              <p>Upgrade to PRO</p>
+            </a>
+          </li>
+        </ul>
+      <div class="ps__rail-x" style="left: 0px; bottom: 0px;"><div class="ps__thumb-x" tabindex="0" style="left: 0px; width: 0px;"></div></div><div class="ps__rail-y" style="top: 0px; right: 0px;"><div class="ps__thumb-y" tabindex="0" style="top: 0px; height: 0px;"></div></div></div>
+    </div>
+    <div class="main-panel ps ps--active-y">
+      <!-- Navbar -->
+      <nav class="navbar navbar-expand-lg navbar-absolute navbar-transparent">
+        <div class="container-fluid">
+          <div class="navbar-wrapper">
+            <div class="navbar-toggle d-inline">
+              <button type="button" class="navbar-toggler">
+                <span class="navbar-toggler-bar bar1"></span>
+                <span class="navbar-toggler-bar bar2"></span>
+                <span class="navbar-toggler-bar bar3"></span>
+              </button>
+            </div>
+            <a class="navbar-brand" href="javascript:void(0)">Dashboard</a>
+          </div>
+          <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navigation" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-bar navbar-kebab"></span>
+            <span class="navbar-toggler-bar navbar-kebab"></span>
+            <span class="navbar-toggler-bar navbar-kebab"></span>
+          </button>
+          <div class="collapse navbar-collapse" id="navigation">
+            <ul class="navbar-nav ml-auto">
+              <li class="search-bar input-group">
+                <button class="btn btn-link" id="search-button" data-toggle="modal" data-target="#searchModal"><i class="tim-icons icon-zoom-split"></i>
+                  <span class="d-lg-none d-md-block">Search</span>
+                </button>
+              </li>
+              <li class="dropdown nav-item">
+                <a href="javascript:void(0)" class="dropdown-toggle nav-link" data-toggle="dropdown" aria-expanded="false">
+                  <div class="notification d-none d-lg-block d-xl-block"></div>
+                  <i class="tim-icons icon-sound-wave"></i>
+                  <p class="d-lg-none">
+                    Notifications
+                  </p>
+                </a>
+                <ul class="dropdown-menu dropdown-menu-right dropdown-navbar">
+                  <li class="nav-link"><a href="#" class="nav-item dropdown-item">Mike John responded to your email</a></li>
+                  <li class="nav-link"><a href="javascript:void(0)" class="nav-item dropdown-item">You have 5 more tasks</a></li>
+                  <li class="nav-link"><a href="javascript:void(0)" class="nav-item dropdown-item">Your friend Michael is in town</a></li>
+                  <li class="nav-link"><a href="javascript:void(0)" class="nav-item dropdown-item">Another notification</a></li>
+                  <li class="nav-link"><a href="javascript:void(0)" class="nav-item dropdown-item">Another one</a></li>
+                </ul>
+              </li>
+              <li class="dropdown nav-item">
+                <a href="#" class="dropdown-toggle nav-link" data-toggle="dropdown" aria-expanded="false">
+                  <div class="photo">
+                    <img src="../assets/img/anime3.png" alt="Profile Photo">
+                  </div>
+                  <b class="caret d-none d-lg-block d-xl-block"></b>
+                  <p class="d-lg-none">
+                    Log out
+                  </p>
+                </a>
+                <ul class="dropdown-menu dropdown-navbar">
+                  <li class="nav-link"><a href="javascript:void(0)" class="nav-item dropdown-item">Profile</a></li>
+                  <li class="nav-link"><a href="javascript:void(0)" class="nav-item dropdown-item">Settings</a></li>
+                  <li class="dropdown-divider"></li>
+                  <li class="nav-link"><a href="javascript:void(0)" class="nav-item dropdown-item">Log out</a></li>
+                </ul>
+              </li>
+              <li class="separator d-lg-none"></li>
+            </ul>
+          </div>
+        </div>
+      </nav>
+      <div class="modal modal-search fade" id="searchModal" tabindex="-1" role="dialog" aria-labelledby="searchModal" style="display: none;" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+          <div class="modal-content">
+            <div class="modal-header">
+              <input type="text" class="form-control" id="inlineFormInputGroup" placeholder="SEARCH" data-listener-added_a8a9bf6c="true">
+              <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                <i class="tim-icons icon-simple-remove"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- End Navbar -->
+      <div class="content">
+        <div class="row">
+          <div class="col-12">
+            <div class="card card-chart">
+              <div class="card-header ">
+                <div class="row">
+                  <div class="col-sm-6 text-left">
+                    <h5 class="card-category">Total Shipments</h5>
+                    <h2 class="card-title">Performance</h2>
+                  </div>
+                  <div class="col-sm-6">
+                    <div class="btn-group btn-group-toggle float-right" data-toggle="buttons">
+                      <label class="btn btn-sm btn-primary btn-simple" id="0">
+                        <input type="radio" name="options" checked="">
+                        <span class="d-none d-sm-block d-md-block d-lg-block d-xl-block">Accounts</span>
+                        <span class="d-block d-sm-none">
+                          <i class="tim-icons icon-single-02"></i>
+                        </span>
+                      </label>
+                      <label class="btn btn-sm btn-primary btn-simple active" id="1">
+                        <input type="radio" class="d-none d-sm-none" name="options">
+                        <span class="d-none d-sm-block d-md-block d-lg-block d-xl-block">Purchases</span>
+                        <span class="d-block d-sm-none">
+                          <i class="tim-icons icon-gift-2"></i>
+                        </span>
+                      </label>
+                      <label class="btn btn-sm btn-primary btn-simple" id="2">
+                        <input type="radio" class="d-none" name="options">
+                        <span class="d-none d-sm-block d-md-block d-lg-block d-xl-block">Sessions</span>
+                        <span class="d-block d-sm-none">
+                          <i class="tim-icons icon-tap-02"></i>
+                        </span>
+                      </label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="chart-area"><div class="chartjs-size-monitor" style="position: absolute; inset: 0px; overflow: hidden; pointer-events: none; visibility: hidden; z-index: -1;"><div class="chartjs-size-monitor-expand" style="position:absolute;left:0;top:0;right:0;bottom:0;overflow:hidden;pointer-events:none;visibility:hidden;z-index:-1;"><div style="position:absolute;width:1000000px;height:1000000px;left:0;top:0"></div></div><div class="chartjs-size-monitor-shrink" style="position:absolute;left:0;top:0;right:0;bottom:0;overflow:hidden;pointer-events:none;visibility:hidden;z-index:-1;"><div style="position:absolute;width:200%;height:200%;left:0; top:0"></div></div></div>
+                  <canvas id="chartBig1" width="169" height="220" style="display: block; width: 169px; height: 220px;" class="chartjs-render-monitor"></canvas>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-lg-4">
+            <div class="card card-chart">
+              <div class="card-header">
+                <h5 class="card-category">Total Shipments</h5>
+                <h3 class="card-title"><i class="tim-icons icon-bell-55 text-primary"></i> 763,215</h3>
+              </div>
+              <div class="card-body">
+                <div class="chart-area"><div class="chartjs-size-monitor" style="position: absolute; inset: 0px; overflow: hidden; pointer-events: none; visibility: hidden; z-index: -1;"><div class="chartjs-size-monitor-expand" style="position:absolute;left:0;top:0;right:0;bottom:0;overflow:hidden;pointer-events:none;visibility:hidden;z-index:-1;"><div style="position:absolute;width:1000000px;height:1000000px;left:0;top:0"></div></div><div class="chartjs-size-monitor-shrink" style="position:absolute;left:0;top:0;right:0;bottom:0;overflow:hidden;pointer-events:none;visibility:hidden;z-index:-1;"><div style="position:absolute;width:200%;height:200%;left:0; top:0"></div></div></div>
+                  <canvas id="chartLinePurple" width="169" height="220" style="display: block; width: 169px; height: 220px;" class="chartjs-render-monitor"></canvas>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-4">
+            <div class="card card-chart">
+              <div class="card-header">
+                <h5 class="card-category">Daily Sales</h5>
+                <h3 class="card-title"><i class="tim-icons icon-delivery-fast text-info"></i> 3,500€</h3>
+              </div>
+              <div class="card-body">
+                <div class="chart-area"><div class="chartjs-size-monitor" style="position: absolute; inset: 0px; overflow: hidden; pointer-events: none; visibility: hidden; z-index: -1;"><div class="chartjs-size-monitor-expand" style="position:absolute;left:0;top:0;right:0;bottom:0;overflow:hidden;pointer-events:none;visibility:hidden;z-index:-1;"><div style="position:absolute;width:1000000px;height:1000000px;left:0;top:0"></div></div><div class="chartjs-size-monitor-shrink" style="position:absolute;left:0;top:0;right:0;bottom:0;overflow:hidden;pointer-events:none;visibility:hidden;z-index:-1;"><div style="position:absolute;width:200%;height:200%;left:0; top:0"></div></div></div>
+                  <canvas id="CountryChart" width="169" height="220" style="display: block; width: 169px; height: 220px;" class="chartjs-render-monitor"></canvas>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-4">
+            <div class="card card-chart">
+              <div class="card-header">
+                <h5 class="card-category">Completed Tasks</h5>
+                <h3 class="card-title"><i class="tim-icons icon-send text-success"></i> 12,100K</h3>
+              </div>
+              <div class="card-body">
+                <div class="chart-area"><div class="chartjs-size-monitor" style="position: absolute; inset: 0px; overflow: hidden; pointer-events: none; visibility: hidden; z-index: -1;"><div class="chartjs-size-monitor-expand" style="position:absolute;left:0;top:0;right:0;bottom:0;overflow:hidden;pointer-events:none;visibility:hidden;z-index:-1;"><div style="position:absolute;width:1000000px;height:1000000px;left:0;top:0"></div></div><div class="chartjs-size-monitor-shrink" style="position:absolute;left:0;top:0;right:0;bottom:0;overflow:hidden;pointer-events:none;visibility:hidden;z-index:-1;"><div style="position:absolute;width:200%;height:200%;left:0; top:0"></div></div></div>
+                  <canvas id="chartLineGreen" width="169" height="220" style="display: block; width: 169px; height: 220px;" class="chartjs-render-monitor"></canvas>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-lg-6 col-md-12">
+            <div class="card card-tasks">
+              <div class="card-header ">
+                <h6 class="title d-inline">Tasks(5)</h6>
+                <p class="card-category d-inline">today</p>
+                <div class="dropdown">
+                  <button type="button" class="btn btn-link dropdown-toggle btn-icon" data-toggle="dropdown">
+                    <i class="tim-icons icon-settings-gear-63"></i>
+                  </button>
+                  <div class="dropdown-menu dropdown-menu-right" aria-labelledby="dropdownMenuLink">
+                    <a class="dropdown-item" href="#pablo">Action</a>
+                    <a class="dropdown-item" href="#pablo">Another action</a>
+                    <a class="dropdown-item" href="#pablo">Something else</a>
+                  </div>
+                </div>
+              </div>
+              <div class="card-body ">
+                <div class="table-full-width table-responsive ps ps--active-y">
+                  <table class="table">
+                    <tbody>
+                      <tr>
+                        <td>
+                          <div class="form-check">
+                            <label class="form-check-label">
+                              <input class="form-check-input" type="checkbox" value="">
+                              <span class="form-check-sign">
+                                <span class="check"></span>
+                              </span>
+                            </label>
+                          </div>
+                        </td>
+                        <td>
+                          <p class="title">Update the Documentation</p>
+                          <p class="text-muted">Dwuamish Head, Seattle, WA 8:47 AM</p>
+                        </td>
+                        <td class="td-actions text-right">
+                          <button type="button" rel="tooltip" title="" class="btn btn-link" data-original-title="Edit Task">
+                            <i class="tim-icons icon-pencil"></i>
+                          </button>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td>
+                          <div class="form-check">
+                            <label class="form-check-label">
+                              <input class="form-check-input" type="checkbox" value="" checked="">
+                              <span class="form-check-sign">
+                                <span class="check"></span>
+                              </span>
+                            </label>
+                          </div>
+                        </td>
+                        <td>
+                          <p class="title">GDPR Compliance</p>
+                          <p class="text-muted">The GDPR is a regulation that requires businesses to protect the personal data and privacy of Europe citizens for transactions that occur within EU member states.</p>
+                        </td>
+                        <td class="td-actions text-right">
+                          <button type="button" rel="tooltip" title="" class="btn btn-link" data-original-title="Edit Task">
+                            <i class="tim-icons icon-pencil"></i>
+                          </button>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td>
+                          <div class="form-check">
+                            <label class="form-check-label">
+                              <input class="form-check-input" type="checkbox" value="">
+                              <span class="form-check-sign">
+                                <span class="check"></span>
+                              </span>
+                            </label>
+                          </div>
+                        </td>
+                        <td>
+                          <p class="title">Solve the issues</p>
+                          <p class="text-muted">Fifty percent of all respondents said they would be more likely to shop at a company </p>
+                        </td>
+                        <td class="td-actions text-right">
+                          <button type="button" rel="tooltip" title="" class="btn btn-link" data-original-title="Edit Task">
+                            <i class="tim-icons icon-pencil"></i>
+                          </button>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td>
+                          <div class="form-check">
+                            <label class="form-check-label">
+                              <input class="form-check-input" type="checkbox" value="">
+                              <span class="form-check-sign">
+                                <span class="check"></span>
+                              </span>
+                            </label>
+                          </div>
+                        </td>
+                        <td>
+                          <p class="title">Release v2.0.0</p>
+                          <p class="text-muted">Ra Ave SW, Seattle, WA 98116, SUA 11:19 AM</p>
+                        </td>
+                        <td class="td-actions text-right">
+                          <button type="button" rel="tooltip" title="" class="btn btn-link" data-original-title="Edit Task">
+                            <i class="tim-icons icon-pencil"></i>
+                          </button>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td>
+                          <div class="form-check">
+                            <label class="form-check-label">
+                              <input class="form-check-input" type="checkbox" value="">
+                              <span class="form-check-sign">
+                                <span class="check"></span>
+                              </span>
+                            </label>
+                          </div>
+                        </td>
+                        <td>
+                          <p class="title">Export the processed files</p>
+                          <p class="text-muted">The report also shows that consumers will not easily forgive a company once a breach exposing their personal data occurs. </p>
+                        </td>
+                        <td class="td-actions text-right">
+                          <button type="button" rel="tooltip" title="" class="btn btn-link" data-original-title="Edit Task">
+                            <i class="tim-icons icon-pencil"></i>
+                          </button>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td>
+                          <div class="form-check">
+                            <label class="form-check-label">
+                              <input class="form-check-input" type="checkbox" value="">
+                              <span class="form-check-sign">
+                                <span class="check"></span>
+                              </span>
+                            </label>
+                          </div>
+                        </td>
+                        <td>
+                          <p class="title">Arival at export process</p>
+                          <p class="text-muted">Capitol Hill, Seattle, WA 12:34 AM</p>
+                        </td>
+                        <td class="td-actions text-right">
+                          <button type="button" rel="tooltip" title="" class="btn btn-link" data-original-title="Edit Task">
+                            <i class="tim-icons icon-pencil"></i>
+                          </button>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                <div class="ps__rail-x" style="left: 0px; bottom: 0px;"><div class="ps__thumb-x" tabindex="0" style="left: 0px; width: 0px;"></div></div><div class="ps__rail-y" style="top: 0px; height: 410px; right: 0px;"><div class="ps__thumb-y" tabindex="0" style="top: 0px; height: 390px;"></div></div></div>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-6 col-md-12">
+            <div class="card ">
+              <div class="card-header">
+                <h4 class="card-title"> Simple Table</h4>
+              </div>
+              <div class="card-body">
+                <div class="table-responsive ps">
+                  <table class="table tablesorter " id="">
+                    <thead class=" text-primary">
+                      <tr>
+                        <th>
+                          Name
+                        </th>
+                        <th>
+                          Country
+                        </th>
+                        <th>
+                          City
+                        </th>
+                        <th class="text-center">
+                          Salary
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>
+                          Dakota Rice
+                        </td>
+                        <td>
+                          Niger
+                        </td>
+                        <td>
+                          Oud-Turnhout
+                        </td>
+                        <td class="text-center">
+                          $36,738
+                        </td>
+                      </tr>
+                      <tr>
+                        <td>
+                          Minerva Hooper
+                        </td>
+                        <td>
+                          Curaçao
+                        </td>
+                        <td>
+                          Sinaai-Waas
+                        </td>
+                        <td class="text-center">
+                          $23,789
+                        </td>
+                      </tr>
+                      <tr>
+                        <td>
+                          Sage Rodriguez
+                        </td>
+                        <td>
+                          Netherlands
+                        </td>
+                        <td>
+                          Baileux
+                        </td>
+                        <td class="text-center">
+                          $56,142
+                        </td>
+                      </tr>
+                      <tr>
+                        <td>
+                          Philip Chaney
+                        </td>
+                        <td>
+                          Korea, South
+                        </td>
+                        <td>
+                          Overland Park
+                        </td>
+                        <td class="text-center">
+                          $38,735
+                        </td>
+                      </tr>
+                      <tr>
+                        <td>
+                          Doris Greene
+                        </td>
+                        <td>
+                          Malawi
+                        </td>
+                        <td>
+                          Feldkirchen in Kärnten
+                        </td>
+                        <td class="text-center">
+                          $63,542
+                        </td>
+                      </tr>
+                      <tr>
+                        <td>
+                          Mason Porter
+                        </td>
+                        <td>
+                          Chile
+                        </td>
+                        <td>
+                          Gloucester
+                        </td>
+                        <td class="text-center">
+                          $78,615
+                        </td>
+                      </tr>
+                      <tr>
+                        <td>
+                          Jon Porter
+                        </td>
+                        <td>
+                          Portugal
+                        </td>
+                        <td>
+                          Gloucester
+                        </td>
+                        <td class="text-center">
+                          $98,615
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                <div class="ps__rail-x" style="left: 0px; bottom: 0px;"><div class="ps__thumb-x" tabindex="0" style="left: 0px; width: 0px;"></div></div><div class="ps__rail-y" style="top: 0px; right: 0px;"><div class="ps__thumb-y" tabindex="0" style="top: 0px; height: 0px;"></div></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <footer class="footer">
+        <div class="container-fluid">
+          <ul class="nav">
+            <li class="nav-item">
+              <a href="javascript:void(0)" class="nav-link">
+                Creative Tim
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="javascript:void(0)" class="nav-link">
+                About Us
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="javascript:void(0)" class="nav-link">
+                Blog
+              </a>
+            </li>
+          </ul>
+          <div class="copyright">
+            ©
+            <script>
+              document.write(new Date().getFullYear())
+            </script>20262018 made with <i class="tim-icons icon-heart-2"></i> by
+            <a href="javascript:void(0)" target="_blank">Creative Tim</a> for a better web.
+          </div>
+        </div>
+      </footer>
+    <div class="ps__rail-x" style="left: 0px; bottom: 0px;"><div class="ps__thumb-x" tabindex="0" style="left: 0px; width: 0px;"></div></div><div class="ps__rail-y" style="top: 0px; right: 0px; height: 909px;"><div class="ps__thumb-y" tabindex="0" style="top: 0px; height: 588px;"></div></div></div>
+  </div>
+  <div class="fixed-plugin">
+    <div class="dropdown show-dropdown">
+      <a href="#" data-toggle="dropdown">
+        <i class="fa fa-cog fa-2x"> </i>
+      </a>
+      <ul class="dropdown-menu">
+        <li class="header-title"> Sidebar Background</li>
+        <li class="adjustments-line">
+          <a href="javascript:void(0)" class="switch-trigger background-color">
+            <div class="badge-colors text-center">
+              <span class="badge filter badge-primary active" data-color="primary"></span>
+              <span class="badge filter badge-info" data-color="blue"></span>
+              <span class="badge filter badge-success" data-color="green"></span>
+            </div>
+            <div class="clearfix"></div>
+          </a>
+        </li>
+        <li class="adjustments-line text-center color-change">
+          <span class="color-label">LIGHT MODE</span>
+          <span class="badge light-badge mr-2"></span>
+          <span class="badge dark-badge ml-2"></span>
+          <span class="color-label">DARK MODE</span>
+        </li>
+        <li class="button-container">
+          <a href="https://www.creative-tim.com/product/black-dashboard" target="_blank" class="btn btn-primary btn-block btn-round">Download Now</a>
+          <a href="https://demos.creative-tim.com/black-dashboard/docs/1.0/getting-started/introduction.html" target="_blank" class="btn btn-default btn-block btn-round">
+            Documentation
+          </a>
+        </li>
+        <li class="header-title">Thank you for 95 shares!</li>
+        <li class="button-container text-center">
+          <button id="twitter" class="btn btn-round btn-info sharrre"><i class="fab fa-twitter"></i> · 45</button>
+          <button id="facebook" class="btn btn-round btn-info sharrre"><i class="fab fa-facebook-f"></i> · 50</button>
+          <br>
+          <br>
+          <a class="github-button" href="https://github.com/creativetimofficial/black-dashboard" data-icon="octicon-star" data-size="large" data-show-count="true" aria-label="Star ntkme/github-buttons on GitHub">Star</a>
+        </li>
+      </ul>
+    </div>
+  </div>
+  <!--   Core JS Files   -->
+  <script src="../assets/js/core/jquery.min.js"></script>
+  <script src="../assets/js/core/popper.min.js"></script>
+  <script src="../assets/js/core/bootstrap.min.js"></script>
+  <script src="../assets/js/plugins/perfect-scrollbar.jquery.min.js"></script>
+  <!--  Google Maps Plugin    -->
+  <!-- Place this tag in your head or just before your close body tag. -->
+  <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyB2Yno10-YTnLjjn_Vtk0V8cdcY5lC4plU"></script>
+  <!-- Chart JS -->
+  <script src="../assets/js/plugins/chartjs.min.js"></script>
+  <!--  Notifications Plugin    -->
+  <script src="../assets/js/plugins/bootstrap-notify.js"></script>
+  <!-- Control Center for Black Dashboard: parallax effects, scripts for the example pages etc -->
+  <script src="../assets/js/black-dashboard.min.js?v=1.0.0"></script><!-- Black Dashboard DEMO methods, don't include it in your project! -->
+  <script src="../assets/demo/demo.js"></script>
+  <!-- Sharrre libray -->
+  <script src="../assets/demo/jquery.sharrre.js"></script>
+  <script>
+    $(document).ready(function() {
+
+      $('#facebook').sharrre({
+        share: {
+          facebook: true
+        },
+        enableHover: false,
+        enableTracking: false,
+        enableCounter: false,
+        click: function(api, options) {
+          api.simulateClick();
+          api.openPopup('facebook');
+        },
+        template: '<i class="fab fa-facebook-f"></i> Facebook',
+        url: 'https://demos.creative-tim.com/black-dashboard/examples/dashboard.html'
+      });
+
+      $('#google').sharrre({
+        share: {
+          googlePlus: true
+        },
+        enableCounter: false,
+        enableHover: false,
+        enableTracking: true,
+        click: function(api, options) {
+          api.simulateClick();
+          api.openPopup('googlePlus');
+        },
+        template: '<i class="fab fa-google-plus"></i> Google',
+        url: 'https://demos.creative-tim.com/black-dashboard/examples/dashboard.html'
+      });
+
+      $('#twitter').sharrre({
+        share: {
+          twitter: true
+        },
+        enableHover: false,
+        enableTracking: false,
+        enableCounter: false,
+        buttons: {
+          twitter: {
+            via: 'CreativeTim'
+          }
+        },
+        click: function(api, options) {
+          api.simulateClick();
+          api.openPopup('twitter');
+        },
+        template: '<i class="fab fa-twitter"></i> Twitter',
+        url: 'https://demos.creative-tim.com/black-dashboard/examples/dashboard.html'
+      });
+
+
+
+
+      // Facebook Pixel Code Don't Delete
+      ! function(f, b, e, v, n, t, s) {
+        if (f.fbq) return;
+        n = f.fbq = function() {
+          n.callMethod ?
+            n.callMethod.apply(n, arguments) : n.queue.push(arguments)
+        };
+        if (!f._fbq) f._fbq = n;
+        n.push = n;
+        n.loaded = !0;
+        n.version = '2.0';
+        n.queue = [];
+        t = b.createElement(e);
+        t.async = !0;
+        t.src = v;
+        s = b.getElementsByTagName(e)[0];
+        s.parentNode.insertBefore(t, s)
+      }(window,
+        document, 'script', '//connect.facebook.net/en_US/fbevents.js');
+
+      try {
+        fbq('init', '111649226022273');
+        fbq('track', "PageView");
+
+      } catch (err) {
+        console.log('Facebook Track Error:', err);
+      }
+
+
+      // 
+      // 
+
+    });
+  </script>
+  <noscript>
+    <img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=111649226022273&ev=PageView&noscript=1" />
+  </noscript>
+  <script>
+    $(document).ready(function() {
+      $().ready(function() {
+        $sidebar = $('.sidebar');
+        $navbar = $('.navbar');
+        $main_panel = $('.main-panel');
+
+        $full_page = $('.full-page');
+
+        $sidebar_responsive = $('body > .navbar-collapse');
+        sidebar_mini_active = true;
+        white_color = false;
+
+        window_width = $(window).width();
+
+        fixed_plugin_open = $('.sidebar .sidebar-wrapper .nav li.active a p').html();
+
+
+
+        $('.fixed-plugin a').click(function(event) {
+          if ($(this).hasClass('switch-trigger')) {
+            if (event.stopPropagation) {
+              event.stopPropagation();
+            } else if (window.event) {
+              window.event.cancelBubble = true;
+            }
+          }
+        });
+
+        $('.fixed-plugin .background-color span').click(function() {
+          $(this).siblings().removeClass('active');
+          $(this).addClass('active');
+
+          var new_color = $(this).data('color');
+
+          if ($sidebar.length != 0) {
+            $sidebar.attr('data', new_color);
+          }
+
+          if ($main_panel.length != 0) {
+            $main_panel.attr('data', new_color);
+          }
+
+          if ($full_page.length != 0) {
+            $full_page.attr('filter-color', new_color);
+          }
+
+          if ($sidebar_responsive.length != 0) {
+            $sidebar_responsive.attr('data', new_color);
+          }
+        });
+
+        $('.switch-sidebar-mini input').on("switchChange.bootstrapSwitch", function() {
+          var $btn = $(this);
+
+          if (sidebar_mini_active == true) {
+            $('body').removeClass('sidebar-mini');
+            sidebar_mini_active = false;
+            blackDashboard.showSidebarMessage('Sidebar mini deactivated...');
+          } else {
+            $('body').addClass('sidebar-mini');
+            sidebar_mini_active = true;
+            blackDashboard.showSidebarMessage('Sidebar mini activated...');
+          }
+
+          // we simulate the window Resize so the charts will get updated in realtime.
+          var simulateWindowResize = setInterval(function() {
+            window.dispatchEvent(new Event('resize'));
+          }, 180);
+
+          // we stop the simulation of Window Resize after the animations are completed
+          setTimeout(function() {
+            clearInterval(simulateWindowResize);
+          }, 1000);
+        });
+
+        $('.switch-change-color input').on("switchChange.bootstrapSwitch", function() {
+          var $btn = $(this);
+
+          if (white_color == true) {
+
+            $('body').addClass('change-background');
+            setTimeout(function() {
+              $('body').removeClass('change-background');
+              $('body').removeClass('white-content');
+            }, 900);
+            white_color = false;
+          } else {
+
+            $('body').addClass('change-background');
+            setTimeout(function() {
+              $('body').removeClass('change-background');
+              $('body').addClass('white-content');
+            }, 900);
+
+            white_color = true;
+          }
+
+
+        });
+
+        $('.light-badge').click(function() {
+          $('body').addClass('white-content');
+        });
+
+        $('.dark-badge').click(function() {
+          $('body').removeClass('white-content');
+        });
+      });
+    });
+  </script>
+  <script>
+    $(document).ready(function() {
+      // Javascript method's body can be found in assets/js/demos.js
+      demo.initDashboardPageCharts();
+
+    });
+  </script>
+  <script src="https://cdn.trackjs.com/agent/v3/latest/t.js"></script>
+  <script>
+    window.TrackJS &&
+      TrackJS.install({
+        token: "ee6fab19c5a04ac1a32a645abde4613a",
+        application: "black-dashboard-free"
+      });
+  </script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon="{&quot;version&quot;:&quot;2024.11.0&quot;,&quot;token&quot;:&quot;1b7cbb72744b40c580f8633c6b62637e&quot;,&quot;spa&quot;:2}" crossorigin="anonymous"></script>
+
+
+<div class="glasp-extension-toaster glasp-extension-toaster--glasp-extension" data-glasp-print="hide" dir="ltr" style="text-align: start; display: block; width: 320px; margin: unset; padding: unset; border: unset; border-radius: unset; outline: unset; background-color: unset; box-shadow: unset; position: fixed; top: 40px; right: 24px; z-index: 2147483647;"></div><div class="glasp-extension-highlighter" data-glasp-print="hide" dir="ltr" style="text-align: start; display: block; width: 0px; margin: unset; padding: unset; border: unset; border-radius: unset; outline: unset; background-color: unset; box-shadow: unset; position: fixed; top: 0px; left: 0px; height: 0px; z-index: 2147483646; pointer-events: none;"></div><div id="monica-content-root" class="monica-widget" style="pointer-events: auto;"></div>
+<script type="text/javascript" id="" charset="">(function(){function ia(){var a=/[?&]ct_offer=(panel|bar|off)\b/.exec(g.location.search||"");return a&&a[1]||g.CT_NEW_RELEASES_FORCE||""}function ja(){var a=(g.location.hostname||"").toLowerCase(),f=g.location.pathname||"/",b;for(b=0;b<M.hosts.length;b++)if(a===M.hosts[b])return!0;for(b=0;b<M.paths.length;b++)if((new RegExp(M.paths[b])).test(f))return!0;for(b=0;b<M.selectors.length;b++)try{if(w.querySelector(M.selectors[b]))return!0}catch(c){}return!1}function aa(a,f,b){var c=new Date;c.setTime(c.getTime()+
+b*864E5);w.cookie=a+"\x3d"+f+";expires\x3d"+c.toUTCString()+";path\x3d/;SameSite\x3dLax"}function ka(a){for(var f=w.cookie?w.cookie.split(";"):[],b=0;b<f.length;b++){var c=f[b].replace(/^\s+/,"");if(c.indexOf(a+"\x3d")===0)return c.substring(a.length+1)}return null}function q(a){return String(a==null?"":a).replace(/&/g,"\x26amp;").replace(/</g,"\x26lt;").replace(/>/g,"\x26gt;").replace(/"/g,"\x26quot;").replace(/'/g,"\x26#39;")}function ba(a){return String(a).toLowerCase().replace(/[^a-z0-9.\-]+/g,
+"-").replace(/^-+|-+$/g,"")||"unknown"}function la(a){var f=(g.location.hostname||"unknown").toLowerCase().replace(/^www\./,"");return a&&(a=((g.location.pathname||"").split("/")[1]||"").replace(/\.html?$/i,""))&&a!=="index"?ba(a):ba(f)}function X(a,f,b){var c="",d=a.indexOf("#");d>-1&&(c=a.slice(d),a=a.slice(0,d));d=encodeURIComponent;return a+(a.indexOf("?")>-1?"\x26":"?")+"utm_source\x3d"+d(b)+"\x26utm_medium\x3d"+d(k.utmMedium)+"\x26utm_campaign\x3d"+d(k.utmCampaign)+"\x26utm_content\x3d"+d(f)+
+c}function T(a){try{(g.dataLayer=g.dataLayer||[]).push(a)}catch(f){}}function Y(){return!(!g.matchMedia||!g.matchMedia("(prefers-reduced-motion: reduce)").matches)}function K(a){return(g.requestAnimationFrame||function(f){return setTimeout(f,16)})(a)}function ca(a){var f=[],b;for(b=0;b<3;b++)for(var c=0;c<z;c++){var d=f,n=d.push;var h=U[c];var I=c,r=b!==1,u=a;if(h.image){var p=(p=h.image)?/^https:\/\/raw\.githubusercontent\.com\//.test(p)||p.indexOf("/ui/")===0?"https://www.creative-tim.com/ui/_next/image?url\x3d"+
+encodeURIComponent(p)+"\x26w\x3d640\x26q\x3d70":p:"";p='\x3cspan class\x3d"media"\x3e\x3cimg alt\x3d"" decoding\x3d"async" src\x3d"'+q(p)+'"\x3e\x3c/span\x3e'}else p='\x3cspan class\x3d"media art"\x3e\x3cspan class\x3d"glyph"\x3e'+q(h.glyph||"")+'\x3c/span\x3e\x3cspan class\x3d"mark"\x3e'+q(h.mark||"")+"\x3c/span\x3e\x3c/span\x3e";h='\x3ca class\x3d"card" role\x3d"listitem" data-k\x3d"'+I+'" href\x3d"'+q(X(h.href,h.slug,u))+'" target\x3d"_blank" rel\x3d"noopener"'+(r?' aria-hidden\x3d"true" tabindex\x3d"-1"':
+"")+"\x3e"+p+(h.badge?'\x3cspan class\x3d"badge'+(h.badge==="Black Friday"?" hot":"")+'"\x3e'+q(h.badge)+"\x3c/span\x3e":"")+'\x3cspan class\x3d"meta"\x3e\x3cspan class\x3d"t"\x3e'+q(h.title)+'\x3c/span\x3e\x3cspan class\x3d"s"\x3e'+q(h.sub)+"\x3c/span\x3e\x3c/span\x3e\x3c/a\x3e";n.call(d,h)}return'\x3cdiv class\x3d"vp"\x3e\x3cdiv class\x3d"track" role\x3d"list"\x3e'+f.join("")+"\x3c/div\x3e\x3c/div\x3e"}function ma(a){return['\x3cdiv class\x3d"root panel" role\x3d"region" aria-label\x3d"'+q(k.title)+
+'"\x3e','\x3cdiv class\x3d"wrap"\x3e\x3cdiv class\x3d"head"\x3e','\x3cimg class\x3d"logo" alt\x3d"" src\x3d"'+q(k.logo)+'"\x3e','\x3cspan class\x3d"title"\x3e\x3cspan class\x3d"full"\x3e'+q(k.title)+'\x3c/span\x3e\x3cspan class\x3d"short"\x3e'+q(k.shortTitle)+"\x3c/span\x3e\x3c/span\x3e",'\x3ca class\x3d"all" data-k\x3d"all" target\x3d"_blank" rel\x3d"noopener" href\x3d"'+q(X(k.viewAllHref,"view-all",a))+'"\x3e'+q(k.viewAllLabel)+L.out+"\x3c/a\x3e",'\x3cspan class\x3d"spacer"\x3e\x3c/span\x3e','\x3cbutton class\x3d"nav prev" type\x3d"button" aria-label\x3d"Previous"\x3e'+
+L.prev+"\x3c/button\x3e",'\x3cbutton class\x3d"nav next" type\x3d"button" aria-label\x3d"Next"\x3e'+L.next+"\x3c/button\x3e",'\x3cbutton class\x3d"close" type\x3d"button" aria-label\x3d"Close"\x3e\x3cspan class\x3d"txt"\x3eClose\x3c/span\x3e'+L.close+"\x3c/button\x3e","\x3c/div\x3e",ca(a),"\x3c/div\x3e\x3c/div\x3e"].join("")}function na(a){return['\x3cdiv class\x3d"root bar" role\x3d"region" aria-label\x3d"'+q(k.title)+'"\x3e','\x3ca class\x3d"label" data-k\x3d"all" target\x3d"_blank" rel\x3d"noopener" href\x3d"'+
+q(X(k.viewAllHref,"view-all",a))+'"\x3e','\x3cimg class\x3d"logo" alt\x3d"" src\x3d"'+q(k.logo)+'"\x3e',"\x3cb\x3e"+q(k.barTitle)+"\x3c/b\x3e\x3cspan\x3e"+q(k.barSub)+"\x3c/span\x3e",'\x3c/a\x3e\x3cspan class\x3d"divider"\x3e\x3c/span\x3e',ca(a),'\x3cdiv class\x3d"ctl"\x3e','\x3cbutton class\x3d"nav prev" type\x3d"button" aria-label\x3d"Previous"\x3e'+L.prev+"\x3c/button\x3e",'\x3cbutton class\x3d"nav next" type\x3d"button" aria-label\x3d"Next"\x3e'+L.next+"\x3c/button\x3e",'\x3cbutton class\x3d"close" type\x3d"button" aria-label\x3d"Close"\x3e\x3cspan class\x3d"txt"\x3eClose\x3c/span\x3e'+
+L.close+"\x3c/button\x3e","\x3c/div\x3e\x3c/div\x3e"].join("")}function da(a,f){function b(){return(new Date).getTime()}function c(e){u.style.scrollSnapType=e?"":"none"}function d(e){R=b()+80;c(!1);u.scrollLeft=e;c(!0)}function n(){return v?Math.round(u.scrollLeft/v):0}function h(){if(v&&!D){var e=n();(e<z||e>=2*z)&&d(((e%z+z)%z+z)*v)}}function I(e){function l(t){x===null&&(x=t);t=Math.min(1,(t-x)/G);var N=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;R=b()+80;u.scrollLeft=m+(y-m)*N;t<1?K(l):(c(!0),D=!1,h())}
+if(z>J&&v&&(h(),e!==void 0)){var m=u.scrollLeft,y=e*v;if(A)d(y),h();else{D=!0;c(!1);var x=null,G=900;K(l)}}}function r(){clearTimeout(O);!A&&z>J&&(O=setTimeout(function(){h();P||E||b()<Q||w.hidden||D||I(n()+1);r()},k.slideEvery))}var u=a.querySelector(".vp"),p=a.querySelector(".track"),S=p.children,A=Y(),v=0,J=1,O=null,V=null,P=!1,E=!1,Q=0,D=!1,R=0;this.measure=function(){var e=u.clientWidth;if(e){var l=v?n():z,m=f==="panel"?12:4;J=f==="panel"?e>=1040?4:e>=780?3:e>=500?2:1.18:e>=1E3?4:e>=700?3:e>=
+440?2:1.15;e=Math.floor((e-m*(J-1))/J);for(var y=0;y<S.length;y++)S[y].style.width=e+"px",S[y].style.marginRight=m+"px";v=e+m;d(z>J?l*v:0);h()}};this.next=function(){D||I(n()+1);r()};this.prev=function(){D||I(n()-1);r()};this.stop=function(){clearTimeout(O)};u.addEventListener("scroll",function(){b()>R&&(Q=b()+6E3);clearTimeout(V);V=setTimeout(h,160)},{passive:!0});u.addEventListener("scrollend",h);u.addEventListener("mouseenter",function(){P=!0});u.addEventListener("mouseleave",function(){P=!1});
+a.addEventListener("focusin",function(){E=!0});a.addEventListener("focusout",function(){E=!1});w.addEventListener("visibilitychange",function(){w.hidden||r()});a=a.querySelectorAll(".media img");for(p=0;p<a.length;p++)(function(e){e.complete&&e.naturalWidth?e.className="ok":(e.onload=function(){e.className="ok"},e.onerror=function(){e.style.display="none"})})(a[p]);this.measure();r()}function ea(a,f,b){a.addEventListener("click",function(c){for(c=c.target;c&&c!==a&&(c.tagName!=="A"||c.getAttribute("data-k")===
+null);)c=c.parentNode;if(c&&c!==a){var d=c.getAttribute("data-k"),n=d==="all"?null:U[+d];T({event:"ct_offer_click",offer_id:k.utmCampaign,offer_variant:f,offer_source:b,offer_card:n?n.slug:"view-all",offer_position:n?+d+1:0,offer_url:c.href})}})}function oa(a){function f(){clearTimeout(h);h=setTimeout(n.measure,120)}var b=w.createElement("ct-new-releases");b.setAttribute("data-variant","bar");b.style.cssText="all:initial;position:fixed;left:0;right:0;bottom:calc(12px + env(safe-area-inset-bottom, 0px));z-index:2147483000;display:flex;justify-content:center;pointer-events:none;";
+var c=b.attachShadow({mode:"open"});c.innerHTML="\x3cstyle\x3e"+fa+"\n.root{pointer-events:auto;width:min(1120px, calc(100vw - 24px));}@media (max-width:640px){.root{width:calc(100vw - 16px);}}\x3c/style\x3e"+na(a);F.appendChild(b);var d=c.querySelector(".root"),n=new da(d,"bar");ea(d,"bar",a);d.querySelector(".next").addEventListener("click",function(){n.next()});d.querySelector(".prev").addEventListener("click",function(){n.prev()});var h;g.addEventListener("resize",f);K(function(){K(function(){d.className+=
+" in"})});d.querySelector(".close").addEventListener("click",function(){aa(k.cookieName,"true",k.cookieDays);T({event:"ct_offer_close",offer_id:k.utmCampaign,offer_variant:"bar",offer_source:a});n.stop();g.removeEventListener("resize",f);d.className=d.className.replace(/\s*\bin\b/,"");setTimeout(function(){b.parentNode&&b.parentNode.removeChild(b)},Y()?0:800)})}function pa(a){function f(){for(var l=0;l<E.length;l++){var m=E[l];m.v?m.el.style.setProperty("top",m.v,m.p):m.el.style.removeProperty("top")}}
+function b(){f();E=[];for(var l=w.body?w.body.getElementsByTagName("*"):[],m=Math.min(l.length,8E3),y=0;y<m;y++){var x=l[y],G=getComputedStyle(x);if(G.position==="fixed"){var t=x.getBoundingClientRect();!t.width||!t.height||t.top>A||(G=parseFloat(G.top),E.push({el:x,top:isNaN(G)?t.top:G,v:x.style.getPropertyValue("top"),p:x.style.getPropertyPriority("top")}))}}c()}function c(){for(var l=Math.max(0,v-(g.pageYOffset||F.scrollTop||0)),m=0;m<E.length;m++)E[m].el.style.setProperty("top",E[m].top+l+"px",
+"important")}function d(l){v=l;F.style.setProperty("margin-top",P+v+"px","important");r.style.transform="translateY("+(v-A)+"px)";r.style.top=J?"0":-(P+v)+"px";c()}function n(l,m,y,x,G){function t(H){Z===null&&(Z=H);H=Math.min(1,(H-Z)/y);var W=m>l?1-Math.pow(1-H,4):H<.5?4*H*H*H:1-Math.pow(-2*H+2,3)/2;W=l+(m-l)*W;d(W);G&&N>0&&g.scrollTo(g.pageXOffset||0,N+W-l);H<1?K(t):x&&x()}var N=g.pageYOffset||0;if(S||y<=0)d(m),G&&N>0&&g.scrollTo(g.pageXOffset||0,N+m-l),x&&x();else{var Z=null;K(t)}}function h(){Q||
+(Q=!0,K(function(){Q=!1;c()}))}function I(){clearTimeout(e);e=setTimeout(function(){var l=p.offsetHeight||A;l!==A&&(A=l,d(A));D.measure();b()},150)}var r=w.createElement("ct-new-releases");r.setAttribute("data-variant","panel");r.style.cssText="all:initial;display:block;position:absolute;top:0;left:0;right:0;z-index:2147483000;";var u=r.attachShadow({mode:"open"});u.innerHTML="\x3cstyle\x3e"+fa+"\x3c/style\x3e"+ma(a);F.appendChild(r);var p=u.querySelector(".root"),S=Y(),A=p.offsetHeight||250,v=0,
+J=getComputedStyle(F).position==="static",O=F.style.getPropertyValue("margin-top"),V=F.style.getPropertyPriority("margin-top"),P=parseFloat(getComputedStyle(F).marginTop)||0,E=[],Q=!1;d(0);b();var D=new da(p,"panel");ea(p,"panel",a);g.addEventListener("scroll",h,{passive:!0});n(0,A,700,null,!0);var R=setTimeout(b,1500),e;g.addEventListener("resize",I);p.querySelector(".next").addEventListener("click",function(){D.next()});p.querySelector(".prev").addEventListener("click",function(){D.prev()});p.querySelector(".close").addEventListener("click",
+function(){function l(){g.removeEventListener("scroll",h);f();O?F.style.setProperty("margin-top",O,V):F.style.removeProperty("margin-top");r.parentNode&&r.parentNode.removeChild(r)}aa(k.cookieName,"true",k.cookieDays);T({event:"ct_offer_close",offer_id:k.utmCampaign,offer_variant:"panel",offer_source:a});D.stop();clearTimeout(R);g.removeEventListener("resize",I);var m=g.pageYOffset||0;m>=A?(d(0),g.scrollTo(g.pageXOffset||0,m-A),l()):n(A,0,420,l,!1)})}function ha(){var a=ia();if(!(a==="off"||!a&&(new Date).getTime()>=
+k.endsAt)){if(!a)for(var f=0;f<k.hidePaths.length;f++)if((new RegExp(k.hidePaths[f])).test(g.location.pathname||"/"))return;if((a||ka(k.cookieName)===null)&&(a||k.showInIframes||g.top===g.self)&&F.attachShadow&&z){var b=a==="panel"||a==="bar"?a:ja()?"panel":"bar",c=la(b==="panel");setTimeout(function(){try{b==="panel"?pa(c):oa(c);for(var d=[],n=0;n<z;n++)d.push(U[n].slug);T({event:"ct_offer_impression",offer_id:k.utmCampaign,offer_variant:b,offer_source:c,offer_cards:d.join(",")})}catch(h){g.console&&
+console.warn&&console.warn("[ct-new-releases]",h)}},k.startDelay)}}}var B="https://www.creative-tim.com/ui/black-friday-2026",C="https://raw.githubusercontent.com/creativetimofficial/public-assets/refs/heads/master/creative-ai/black-friday-2026/",U=[{slug:"ultimate-ai-stack",title:"Black Friday: up to 79% off",sub:"The Ultimate AI Stack from $129, one-time. Only 100.",href:B+"#pricing",image:C+"hero-129.jpg",badge:"Black Friday"},{slug:"ai-ready-templates",title:"82 AI-ready templates",sub:"Websites, dashboards, decks and ads, with the code.",
+href:B+"#templates",image:C+"templates.jpg"},{slug:"ai-product-video",title:"AI product video",sub:"One product photo in, videos for every channel out.",href:B+"#video",image:C+"video-generator.jpg",badge:"New"},{slug:"spotkit-video-pro",title:"Spotkit Video PRO",sub:"27 animated brand videos Claude makes with your brand.",href:B+"#video",image:C+"video.jpg"},{slug:"ai-team",title:"Your AI team",sub:"Five AI executives in Claude Code and Codex.",href:B+"#team",image:C+"team.jpg",badge:"New"},{slug:"ai-company",
+title:"Your AI company",sub:"Say what to build. A CEO runs the team on a live board.",href:B+"#company",image:C+"company.jpg"},{slug:"ai-kits",title:"AI kits",sub:"Research, Content \x26 Video, Exec Assistant, AI Coworkers.",href:B+"#kits",image:C+"kits.jpg"},{slug:"app-builder-credits",title:"A year of App Builder credits",sub:"Up to 2,000 credits every month, included.",href:B+"#builder",image:C+"credits-129.jpg"},{slug:"creative-tim-club",title:"130+ regular templates",sub:"Creative Tim Club and 200+ n8n workflows, included.",
+href:B+"#club",image:C+"club.jpg"}],k={title:"Black Friday at Creative Tim: up to 79% off",shortTitle:"Black Friday: up to 79% off",barTitle:"Black Friday",barSub:"Up to 79% off, from $129",viewAllLabel:"See the offer",viewAllHref:B,logo:"https://raw.githubusercontent.com/creativetimofficial/public-assets/refs/heads/master/creative-tim/creative-tim-logo-white-square.jpg",cookieName:"view_offer_bf2026",cookieDays:1,utmMedium:"offer-bar",utmCampaign:"black_friday_2026",endsAt:Date.UTC(2026,11,5),hidePaths:["^/ui/black-friday-2026"],
+slideEvery:4200,startDelay:500,showInIframes:!0},M={hosts:["demos.creative-tim.com","creativetimofficial.github.io"],paths:[],selectors:[".main-panel","#sidenav-main","aside.sidenav",".sidebar[data-color]",".sidebar[data-background-color]"]};if(!window.__ctNewReleases){window.__ctNewReleases=!0;var w=document,g=window,F=w.documentElement,z=U.length,L={close:'\x3csvg viewBox\x3d"0 0 20 20" width\x3d"14" height\x3d"14" aria-hidden\x3d"true"\x3e\x3cpath d\x3d"M5 5l10 10M15 5L5 15"/\x3e\x3c/svg\x3e',
+prev:'\x3csvg viewBox\x3d"0 0 20 20" width\x3d"14" height\x3d"14" aria-hidden\x3d"true"\x3e\x3cpath d\x3d"M12.5 4.5L7 10l5.5 5.5"/\x3e\x3c/svg\x3e',next:'\x3csvg viewBox\x3d"0 0 20 20" width\x3d"14" height\x3d"14" aria-hidden\x3d"true"\x3e\x3cpath d\x3d"M7.5 4.5L13 10l-5.5 5.5"/\x3e\x3c/svg\x3e',out:'\x3csvg viewBox\x3d"0 0 20 20" width\x3d"12" height\x3d"12" aria-hidden\x3d"true"\x3e\x3cpath d\x3d"M7 13l6-6M8 7h5v5"/\x3e\x3c/svg\x3e'};B='-apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", Inter, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
+C="cubic-bezier(.16,1,.3,1)";var fa=[":host { all: initial; }\n*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }",".root { font-family: "+B+"; font-size: 14px; line-height: 1.3; letter-spacing: -0.01em; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-align: left; }","a { color: inherit; text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }\nbutton { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }\na:focus-visible, button:focus-visible { outline: 2px solid #4f86ff; outline-offset: 2px; }\nimg { display: block; border: 0; max-width: none; }\nsvg { display: block; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }\n.vp { position: relative; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; -ms-overflow-style: none; }\n.vp::-webkit-scrollbar { display: none; width: 0; height: 0; }\n.track { display: flex; width: max-content; }\n.card { position: relative; flex: 0 0 auto; display: block; overflow: hidden; scroll-snap-align: start; }\n.media { display: block; overflow: hidden; }",
+".media img { width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .6s ease, transform .9s "+C+"; }",'.media img.ok { opacity: 1; }\n.meta { display: block; min-width: 0; }\n.t, .s { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n.t { font-weight: 600; }\n.root .media.art { background: radial-gradient(120% 100% at 100% 0%, rgba(79,134,255,.55) 0%, rgba(79,134,255,0) 55%), linear-gradient(160deg, #1b1b20 0%, #0c0c0f 100%); }\n.glyph, .mark { display: block; font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace; color: rgba(255,255,255,.62); white-space: pre; letter-spacing: 0; }\n.nav, .close { display: inline-flex; align-items: center; justify-content: center; transition: background-color .2s ease, color .2s ease; }\n.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }\n.panel { position: relative; height: 250px; overflow: hidden; background: #0b0b0d; color: #f5f5f7; border-bottom: 1px solid rgba(255,255,255,.08); }\n.panel::before { content: ""; position: absolute; left: -10%; right: -10%; top: -60%; height: 140%; pointer-events: none; background: radial-gradient(50% 55% at 18% 0%, rgba(79,134,255,.20), rgba(79,134,255,0) 70%), radial-gradient(40% 50% at 92% 10%, rgba(255,255,255,.06), rgba(255,255,255,0) 70%); }\n.panel .wrap { position: relative; display: flex; flex-direction: column; gap: 14px; height: 100%; max-width: 1240px; margin: 0 auto; padding: 18px 24px 22px; }\n.panel .head { display: flex; align-items: center; gap: 10px; height: 32px; }\n.panel .logo { width: 24px; height: 24px; border-radius: 7px; }\n.panel .title { font-size: 15px; font-weight: 600; letter-spacing: -0.015em; white-space: nowrap; }\n.panel .title .short { display: none; }\n.panel .all { display: inline-flex; align-items: center; gap: 3px; margin-left: 6px; font-size: 13px; color: rgba(245,245,247,.56); transition: color .2s ease; white-space: nowrap; }\n.panel .all:hover { color: #fff; }\n.panel .spacer { flex: 1; }\n.panel .nav { width: 32px; height: 32px; border-radius: 50%; background: rgba(255,255,255,.07); color: rgba(245,245,247,.8); }\n.panel .nav:hover { background: rgba(255,255,255,.14); color: #fff; }\n.panel .close { gap: 6px; height: 32px; margin-left: 6px; padding: 0 12px 0 14px; border-radius: 999px; background: rgba(255,255,255,.07); color: rgba(245,245,247,.8); font-size: 13px; font-weight: 500; }\n.panel .close:hover { background: rgba(255,255,255,.14); color: #fff; }\n.panel .vp { flex: 1; min-height: 0; border-radius: 14px; }\n.panel .track { height: 100%; }\n.panel .card { height: 100%; border-radius: 14px; background: #1c1c1f; color: #fff; isolation: isolate; }\n.panel .card::after { content: ""; position: absolute; inset: 0; z-index: 0; background: linear-gradient(to top, rgba(0,0,0,.8) 0%, rgba(0,0,0,.38) 42%, rgba(0,0,0,0) 72%); }\n.panel .media { position: absolute; inset: 0; }\n.panel .card:hover .media img { transform: scale(1.045); }\n.panel .glyph { position: absolute; left: 14px; top: 42px; font-size: 11px; line-height: 1.7; }\n.panel .mark { display: none; }\n.root .badge.hot { background: #dc2626; }\n.panel .badge { position: absolute; z-index: 1; top: 10px; left: 10px; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; letter-spacing: 0; color: #fff; background: rgba(255,255,255,.18); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }\n.panel .meta { position: absolute; z-index: 1; left: 14px; right: 14px; bottom: 12px; }\n.panel .t { font-size: 15px; }\n.panel .s { margin-top: 3px; font-size: 12.5px; color: rgba(255,255,255,.74); }',
+".bar { position: relative; display: flex; align-items: center; gap: 14px; width: 100%; min-height: 124px; padding: 10px 10px 10px 20px; border-radius: 22px; color: #1d1d1f; background: rgba(255,255,255,.72); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); border: 1px solid rgba(0,0,0,.08); box-shadow: 0 18px 50px -12px rgba(0,0,0,.25), 0 2px 8px rgba(0,0,0,.05); transform: translateY(calc(100% + 32px)); opacity: 0; transition: transform .8s "+C+", opacity .5s ease; }",
+".bar.in { transform: none; opacity: 1; }\n.bar .label { flex: 0 0 auto; display: flex; flex-direction: column; gap: 2px; }\n.bar .label b { font-size: 15px; font-weight: 600; white-space: nowrap; letter-spacing: -0.015em; }\n.bar .label span { font-size: 12.5px; color: #6e6e73; white-space: nowrap; }\n.bar .label .logo { display: block; width: 28px; height: 28px; border-radius: 8px; margin-bottom: 8px; }\n.bar .divider { flex: 0 0 auto; width: 1px; height: 72px; background: rgba(0,0,0,.09); }\n.bar .vp { flex: 1; min-width: 0; border-radius: 12px; }\n.bar .card { display: flex; align-items: center; gap: 12px; padding: 8px; border-radius: 14px; transition: background-color .2s ease; }\n.bar .card:hover { background: rgba(0,0,0,.045); }\n.bar .media { position: relative; flex: 0 0 auto; width: 116px; height: 84px; border-radius: 11px; background: #e8e8ed; }\n.bar .card:hover .media img { transform: scale(1.05); }\n.bar .glyph { display: none; }\n.bar .badge { position: absolute; z-index: 1; top: 13px; left: 13px; padding: 2px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 600; letter-spacing: 0; color: #fff; background: rgba(0,0,0,.42); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }\n.bar .mark { position: absolute; left: 0; right: 0; top: 50%; margin-top: -8px; text-align: center; font-size: 13px; line-height: 16px; color: #fff; }\n.bar .t { font-size: 14px; line-height: 1.25; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }\n.bar .s { margin-top: 3px; font-size: 12.5px; line-height: 1.35; color: #6e6e73; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }\n.bar .ctl { flex: 0 0 auto; display: flex; align-items: center; gap: 2px; align-self: flex-start; }\n.bar .nav, .bar .close { width: 32px; height: 32px; border-radius: 50%; color: #6e6e73; }\n.bar .nav:hover, .bar .close:hover { background: rgba(0,0,0,.06); color: #1d1d1f; }\n.bar .close .txt { display: none; }\n@media (prefers-color-scheme: dark) {\n  .bar { color: #f5f5f7; background: rgba(29,29,31,.72); border-color: rgba(255,255,255,.1); box-shadow: 0 18px 50px -12px rgba(0,0,0,.6); }\n  .bar .label span, .bar .s { color: #a1a1a6; }\n  .bar .divider { background: rgba(255,255,255,.12); }\n  .bar .card:hover { background: rgba(255,255,255,.07); }\n  .bar .media { background: #2c2c2e; }\n  .bar .nav, .bar .close { color: #a1a1a6; }\n  .bar .nav:hover, .bar .close:hover { background: rgba(255,255,255,.09); color: #f5f5f7; }\n}\n@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {\n  .bar { background: rgba(250,250,252,.97); }\n}\n@media (max-width: 640px) {\n  .panel { height: 236px; }\n  .panel .wrap { gap: 12px; padding: 14px 16px 16px; }\n  .panel .title { font-size: 14px; }\n  .panel .title .full, .panel .all, .panel .nav { display: none; }\n  .panel .title .short { display: inline; }\n  .panel .close { padding: 0; width: 32px; }\n  .panel .close .txt { display: none; }\n  .bar { flex-wrap: wrap; gap: 6px 8px; padding: 10px 6px 6px 14px; border-radius: 20px; }\n  .bar .label { flex: 1; flex-direction: row; align-items: center; gap: 8px; }\n  .bar .label span, .bar .divider, .bar .nav { display: none; }\n  .bar .label .logo { width: 20px; height: 20px; border-radius: 6px; margin: 0; }\n  .bar .label b { font-size: 13px; }\n  .bar .media { width: 104px; height: 72px; }\n  .bar .vp { order: 3; flex: 0 0 100%; }\n}\n@media (prefers-reduced-motion: reduce) {\n  *, *::before, *::after { transition: none !important; animation: none !important; }\n  .bar { transform: none; }\n}"].join("\n");
+w.readyState==="loading"?w.addEventListener("DOMContentLoaded",ha):ha()}})();</script>
+</body><div class="glasp-extension" data-glasp-print="hide" dir="ltr" id="glasp-web-summary-button" style="text-align: start; display: block; width: unset; margin: unset; padding: unset; border: unset; border-radius: unset; outline: unset; background-color: unset; box-shadow: unset; position: fixed; bottom: 16px; right: 16px; z-index: 9999;"><div class="glasp-extension" style="font-family: inherit;"></div></div></html>

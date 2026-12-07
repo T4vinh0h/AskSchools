@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Soft UI Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: #F8F9FA;
+            min-height: 100vh;
+            display: flex;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 250px;
+            background: linear-gradient(180deg, #1E1E2F 0%, #27293D 100%);
+            min-height: 100vh;
+            padding: 24px;
+            position: fixed;
+            left: 0;
+            top: 0;
+        }
+
+        .sidebar-brand {
+            font-size: 20px;
+            font-weight: 700;
+            color: #FFFFFF;
+            margin-bottom: 40px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .sidebar-nav {
+            list-style: none;
+        }
+
+        .sidebar-nav li {
+            margin-bottom: 8px;
+        }
+
+        .sidebar-nav a {
+            display: flex;
+            align-items: center;
+            padding: 12px 16px;
+            color: rgba(255, 255, 255, 0.7);
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .sidebar-nav a:hover,
+        .sidebar-nav a.active {
+            background: linear-gradient(135deg, #FB6340 0%, #F97316 100%);
+            color: #FFFFFF;
+        }
+
+        .sidebar-nav i {
+            margin-right: 12px;
+            font-size: 18px;
+        }
+
+        .sidebar-section {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .sidebar-section-title {
+            font-size: 11px;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.5);
+            letter-spacing: 1px;
+            margin-bottom: 15px;
+            padding-left: 16px;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 250px;
+            flex: 1;
+            padding: 30px;
+        }
+
+        /* Top KPI Cards */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .kpi-card {
+            border-radius: 12px;
+            padding: 20px;
+            position: relative;
+            min-height: 140px;
+        }
+
+        .kpi-card.orange {
+            background: linear-gradient(135deg, #FB6340 0%, #F97316 100%);
+        }
+
+        .kpi-card.dark {
+            background-color: #212529;
+        }
+
+        .kpi-icon {
+            width: 40px;
+            height: 40px;
+            background-color: #FFFFFF;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            color: #212529;
+            margin-bottom: 15px;
+        }
+
+        .kpi-card.orange .kpi-icon {
+            color: #FB6340;
+        }
+
+        .kpi-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: #FFFFFF;
+            line-height: 1;
+            margin-bottom: 5px;
+        }
+
+        .kpi-label {
+            font-size: 13px;
+            font-weight: 400;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .kpi-change {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #FFFFFF;
+        }
+
+        /* Content Grid */
+        .content-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        /* Reviews Card */
+        .card {
+            background-color: #FFFFFF;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #212529;
+            margin-bottom: 20px;
+        }
+
+        .review-item {
+            margin-bottom: 20px;
+        }
+
+        .review-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .review-label {
+            font-size: 13px;
+            font-weight: 500;
+            color: #6C757D;
+        }
+
+        .review-percentage {
+            font-size: 13px;
+            font-weight: 600;
+            color: #212529;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background-color: #E9ECEF;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #FB6340 0%, #F97316 100%);
+            border-radius: 3px;
+        }
+
+        .view-reviews-btn {
+            background-color: #212529;
+            color: #FFFFFF;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .view-reviews-btn:hover {
+            background-color: #343A40;
+        }
+
+        /* Projects Table */
+        .projects-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .projects-table th {
+            text-align: left;
+            font-size: 12px;
+            font-weight: 600;
+            color: #6C757D;
+            text-transform: uppercase;
+            padding: 12px 8px;
+            border-bottom: 1px solid #E9ECEF;
+        }
+
+        .projects-table td {
+            padding: 16px 8px;
+            border-bottom: 1px solid #E9ECEF;
+            font-size: 14px;
+            color: #212529;
+        }
+
+        .project-name {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 500;
+        }
+
+        .project-icon {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, #FB6340 0%, #F97316 100%);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #FFFFFF;
+            font-size: 14px;
+        }
+
+        .members-avatars {
+            display: flex;
+            gap: -8px;
+        }
+
+        .avatar {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            border: 2px solid #FFFFFF;
+            margin-left: -8px;
+        }
+
+        .avatar:first-child {
+            margin-left: 0;
+        }
+
+        .completion-bar {
+            width: 100px;
+            height: 6px;
+            background-color: #E9ECEF;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .completion-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #FB6340 0%, #F97316 100%);
+            border-radius: 3px;
+        }
+
+        /* Orders Overview */
+        .orders-list {
+            list-style: none;
+        }
+
+        .order-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #E9ECEF;
+        }
+
+        .order-item:last-child {
+            border-bottom: none;
+        }
+
+        .order-icon {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, #FB6340 0%, #F97316 100%);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #FFFFFF;
+            font-size: 14px;
+            margin-right: 12px;
+        }
+
+        .order-info {
+            flex: 1;
+        }
+
+        .order-title {
+            font-size: 14px;
+            font-weight: 500;
+            color: #212529;
+            margin-bottom: 2px;
+        }
+
+        .order-time {
+            font-size: 12px;
+            color: #6C757D;
+        }
+
+        /* Built by Developers */
+        .built-by-card {
+            background: linear-gradient(135deg, #FB6340 0%, #F97316 100%);
+            border-radius: 12px;
+            padding: 24px;
+            color: #FFFFFF;
+            margin-bottom: 20px;
+        }
+
+        .built-by-title {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .built-by-text {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+
+        .read-more-link {
+            color: #FFFFFF;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .read-more-link:hover {
+            text-decoration: underline;
+        }
+
+        /* Bottom Cards */
+        .bottom-cards {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .rocket-card {
+            background: linear-gradient(135deg, #FB6340 0%, #F97316 100%);
+            border-radius: 12px;
+            padding: 40px;
+            min-height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .rocket-icon {
+            font-size: 80px;
+            color: #FFFFFF;
+        }
+
+        .work-card {
+            background-color: #212529;
+            border-radius: 12px;
+            padding: 40px;
+            min-height: 200px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+        }
+
+        .work-card-bg {
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 100%;
+            height: 100%;
+            background: url('https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=800') center/cover;
+            opacity: 0.3;
+        }
+
+        .work-content {
+            position: relative;
+            z-index: 1;
+            color: #FFFFFF;
+        }
+
+        .work-title {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .work-text {
+            font-size: 14px;
+            opacity: 0.8;
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .kpi-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .bottom-cards {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.3s ease;
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .kpi-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-brand">
+            <i class="fas fa-rocket"></i>
+            Soft UI
+        </div>
+        <ul class="sidebar-nav">
+            <li>
+                <a href="#" class="active">
+                    <i class="fas fa-th-large"></i>
+                    Dashboard
+                </a>
+            </li>
+            <li>
+                <a href="#">
+                    <i class="fas fa-table"></i>
+                    Tables
+                </a>
+            </li>
+            <li>
+                <a href="#">
+                    <i class="fas fa-credit-card"></i>
+                    Billing
+                </a>
+            </li>
+            <li>
+                <a href="#">
+                    <i class="fas fa-globe"></i>
+                    RTL
+                </a>
+            </li>
+        </ul>
+        <div class="sidebar-section">
+            <div class="sidebar-section-title">Account Pages</div>
+            <ul class="sidebar-nav">
+                <li>
+                    <a href="#">
+                        <i class="fas fa-user"></i>
+                        Profile
+                    </a>
+                </li>
+                <li>
+                    <a href="#">
+                        <i class="fas fa-sign-in-alt"></i>
+                        Sign In
+                    </a>
+                </li>
+                <li>
+                    <a href="#">
+                        <i class="fas fa-user-plus"></i>
+                        Sign Up
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- KPI Cards -->
+        <div class="kpi-grid">
+            <div class="kpi-card orange">
+                <div class="kpi-icon">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div class="kpi-value">1600</div>
+                <div class="kpi-label">Users Active</div>
+                <div class="kpi-change">+30%</div>
+            </div>
+            <div class="kpi-card dark">
+                <div class="kpi-icon">
+                    <i class="fas fa-mouse-pointer"></i>
+                </div>
+                <div class="kpi-value">367</div>
+                <div class="kpi-label">Clicks</div>
+                <div class="kpi-change">+10%</div>
+            </div>
+            <div class="kpi-card dark">
+                <div class="kpi-icon">
+                    <i class="fas fa-calendar-check"></i>
+                </div>
+                <div class="kpi-value">2300</div>
+                <div class="kpi-label">Bookings</div>
+                <div class="kpi-change">+10%</div>
+            </div>
+            <div class="kpi-card dark">
+                <div class="kpi-icon">
+                    <i class="fas fa-box"></i>
+                </div>
+                <div class="kpi-value">940</div>
+                <div class="kpi-label">Items</div>
+                <div class="kpi-change">+10%</div>
+            </div>
+        </div>
+
+        <!-- Content Grid -->
+        <div class="content-grid">
+            <!-- Left Column -->
+            <div>
+                <!-- Reviews -->
+                <div class="card" style="margin-bottom: 20px;">
+                    <h3 class="card-title">Reviews</h3>
+                    <div class="review-item">
+                        <div class="review-header">
+                            <span class="review-label">Positive Reviews</span>
+                            <span class="review-percentage">80%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 80%;"></div>
+                        </div>
+                    </div>
+                    <div class="review-item">
+                        <div class="review-header">
+                            <span class="review-label">Neutral Reviews</span>
+                            <span class="review-percentage">17%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 17%;"></div>
+                        </div>
+                    </div>
+                    <div class="review-item">
+                        <div class="review-header">
+                            <span class="review-label">Negative Reviews</span>
+                            <span class="review-percentage">3%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 3%;"></div>
+                        </div>
+                    </div>
+                    <button class="view-reviews-btn">View all reviews</button>
+                </div>
+
+                <!-- Projects -->
+                <div class="card">
+                    <h3 class="card-title">Projects</h3>
+                    <table class="projects-table">
+                        <thead>
+                            <tr>
+                                <th>Companies</th>
+                                <th>Members</th>
+                                <th>Budget</th>
+                                <th>Completion</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    <div class="project-name">
+                                        <div class="project-icon">
+                                            <i class="fas fa-code"></i>
+                                        </div>
+                                        Soft UI Dashboard
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="members-avatars">
+                                        <img src="https://ui-avatars.com/api/?name=A&background=FB6340&color=fff&size=28" class="avatar" alt="">
+                                        <img src="https://ui-avatars.com/api/?name=B&background=F97316&color=fff&size=28" class="avatar" alt="">
+                                        <img src="https://ui-avatars.com/api/?name=C&background=FB6340&color=fff&size=28" class="avatar" alt="">
+                                    </div>
+                                </td>
+                                <td>$14,000</td>
+                                <td>
+                                    <div style="display: flex; align-items: center; gap: 10px;">
+                                        <div class="completion-bar">
+                                            <div class="completion-fill" style="width: 60%;"></div>
+                                        </div>
+                                        <span style="font-size: 12px; font-weight: 600;">60%</span>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <div class="project-name">
+                                        <div class="project-icon">
+                                            <i class="fas fa-tasks"></i>
+                                        </div>
+                                        Add Progress Track
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="members-avatars">
+                                        <img src="https://ui-avatars.com/api/?name=D&background=F97316&color=fff&size=28" class="avatar" alt="">
+                                        <img src="https://ui-avatars.com/api/?name=E&background=FB6340&color=fff&size=28" class="avatar" alt="">
+                                    </div>
+                                </td>
+                                <td>$3,000</td>
+                                <td>
+                                    <div style="display: flex; align-items: center; gap: 10px;">
+                                        <div class="completion-bar">
+                                            <div class="completion-fill" style="width: 10%;"></div>
+                                        </div>
+                                        <span style="font-size: 12px; font-weight: 600;">10%</span>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <div class="project-name">
+                                        <div class="project-icon">
+                                            <i class="fas fa-bug"></i>
+                                        </div>
+                                        Fix Platform Errors
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="members-avatars">
+                                        <img src="https://ui-avatars.com/api/?name=F&background=FB6340&color=fff&size=28" class="avatar" alt="">
+                                    </div>
+                                </td>
+                                <td>Not set</td>
+                                <td>
+                                    <div style="display: flex; align-items: center; gap: 10px;">
+                                        <div class="completion-bar">
+                                            <div class="completion-fill" style="width: 100%;"></div>
+                                        </div>
+                                        <span style="font-size: 12px; font-weight: 600;">100%</span>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <div class="project-name">
+                                        <div class="project-icon">
+                                            <i class="fas fa-mobile-alt"></i>
+                                        </div>
+                                        Launch our Mobile App
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="members-avatars">
+                                        <img src="https://ui-avatars.com/api/?name=G&background=F97316&color=fff&size=28" class="avatar" alt="">
+                                        <img src="https://ui-avatars.com/api/?name=H&background=FB6340&color=fff&size=28" class="avatar" alt="">
+                                        <img src="https://ui-avatars.com/api/?name=I&background=F97316&color=fff&size=28" class="avatar" alt="">
+                                    </div>
+                                </td>
+                                <td>$20,500</td>
+                                <td>
+                                    <div style="display: flex; align-items: center; gap: 10px;">
+                                        <div class="completion-bar">
+                                            <div class="completion-fill" style="width: 75%;"></div>
+                                        </div>
+                                        <span style="font-size: 12px; font-weight: 600;">75%</span>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <div class="project-name">
+                                        <div class="project-icon">
+                                            <i class="fas fa-dollar-sign"></i>
+                                        </div>
+                                        Add New Pricing Page
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="members-avatars">
+                                        <img src="https://ui-avatars.com/api/?name=J&background=FB6340&color=fff&size=28" class="avatar" alt="">
+                                    </div>
+                                </td>
+                                <td>$3,500</td>
+                                <td>
+                                    <div style="display: flex; align-items: center; gap: 10px;">
+                                        <div class="completion-bar">
+                                            <div class="completion-fill" style="width: 45%;"></div>
+                                        </div>
+                                        <span style="font-size: 12px; font-weight: 600;">45%</span>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <div class="project-name">
+                                        <div class="project-icon">
+                                            <i class="fas fa-shopping-cart"></i>
+                                        </div>
+                                        Redesign New Online Shop
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="members-avatars">
+                                        <img src="https://ui-avatars.com/api/?name=K&background=F97316&color=fff&size=28" class="avatar" alt="">
+                                        <img src="https://ui-avatars.com/api/?name=L&background=FB6340&color=fff&size=28" class="avatar" alt="">
+                                    </div>
+                                </td>
+                                <td>$15,000</td>
+                                <td>
+                                    <div style="display: flex; align-items: center; gap: 10px;">
+                                        <div class="completion-bar">
+                                            <div class="completion-fill" style="width: 85%;"></div>
+                                        </div>
+                                        <span style="font-size: 12px; font-weight: 600;">85%</span>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Right Column -->
+            <div>
+                <!-- Orders Overview -->
+                <div class="card" style="margin-bottom: 20px;">
+                    <h3 class="card-title">Orders overview</h3>
+                    <ul class="orders-list">
+                        <li class="order-item">
+                            <div class="order-icon">
+                                <i class="fas fa-arrow-right"></i>
+                            </div>
+                            <div class="order-info">
+                                <div class="order-title">Stabile, 240$ changes</div>
+                                <div class="order-time">22 DEC 7:20 PM</div>
+                            </div>
+                        </li>
+                        <li class="order-item">
+                            <div class="order-icon">
+                                <i class="fas fa-shopping-bag"></i>
+                            </div>
+                            <div class="order-info">
+                                <div class="order-title">New order #32100</div>
+                                <div class="order-time">21 DEC 11 PM</div>
+                            </div>
+                        </li>
+                        <li class="order-item">
+                            <div class="order-icon">
+                                <i class="fas fa-server"></i>
+                            </div>
+                            <div class="order-info">
+                                <div class="order-title">Server payments for April</div>
+                                <div class="order-time">21 DEC 9:34 PM</div>
+                            </div>
+                        </li>
+                        <li class="order-item">
+                            <div class="order-icon">
+                                <i class="fas fa-credit-card"></i>
+                            </div>
+                            <div class="order-info">
+                                <div class="order-title">New card for order #45679</div>
+                                <div class="order-time">20 DEC 3:52 PM</div>
+                            </div>
+                        </li>
+                        <li class="order-item">
+                            <div class="order-icon">
+                                <i class="fas fa-unlock"></i>
+                            </div>
+                            <div class="order-info">
+                                <div class="order-title">Unlock packages for development</div>
+                                <div class="order-time">18 DEC 4:20 PM</div>
+                            </div>
+                        </li>
+                        <li class="order-item">
+                            <div class="order-icon">
+                                <i class="fas fa-shopping-bag"></i>
+                            </div>
+                            <div class="order-info">
+                                <div class="order-title">New order #98765</div>
+                                <div class="order-time">15 DEC</div>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Built by Developers -->
+                <div class="built-by-card">
+                    <div class="built-by-title">Soft UI Dashboard</div>
+                    <div class="built-by-text">From colors, cards, typography to complex elements, you will find the full documentation.</div>
+                    <a href="#" class="read-more-link">Read More <i class="fas fa-arrow-right"></i></a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Cards -->
+        <div class="bottom-cards">
+            <div class="rocket-card">
+                <i class="fas fa-rocket rocket-icon"></i>
+            </div>
+            <div class="work-card">
+                <div class="work-card-bg"></div>
+                <div class="work-content">
+                    <div class="work-title">Work with the rockets</div>
+                    <div class="work-text">Wealth creation is an evolutionary recent positive-sum game. It is zero-sum about who take the opportunity first.</div>
+                    <a href="#" class="read-more-link">Read More <i class="fas fa-arrow-right"></i></a>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

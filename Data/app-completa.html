@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Completo - Soft UI</title>
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-page: #f8f9fa;
+      --text-dark: #344767;
+      --text-muted: #67748e;
+      --text-section: #8392ab;
+      --soft-orange: #ea580c;
+      --shadow-icon: 0 4px 6px -1px rgba(0, 0, 0, 0.08), 0 2px 4px -1px rgba(0, 0, 0, 0.04);
+      --shadow-card: 0 20px 27px 0 rgba(0, 0, 0, 0.05);
+      --border-light: #e9ecef;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-dark);
+      display: flex;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Sidebar Soft UI */
+    .sidebar {
+      width: 260px;
+      background: transparent;
+      padding: 16px 8px;
+      position: fixed;
+      left: 0;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+
+    .brand-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px 20px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-dark);
+      text-decoration: none;
+    }
+
+    .divider-fade {
+      height: 1px;
+      border: 0;
+      background-image: linear-gradient(to right, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0));
+      margin-bottom: 16px;
+    }
+
+    .nav-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 400;
+      color: var(--text-muted);
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+
+    .nav-link:hover {
+      color: var(--text-dark);
+    }
+
+    .nav-link.active {
+      background-color: #ffffff;
+      font-weight: 700;
+      color: var(--text-dark);
+      box-shadow: var(--shadow-card);
+    }
+
+    .icon-shape {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background-color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-icon);
+      color: var(--text-dark);
+      flex-shrink: 0;
+    }
+
+    .nav-link.active .icon-shape {
+      background-color: var(--soft-orange);
+      color: #ffffff;
+    }
+
+    .nav-section-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-section);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 18px 16px 8px 16px;
+    }
+
+    /* Main Content */
+    .main-content {
+      margin-left: 260px;
+      flex: 1;
+      padding: 32px;
+    }
+
+    .view {
+      display: none;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    /* Dashboard View Styles */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+
+    .kpi-card {
+      border-radius: 12px;
+      padding: 20px;
+      min-height: 140px;
+    }
+
+    .kpi-card.orange {
+      background: linear-gradient(135deg, #FB6340 0%, #F97316 100%);
+    }
+
+    .kpi-card.dark {
+      background-color: #212529;
+    }
+
+    .kpi-icon {
+      width: 40px;
+      height: 40px;
+      background-color: #FFFFFF;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      color: #212529;
+      margin-bottom: 15px;
+    }
+
+    .kpi-card.orange .kpi-icon {
+      color: #FB6340;
+    }
+
+    .kpi-value {
+      font-size: 32px;
+      font-weight: 700;
+      color: #FFFFFF;
+      line-height: 1;
+      margin-bottom: 5px;
+    }
+
+    .kpi-label {
+      font-size: 13px;
+      font-weight: 400;
+      color: rgba(255, 255, 255, 0.8);
+    }
+
+    .kpi-change {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #FFFFFF;
+    }
+
+    .content-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+
+    .card {
+      background-color: #FFFFFF;
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .card-title {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--text-dark);
+      margin-bottom: 20px;
+    }
+
+    /* Tables View Styles */
+    .table-responsive {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    thead th {
+      text-align: left;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-section);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    tbody td {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border-light);
+      vertical-align: middle;
+    }
+
+    .media-object {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .media-object__avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      object-fit: cover;
+    }
+
+    .stack-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.35;
+    }
+
+    .stack-text__main {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-dark);
+    }
+
+    .stack-text__sub {
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--text-muted);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 66px;
+      height: 24px;
+      padding: 0 10px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #ffffff;
+      text-transform: uppercase;
+    }
+
+    .status-pill--online { background-color: #48bb78; }
+    .status-pill--offline { background-color: #cbd5e0; }
+
+    .btn-edit {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 6px;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .btn-edit:hover {
+      background-color: #edf2f7;
+      color: var(--text-dark);
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .sidebar {
+        transform: translateX(-100%);
+        transition: transform 0.3s ease;
+      }
+
+      .sidebar.open {
+        transform: translateX(0);
+      }
+
+      .main-content {
+        margin-left: 0;
+      }
+
+      .dashboard-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .content-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Sidebar -->
+  <aside class="sidebar" aria-label="Soft UI Navigation">
+    <a href="#" class="brand-header">
+      <svg width="26" height="26" viewBox="0 0 32 32" fill="none" stroke="#344767" stroke-width="2">
+        <rect x="3" y="4" width="11" height="11" rx="1.5"/>
+        <path d="M6.5 10.5L8.5 8L10.5 10.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="18" y="4" width="11" height="11" rx="1.5"/>
+        <path d="M21.5 10.5L23.5 8L25.5 10.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="10.5" y="18" width="11" height="11" rx="1.5"/>
+        <path d="M14 22.5L16 25L18 22.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span>Soft UI Dashboard</span>
+    </a>
+
+    <hr class="divider-fade" />
+
+    <ul class="nav-list">
+      <li class="nav-item">
+        <a href="#" class="nav-link active" data-view="dashboard">
+          <div class="icon-shape">
+            <svg width="13px" height="13px" viewBox="0 0 45 40" fill="currentColor">
+              <path opacity="0.6" d="M46.7199583,10.7414583 L40.8449583,0.949791667 C40.4909749,0.360605034 39.8540131,0 39.1666667,0 L7.83333333,0 C7.1459869,0 6.50902508,0.360605034 6.15504167,0.949791667 L0.280041667,10.7414583 C0.0969176761,11.0460037 -1.23209662e-05,11.3946378 -1.23209662e-05,11.75 C-0.00758042603,16.0663731 3.48367543,19.5725301 7.80004167,19.5833333 L7.81570833,19.5833333 C9.75003686,19.5882688 11.6168794,18.8726691 13.0522917,17.5760417 C16.0171492,20.2556967 20.5292675,20.2556967 23.494125,17.5760417 C26.4604562,20.2616016 30.9794188,20.2616016 33.94575,17.5760417 C36.2421905,19.6477597 39.5441143,20.1708521 42.3684437,18.9103691 C45.1927731,17.649886 47.0084685,14.8428276 47.0000295,11.75 C47.0000295,11.3946378 46.9030823,11.0460037 46.7199583,10.7414583 Z"></path>
+              <path d="M39.198,22.4912623 C37.3776246,22.4928106 35.5817531,22.0149171 33.951625,21.0951667 L33.92225,21.1107282 C31.1430221,22.6838032 27.9255001,22.9318916 24.9844167,21.7998837 C24.4750389,21.605469 23.9777983,21.3722567 23.4960833,21.1018359 L23.4745417,21.1129513 C20.6961809,22.6871153 17.4786145,22.9344611 14.5386667,21.7998837 C14.029926,21.6054643 13.533337,21.3722507 13.0522917,21.1018359 C11.4250962,22.0190609 9.63246555,22.4947009 7.81570833,22.4912623 C7.16510551,22.4842162 6.51607673,22.4173045 5.875,22.2911849 L5.875,44.7220845 C5.875,45.9498589 6.7517757,46.9451667 7.83333333,46.9451667 L19.5833333,46.9451667 L19.5833333,33.6066734 L27.4166667,33.6066734 L27.4166667,46.9451667 L39.1666667,46.9451667 C40.2482243,46.9451667 41.125,45.949589 41.125,44.7220845 L41.125,22.2822926 C40.4887822,22.4116582 39.8442868,22.4815492 39.198,22.4912623 Z"></path>
+            </svg>
+          </div>
+          <span>Dashboard</span>
+        </a>
+      </li>
+
+      <li class="nav-item">
+        <a href="#" class="nav-link" data-view="tables">
+          <div class="icon-shape">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"/></svg>
+          </div>
+          <span>Tables</span>
+        </a>
+      </li>
+
+      <li class="nav-item">
+        <a href="#" class="nav-link">
+          <div class="icon-shape">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M20 4H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2zm0 14H4v-6h16v6zm0-10H4V6h16v2z"/></svg>
+          </div>
+          <span>Billing</span>
+        </a>
+      </li>
+
+      <li class="nav-section-title">Account Pages</li>
+
+      <li class="nav-item">
+        <a href="#" class="nav-link">
+          <div class="icon-shape">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+          </div>
+          <span>Profile</span>
+        </a>
+      </li>
+
+      <li class="nav-item">
+        <a href="#" class="nav-link">
+          <div class="icon-shape">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M10.09 15.59L11.5 17l5-5-5-5-1.41 1.41L12.67 11H3v2h9.67l-2.58 2.59zM19 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V5h14v14z"/></svg>
+          </div>
+          <span>Sign In</span>
+        </a>
+      </li>
+    </ul>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    
+    <!-- Dashboard View -->
+    <div id="dashboard-view" class="view active">
+      <h1 style="font-size: 24px; font-weight: 700; margin-bottom: 24px; color: var(--text-dark);">Dashboard</h1>
+      
+      <div class="dashboard-grid">
+        <div class="kpi-card orange">
+          <div class="kpi-icon">
+            <i class="fas fa-users"></i>
+          </div>
+          <div class="kpi-value">1600</div>
+          <div class="kpi-label">Users Active</div>
+          <div class="kpi-change">+30%</div>
+        </div>
+        <div class="kpi-card dark">
+          <div class="kpi-icon">
+            <i class="fas fa-mouse-pointer"></i>
+          </div>
+          <div class="kpi-value">367</div>
+          <div class="kpi-label">Clicks</div>
+          <div class="kpi-change">+10%</div>
+        </div>
+        <div class="kpi-card dark">
+          <div class="kpi-icon">
+            <i class="fas fa-calendar-check"></i>
+          </div>
+          <div class="kpi-value">2300</div>
+          <div class="kpi-label">Bookings</div>
+          <div class="kpi-change">+10%</div>
+        </div>
+        <div class="kpi-card dark">
+          <div class="kpi-icon">
+            <i class="fas fa-box"></i>
+          </div>
+          <div class="kpi-value">940</div>
+          <div class="kpi-label">Items</div>
+          <div class="kpi-change">+10%</div>
+        </div>
+      </div>
+
+      <div class="content-grid">
+        <div class="card">
+          <h3 class="card-title">Reviews</h3>
+          <div style="margin-bottom: 20px;">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+              <span style="font-size: 13px; color: var(--text-muted);">Positive Reviews</span>
+              <span style="font-size: 13px; font-weight: 600;">80%</span>
+            </div>
+            <div style="width: 100%; height: 6px; background: #E9ECEF; border-radius: 3px;">
+              <div style="width: 80%; height: 100%; background: linear-gradient(90deg, #FB6340 0%, #F97316 100%); border-radius: 3px;"></div>
+            </div>
+          </div>
+          <div style="margin-bottom: 20px;">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+              <span style="font-size: 13px; color: var(--text-muted);">Neutral Reviews</span>
+              <span style="font-size: 13px; font-weight: 600;">17%</span>
+            </div>
+            <div style="width: 100%; height: 6px; background: #E9ECEF; border-radius: 3px;">
+              <div style="width: 17%; height: 100%; background: linear-gradient(90deg, #FB6340 0%, #F97316 100%); border-radius: 3px;"></div>
+            </div>
+          </div>
+          <div style="margin-bottom: 20px;">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+              <span style="font-size: 13px; color: var(--text-muted);">Negative Reviews</span>
+              <span style="font-size: 13px; font-weight: 600;">3%</span>
+            </div>
+            <div style="width: 100%; height: 6px; background: #E9ECEF; border-radius: 3px;">
+              <div style="width: 3%; height: 100%; background: linear-gradient(90deg, #FB6340 0%, #F97316 100%); border-radius: 3px;"></div>
+            </div>
+          </div>
+          <button style="background: #212529; color: #fff; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer;">View all reviews</button>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">Orders Overview</h3>
+          <ul style="list-style: none;">
+            <li style="display: flex; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border-light);">
+              <div style="width: 36px; height: 36px; background: linear-gradient(135deg, #FB6340 0%, #F97316 100%); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #fff; margin-right: 12px;">
+                <i class="fas fa-arrow-right"></i>
+              </div>
+              <div>
+                <div style="font-size: 14px; font-weight: 500;">Stabile, 240$ changes</div>
+                <div style="font-size: 12px; color: var(--text-muted);">22 DEC 7:20 PM</div>
+              </div>
+            </li>
+            <li style="display: flex; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border-light);">
+              <div style="width: 36px; height: 36px; background: linear-gradient(135deg, #FB6340 0%, #F97316 100%); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #fff; margin-right: 12px;">
+                <i class="fas fa-shopping-bag"></i>
+              </div>
+              <div>
+                <div style="font-size: 14px; font-weight: 500;">New order #32100</div>
+                <div style="font-size: 12px; color: var(--text-muted);">21 DEC 11 PM</div>
+              </div>
+            </li>
+            <li style="display: flex; align-items: center; padding: 12px 0;">
+              <div style="width: 36px; height: 36px; background: linear-gradient(135deg, #FB6340 0%, #F97316 100%); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #fff; margin-right: 12px;">
+                <i class="fas fa-server"></i>
+              </div>
+              <div>
+                <div style="font-size: 14px; font-weight: 500;">Server payments for April</div>
+                <div style="font-size: 12px; color: var(--text-muted);">21 DEC 9:34 PM</div>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tables View -->
+    <div id="tables-view" class="view">
+      <h1 style="font-size: 24px; font-weight: 700; margin-bottom: 24px; color: var(--text-dark);">Tables</h1>
+      
+      <div class="card">
+        <h3 class="card-title">Authors table</h3>
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 38%;">Author</th>
+                <th style="width: 22%;">Function</th>
+                <th style="width: 16%;">Status</th>
+                <th style="width: 16%;">Employed</th>
+                <th style="width: 8%;"></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <div class="media-object">
+                    <img class="media-object__avatar" src="https://ui-avatars.com/api/?name=John+Michael&background=48bb78&color=fff&size=80" alt="John Michael">
+                    <div class="stack-text">
+                      <span class="stack-text__main">John Michael</span>
+                      <span class="stack-text__sub">john@creative-tim.com</span>
+                    </div>
+                  </div>
+                </td>
+                <td>
+                  <div class="stack-text">
+                    <span class="stack-text__main">Manager</span>
+                    <span class="stack-text__sub">Organization</span>
+                  </div>
+                </td>
+                <td><span class="status-pill status-pill--online">Online</span></td>
+                <td><span class="stack-text__main">23/04/18</span></td>
+                <td><button type="button" class="btn-edit">Edit</button></td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="media-object">
+                    <img class="media-object__avatar" src="https://ui-avatars.com/api/?name=Alexa+Liras&background=4299e1&color=fff&size=80" alt="Alexa Liras">
+                    <div class="stack-text">
+                      <span class="stack-text__main">Alexa Liras</span>
+                      <span class="stack-text__sub">alexa@creative-tim.com</span>
+                    </div>
+                  </div>
+                </td>
+                <td>
+                  <div class="stack-text">
+                    <span class="stack-text__main">Programator</span>
+                    <span class="stack-text__sub">Developer</span>
+                  </div>
+                </td>
+                <td><span class="status-pill status-pill--offline">Offline</span></td>
+                <td><span class="stack-text__main">11/01/19</span></td>
+                <td><button type="button" class="btn-edit">Edit</button></td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="media-object">
+                    <img class="media-object__avatar" src="https://ui-avatars.com/api/?name=Laurent+Perrier&background=48bb78&color=fff&size=80" alt="Laurent Perrier">
+                    <div class="stack-text">
+                      <span class="stack-text__main">Laurent Perrier</span>
+                      <span class="stack-text__sub">laurent@creative-tim.com</span>
+                    </div>
+                  </div>
+                </td>
+                <td>
+                  <div class="stack-text">
+                    <span class="stack-text__main">Executive</span>
+                    <span class="stack-text__sub">Projects</span>
+                  </div>
+                </td>
+                <td><span class="status-pill status-pill--online">Online</span></td>
+                <td><span class="stack-text__main">19/09/17</span></td>
+                <td><button type="button" class="btn-edit">Edit</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    // Navigation logic
+    document.querySelectorAll('.nav-link[data-view]').forEach(link => {
+      link.addEventListener('click', function(e) {
+        e.preventDefault();
+        
+        // Remove active class from all links
+        document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+        
+        // Add active class to clicked link
+        this.classList.add('active');
+        
+        // Hide all views
+        document.querySelectorAll('.view').forEach(view => view.classList.remove('active'));
+        
+        // Show selected view
+        const viewId = this.getAttribute('data-view') + '-view';
+        document.getElementById(viewId).classList.add('active');
+      });
+    });
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Projects & Orders Overview - Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-body: #f8f9fa;
+      --bg-card: #ffffff;
+      --text-primary: #2d3748;
+      --text-secondary: #718096;
+      --text-muted: #a0aec0;
+      --border-color: #e2e8f0;
+      --accent-green: #48bb78;
+      --accent-blue: #4299e1;
+      --shadow-card: 0 3.5px 5.5px rgba(0, 0, 0, 0.02);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-body);
+      color: var(--text-primary);
+      padding: 24px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Grid Assimétrico Principal */
+    .dashboard-grid {
+      max-width: 1440px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 24px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 1024px) {
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Estrutura dos Cards */
+    .card {
+      background-color: var(--bg-card);
+      border-radius: 15px;
+      padding: 24px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card-header {
+      margin-bottom: 20px;
+    }
+
+    .card-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .card-subtitle {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    .card-subtitle strong {
+      color: var(--text-secondary);
+      font-weight: 700;
+    }
+
+    /* Tabela de Projetos (Card Esquerdo) */
+    .table-wrapper {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 620px;
+    }
+
+    thead th {
+      text-align: left;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 12px 12px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    thead th.text-center,
+    tbody td.text-center {
+      text-align: center;
+    }
+
+    tbody tr {
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    tbody tr:last-child {
+      border-bottom: none;
+    }
+
+    tbody td {
+      padding: 15px 12px;
+      vertical-align: middle;
+      font-size: 14px;
+    }
+
+    /* Coluna Companies */
+    .company-cell {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-icon {
+      width: 22px;
+      height: 22px;
+      flex-shrink: 0;
+    }
+
+    .text-bold {
+      font-weight: 700;
+      color: var(--text-primary);
+      font-size: 14px;
+    }
+
+    /* Coluna Members (Avatares Sobrepostos) */
+    .avatar-group {
+      display: flex;
+      align-items: center;
+    }
+
+    .avatar-group img {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid #ffffff;
+      margin-left: -6px;
+      transition: transform 0.15s ease;
+    }
+
+    .avatar-group img:first-child {
+      margin-left: 0;
+    }
+
+    .avatar-group img:hover {
+      transform: translateY(-2px);
+      z-index: 2;
+    }
+
+    /* Coluna Completion (Texto acima da barra) */
+    .completion-box {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      width: 120px;
+      margin: 0 auto;
+    }
+
+    .completion-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent-blue);
+      text-align: left;
+    }
+
+    .completion-label.is-done {
+      color: var(--accent-green);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 3px;
+      background-color: var(--border-color);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background-color: var(--accent-blue);
+      border-radius: 99px;
+    }
+
+    .progress-fill.is-done {
+      background-color: var(--accent-green);
+    }
+
+    /* Timeline Orders Overview (Card Direito) */
+    .timeline {
+      display: flex;
+      flex-direction: column;
+      margin-top: 8px;
+    }
+
+    .timeline-item {
+      position: relative;
+      display: flex;
+      align-items: flex-start;
+      gap: 18px;
+      padding-bottom: 24px;
+    }
+
+    .timeline-item:last-child {
+      padding-bottom: 0;
+    }
+
+    /* Linha conectora vertical */
+    .timeline-item:not(:last-child)::before {
+      content: "";
+      position: absolute;
+      left: 8px;
+      top: 22px;
+      bottom: 2px;
+      width: 2px;
+      background-color: var(--border-color);
+    }
+
+    .timeline-icon {
+      width: 18px;
+      height: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: var(--bg-card);
+      z-index: 1;
+      margin-top: 2px;
+      flex-shrink: 0;
+    }
+
+    .timeline-content {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .timeline-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.3;
+    }
+
+    .timeline-date {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+  </style>
+</head>
+<body>
+
+  <main class="dashboard-grid">
+
+    <!-- CARD ESQUERDO: PROJECTS -->
+    <section class="card">
+      <header class="card-header">
+        <h2 class="card-title">Projects</h2>
+        <p class="card-subtitle">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="#48BB78">
+            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+          </svg>
+          <span><strong>30 done</strong> this month</span>
+        </p>
+      </header>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 44%;">Companies</th>
+              <th style="width: 18%;">Members</th>
+              <th class="text-center" style="width: 16%;">Budget</th>
+              <th class="text-center" style="width: 22%;">Completion</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- Linha 1 -->
+            <tr>
+              <td>
+                <div class="company-cell">
+                  <svg class="brand-icon" viewBox="0 0 24 24"><rect width="24" height="24" rx="4" fill="#470137"/><text x="4" y="17" fill="#FF61F6" font-size="12" font-weight="bold" font-family="sans-serif">Xd</text></svg>
+                  <span class="text-bold">Material XD Version</span>
+                </div>
+              </td>
+              <td>
+                <div class="avatar-group">
+                  <img src="https://ui-avatars.com/api/?name=A&background=48BB78&color=fff&size=44" alt="Membro 1">
+                  <img src="https://ui-avatars.com/api/?name=B&background=4299E1&color=fff&size=44" alt="Membro 2">
+                  <img src="https://ui-avatars.com/api/?name=C&background=48BB78&color=fff&size=44" alt="Membro 3">
+                  <img src="https://ui-avatars.com/api/?name=D&background=4299E1&color=fff&size=44" alt="Membro 4">
+                </div>
+              </td>
+              <td class="text-center"><span class="text-bold">$14,000</span></td>
+              <td>
+                <div class="completion-box">
+                  <span class="completion-label">60%</span>
+                  <div class="progress-track">
+                    <div class="progress-fill" style="width: 60%;"></div>
+                  </div>
+                </div>
+              </td>
+            </tr>
+
+            <!-- Linha 2 -->
+            <tr>
+              <td>
+                <div class="company-cell">
+                  <svg class="brand-icon" viewBox="0 0 24 24"><path d="M12 3L3 20h5.5l3.5-6.5L15.5 20H21L12 3z" fill="#2684FF"/></svg>
+                  <span class="text-bold">Add Progress Track</span>
+                </div>
+              </td>
+              <td>
+                <div class="avatar-group">
+                  <img src="https://ui-avatars.com/api/?name=E&background=4299E1&color=fff&size=44" alt="Membro 1">
+                  <img src="https://ui-avatars.com/api/?name=F&background=48BB78&color=fff&size=44" alt="Membro 2">
+                </div>
+              </td>
+              <td class="text-center"><span class="text-bold">$3,000</span></td>
+              <td>
+                <div class="completion-box">
+                  <span class="completion-label">10%</span>
+                  <div class="progress-track">
+                    <div class="progress-fill" style="width: 10%;"></div>
+                  </div>
+                </div>
+              </td>
+            </tr>
+
+            <!-- Linha 3 -->
+            <tr>
+              <td>
+                <div class="company-cell">
+                  <svg class="brand-icon" viewBox="0 0 24 24"><rect x="13" y="3" width="3.5" height="8" rx="1.75" fill="#2EB67D"/><rect x="13" y="13" width="8" height="3.5" rx="1.75" fill="#ECB22E"/><rect x="7.5" y="13" width="3.5" height="8" rx="1.75" fill="#E01E5A"/><rect x="3" y="7.5" width="8" height="3.5" rx="1.75" fill="#36C5F0"/></svg>
+                  <span class="text-bold">Fix Platform Errors</span>
+                </div>
+              </td>
+              <td>
+                <div class="avatar-group">
+                  <img src="https://ui-avatars.com/api/?name=G&background=48BB78&color=fff&size=44" alt="Membro 1">
+                  <img src="https://ui-avatars.com/api/?name=H&background=4299E1&color=fff&size=44" alt="Membro 2">
+                </div>
+              </td>
+              <td class="text-center"><span class="text-bold">Not set</span></td>
+              <td>
+                <div class="completion-box">
+                  <span class="completion-label is-done">100%</span>
+                  <div class="progress-track">
+                    <div class="progress-fill is-done" style="width: 100%;"></div>
+                  </div>
+                </div>
+              </td>
+            </tr>
+
+            <!-- Linha 4 -->
+            <tr>
+              <td>
+                <div class="company-cell">
+                  <svg class="brand-icon" viewBox="0 0 24 24"><rect width="24" height="24" rx="4" fill="#470137"/><text x="4" y="17" fill="#FF61F6" font-size="12" font-weight="bold" font-family="sans-serif">Xd</text></svg>
+                  <span class="text-bold">Launch our Mobile App</span>
+                </div>
+              </td>
+              <td>
+                <div class="avatar-group">
+                  <img src="https://ui-avatars.com/api/?name=I&background=4299E1&color=fff&size=44" alt="Membro 1">
+                  <img src="https://ui-avatars.com/api/?name=J&background=48BB78&color=fff&size=44" alt="Membro 2">
+                  <img src="https://ui-avatars.com/api/?name=K&background=4299E1&color=fff&size=44" alt="Membro 3">
+                </div>
+              </td>
+              <td class="text-center"><span class="text-bold">$20,500</span></td>
+              <td>
+                <div class="completion-box">
+                  <span class="completion-label is-done">100%</span>
+                  <div class="progress-track">
+                    <div class="progress-fill is-done" style="width: 100%;"></div>
+                  </div>
+                </div>
+              </td>
+            </tr>
+
+            <!-- Linha 5 -->
+            <tr>
+              <td>
+                <div class="company-cell">
+                  <svg class="brand-icon" viewBox="0 0 24 24"><path d="M12 3L3 20h5.5l3.5-6.5L15.5 20H21L12 3z" fill="#2684FF"/></svg>
+                  <span class="text-bold">Add the New Pricing Page</span>
+                </div>
+              </td>
+              <td>
+                <div class="avatar-group">
+                  <img src="https://ui-avatars.com/api/?name=L&background=48BB78&color=fff&size=44" alt="Membro 1">
+                </div>
+              </td>
+              <td class="text-center"><span class="text-bold">$500</span></td>
+              <td>
+                <div class="completion-box">
+                  <span class="completion-label">25%</span>
+                  <div class="progress-track">
+                    <div class="progress-fill" style="width: 25%;"></div>
+                  </div>
+                </div>
+              </td>
+            </tr>
+
+            <!-- Linha 6 -->
+            <tr>
+              <td>
+                <div class="company-cell">
+                  <svg class="brand-icon" viewBox="0 0 24 24"><rect x="13" y="3" width="3.5" height="8" rx="1.75" fill="#2EB67D"/><rect x="13" y="13" width="8" height="3.5" rx="1.75" fill="#ECB22E"/><rect x="7.5" y="13" width="3.5" height="8" rx="1.75" fill="#E01E5A"/><rect x="3" y="7.5" width="8" height="3.5" rx="1.75" fill="#36C5F0"/></svg>
+                  <span class="text-bold">Redesign New Online Shop</span>
+                </div>
+              </td>
+              <td>
+                <div class="avatar-group">
+                  <img src="https://ui-avatars.com/api/?name=M&background=4299E1&color=fff&size=44" alt="Membro 1">
+                  <img src="https://ui-avatars.com/api/?name=N&background=48BB78&color=fff&size=44" alt="Membro 2">
+                </div>
+              </td>
+              <td class="text-center"><span class="text-bold">$2,000</span></td>
+              <td>
+                <div class="completion-box">
+                  <span class="completion-label">40%</span>
+                  <div class="progress-track">
+                    <div class="progress-fill" style="width: 40%;"></div>
+                  </div>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- CARD DIREITO: ORDERS OVERVIEW -->
+    <section class="card">
+      <header class="card-header">
+        <h2 class="card-title">Orders overview</h2>
+        <p class="card-subtitle">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="#48BB78">
+            <path d="M7 14l5-5 5 5z"/>
+          </svg>
+          <span><strong>24%</strong> this month</span>
+        </p>
+      </header>
+
+      <div class="timeline">
+        <!-- Item 1 -->
+        <div class="timeline-item">
+          <div class="timeline-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="#4299E1">
+              <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 14l-5-5 1.41-1.41L12 14.17l7.59-7.59L21 8l-9 9z"/>
+            </svg>
+          </div>
+          <div class="timeline-content">
+            <span class="timeline-title">$2400, Design changes</span>
+            <span class="timeline-date">22 DEC 7:20 PM</span>
+          </div>
+        </div>
+
+        <!-- Item 2 -->
+        <div class="timeline-item">
+          <div class="timeline-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="#48BB78">
+              <path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49c.08-.14.12-.31.12-.48 0-.55-.45-1-1-1H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z"/>
+            </svg>
+          </div>
+          <div class="timeline-content">
+            <span class="timeline-title">New order #1832412</span>
+            <span class="timeline-date">21 DEC 11 PM</span>
+          </div>
+        </div>
+
+        <!-- Item 3 -->
+        <div class="timeline-item">
+          <div class="timeline-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="#E53E3E">
+              <path d="M20 13H4c-.55 0-1 .45-1 1v6c0 .55.45 1 1 1h16c.55 0 1-.45 1-1v-6c0-.55-.45-1-1-1zM7 19c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zM12 3L1 9l4 2.18V6L12 3z"/>
+            </svg>
+          </div>
+          <div class="timeline-content">
+            <span class="timeline-title">Server payments for April</span>
+            <span class="timeline-date">21 DEC 9:34 PM</span>
+          </div>
+        </div>
+
+        <!-- Item 4 -->
+        <div class="timeline-item">
+          <div class="timeline-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="#4299E1">
+              <path d="M20 4H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2zm0 14H4v-6h16v6zm0-10H4V6h16v2z"/>
+            </svg>
+          </div>
+          <div class="timeline-content">
+            <span class="timeline-title">New card added for order #4395133</span>
+            <span class="timeline-date">20 DEC 2:20 AM</span>
+          </div>
+        </div>
+
+        <!-- Item 5 -->
+        <div class="timeline-item">
+          <div class="timeline-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="#48BB78">
+              <path d="M12 17c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm6-9h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zM9 6c0-1.66 1.34-3 3-3s3 1.34 3 3v2H9V6zm9 14H6V10h12v10zm-6-3c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2z"/>
+            </svg>
+          </div>
+          <div class="timeline-content">
+            <span class="timeline-title">Unlock packages for development</span>
+            <span class="timeline-date">18 DEC 4:54 AM</span>
+          </div>
+        </div>
+
+        <!-- Item 6 -->
+        <div class="timeline-item">
+          <div class="timeline-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="#4299E1">
+              <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 14l-5-5 1.41-1.41L12 14.17l7.59-7.59L21 8l-9 9z"/>
+            </svg>
+          </div>
+          <div class="timeline-content">
+            <span class="timeline-title">New order #9583120</span>
+            <span class="timeline-date">17 DEC</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+</body>
+</html>

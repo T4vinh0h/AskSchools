@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Tables - Purity UI</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-page: #f8f9fa;
+      --surface-card: #ffffff;
+      --ink-primary: #2d3748;
+      --ink-secondary: #718096;
+      --ink-muted: #a0aec0;
+      --line-divider: #e2e8f0;
+      --status-online: #48bb78;
+      --status-offline: #cbd5e0;
+      --prog-working: #4299e1;
+      --prog-done: #48bb78;
+      --prog-canceled: #e53e3e;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg-page);
+      color: var(--ink-primary);
+      padding: 24px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .dashboard-wrapper {
+      max-width: 1440px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    /* Card Container */
+    .table-card {
+      background: var(--surface-card);
+      border-radius: 15px;
+      padding: 24px 24px 12px 24px;
+      box-shadow: 0 3.5px 5.5px rgba(0, 0, 0, 0.02);
+    }
+
+    .table-card__header {
+      margin-bottom: 18px;
+    }
+
+    .table-card__title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      letter-spacing: -0.01em;
+    }
+
+    .table-responsive {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 760px;
+    }
+
+    th {
+      text-align: left;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--line-divider);
+    }
+
+    td {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--line-divider);
+      vertical-align: middle;
+      font-variant-numeric: tabular-nums;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* Célula Composta: Avatar + Texto Duplo */
+    .media-object {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .media-object__avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      object-fit: cover;
+      background-color: #edf2f7;
+    }
+
+    .stack-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.35;
+    }
+
+    .stack-text__main {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .stack-text__sub {
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--ink-secondary);
+    }
+
+    /* Badges */
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 66px;
+      height: 24px;
+      padding: 0 10px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #ffffff;
+      text-transform: uppercase;
+    }
+
+    .status-pill--online { background-color: var(--status-online); }
+    .status-pill--offline { background-color: var(--status-offline); }
+
+    /* Botão/Link Edit */
+    .btn-edit {
+      background: none;
+      border: none;
+      color: var(--ink-secondary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 6px;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .btn-edit:hover {
+      background-color: #edf2f7;
+      color: var(--ink-primary);
+    }
+
+    /* Ícones dos Projetos */
+    .brand-icon {
+      width: 22px;
+      height: 22px;
+      flex-shrink: 0;
+    }
+
+    /* Barra de Progresso */
+    .progress-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      max-width: 155px;
+    }
+
+    .progress-group__value {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-secondary);
+      width: 38px;
+      flex-shrink: 0;
+    }
+
+    .progress-group__track {
+      flex: 1;
+      height: 3px;
+      background-color: var(--line-divider);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .progress-group__bar {
+      height: 100%;
+      border-radius: 99px;
+    }
+
+    .progress-group__bar--working { background-color: var(--prog-working); }
+    .progress-group__bar--done { background-color: var(--prog-done); }
+    .progress-group__bar--canceled { background-color: var(--prog-canceled); }
+
+    /* Footer */
+    .page-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 12px;
+      color: var(--ink-muted);
+      padding: 4px 0 12px 0;
+    }
+
+    .page-footer__brand {
+      color: var(--ink-secondary);
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .page-footer__nav {
+      display: flex;
+      gap: 36px;
+    }
+
+    .page-footer__nav a {
+      color: var(--ink-muted);
+      text-decoration: none;
+      transition: color 0.15s;
+    }
+
+    .page-footer__nav a:hover {
+      color: var(--ink-primary);
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      body {
+        padding: 16px;
+      }
+
+      .table-card {
+        padding: 16px;
+      }
+
+      .page-footer {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .page-footer__nav {
+        flex-wrap: wrap;
+        gap: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <main class="dashboard-wrapper">
+
+    <!-- Authors Table -->
+    <section class="table-card" aria-labelledby="authors-heading">
+      <div class="table-card__header">
+        <h2 id="authors-heading" class="table-card__title">Authors table</h2>
+      </div>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 38%;">Author</th>
+              <th style="width: 22%;">Function</th>
+              <th style="width: 16%;">Status</th>
+              <th style="width: 16%;">Employed</th>
+              <th style="width: 8%;"></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <div class="media-object">
+                  <img class="media-object__avatar" src="https://ui-avatars.com/api/?name=John+Michael&background=48bb78&color=fff&size=80" alt="John Michael">
+                  <div class="stack-text">
+                    <span class="stack-text__main">John Michael</span>
+                    <span class="stack-text__sub">john@creative-tim.com</span>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <div class="stack-text">
+                  <span class="stack-text__main">Manager</span>
+                  <span class="stack-text__sub">Organization</span>
+                </div>
+              </td>
+              <td><span class="status-pill status-pill--online">Online</span></td>
+              <td><span class="stack-text__main">23/04/18</span></td>
+              <td><button type="button" class="btn-edit">Edit</button></td>
+            </tr>
+            <tr>
+              <td>
+                <div class="media-object">
+                  <img class="media-object__avatar" src="https://ui-avatars.com/api/?name=Alexa+Liras&background=4299e1&color=fff&size=80" alt="Alexa Liras">
+                  <div class="stack-text">
+                    <span class="stack-text__main">Alexa Liras</span>
+                    <span class="stack-text__sub">alexa@creative-tim.com</span>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <div class="stack-text">
+                  <span class="stack-text__main">Programator</span>
+                  <span class="stack-text__sub">Developer</span>
+                </div>
+              </td>
+              <td><span class="status-pill status-pill--offline">Offline</span></td>
+              <td><span class="stack-text__main">11/01/19</span></td>
+              <td><button type="button" class="btn-edit">Edit</button></td>
+            </tr>
+            <tr>
+              <td>
+                <div class="media-object">
+                  <img class="media-object__avatar" src="https://ui-avatars.com/api/?name=Laurent+Perrier&background=48bb78&color=fff&size=80" alt="Laurent Perrier">
+                  <div class="stack-text">
+                    <span class="stack-text__main">Laurent Perrier</span>
+                    <span class="stack-text__sub">laurent@creative-tim.com</span>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <div class="stack-text">
+                  <span class="stack-text__main">Executive</span>
+                  <span class="stack-text__sub">Projects</span>
+                </div>
+              </td>
+              <td><span class="status-pill status-pill--online">Online</span></td>
+              <td><span class="stack-text__main">19/09/17</span></td>
+              <td><button type="button" class="btn-edit">Edit</button></td>
+            </tr>
+            <tr>
+              <td>
+                <div class="media-object">
+                  <img class="media-object__avatar" src="https://ui-avatars.com/api/?name=Michael+Levi&background=4299e1&color=fff&size=80" alt="Michael Levi">
+                  <div class="stack-text">
+                    <span class="stack-text__main">Michael Levi</span>
+                    <span class="stack-text__sub">michael@creative-tim.com</span>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <div class="stack-text">
+                  <span class="stack-text__main">Programator</span>
+                  <span class="stack-text__sub">Developer</span>
+                </div>
+              </td>
+              <td><span class="status-pill status-pill--online">Online</span></td>
+              <td><span class="stack-text__main">24/12/08</span></td>
+              <td><button type="button" class="btn-edit">Edit</button></td>
+            </tr>
+            <tr>
+              <td>
+                <div class="media-object">
+                  <img class="media-object__avatar" src="https://ui-avatars.com/api/?name=Richard+Gran&background=e53e3e&color=fff&size=80" alt="Richard Gran">
+                  <div class="stack-text">
+                    <span class="stack-text__main">Richard Gran</span>
+                    <span class="stack-text__sub">richard@creative-tim.com</span>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <div class="stack-text">
+                  <span class="stack-text__main">Manager</span>
+                  <span class="stack-text__sub">Executive</span>
+                </div>
+              </td>
+              <td><span class="status-pill status-pill--offline">Offline</span></td>
+              <td><span class="stack-text__main">04/10/21</span></td>
+              <td><button type="button" class="btn-edit">Edit</button></td>
+            </tr>
+            <tr>
+              <td>
+                <div class="media-object">
+                  <img class="media-object__avatar" src="https://ui-avatars.com/api/?name=Christian+Lew&background=48bb78&color=fff&size=80" alt="Christian Lew">
+                  <div class="stack-text">
+                    <span class="stack-text__main">Christian Lew</span>
+                    <span class="stack-text__sub">christian@creative-tim.com</span>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <div class="stack-text">
+                  <span class="stack-text__main">Coordinator</span>
+                  <span class="stack-text__sub">Marketing</span>
+                </div>
+              </td>
+              <td><span class="status-pill status-pill--offline">Offline</span></td>
+              <td><span class="stack-text__main">14/09/20</span></td>
+              <td><button type="button" class="btn-edit">Edit</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Projects Table -->
+    <section class="table-card" aria-labelledby="projects-heading">
+      <div class="table-card__header">
+        <h2 id="projects-heading" class="table-card__title">Projects table</h2>
+      </div>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 32%;">Project</th>
+              <th style="width: 18%;">Budget</th>
+              <th style="width: 22%;">Status</th>
+              <th style="width: 28%;">Completion</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <div class="media-object">
+                  <svg class="brand-icon" viewBox="0 0 24 24" fill="#1DB954">
+                    <path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/>
+                  </svg>
+                  <span class="stack-text__main">Spotify</span>
+                </div>
+              </td>
+              <td><span class="stack-text__main">$2,500</span></td>
+              <td><span class="stack-text__sub">working</span></td>
+              <td>
+                <div class="progress-group">
+                  <span class="progress-group__value">60%</span>
+                  <div class="progress-group__track">
+                    <div class="progress-group__bar progress-group__bar--working" style="width: 60%;"></div>
+                  </div>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <div class="media-object">
+                  <svg class="brand-icon" viewBox="0 0 24 24" fill="#F24E1E">
+                    <path d="M15.852 8.981h-4.588V24h4.588V8.981zm-2.294-1.655c1.604 0 2.604-1.062 2.604-2.386-.03-1.356-1-2.417-2.574-2.417-1.574 0-2.604 1.062-2.604 2.417 0 1.324 1 2.386 2.574 2.386zM24 8.981h-4.588v6.536c0 2.006-.721 3.35-2.544 3.35-1.386 0-2.176-.897-2.514-1.928-.12-.316-.12-.632-.12-.979V8.981H9.646v7.032c0 2.1.603 3.913 1.574 5.184.972 1.271 2.545 2.037 4.358 2.037 2.364 0 3.877-1.271 4.528-2.417h.12v2.164H24V8.981zM0 24h4.588V8.981H0V24z"/>
+                  </svg>
+                  <span class="stack-text__main">Invision</span>
+                </div>
+              </td>
+              <td><span class="stack-text__main">$5,000</span></td>
+              <td><span class="stack-text__sub">done</span></td>
+              <td>
+                <div class="progress-group">
+                  <span class="progress-group__value">100%</span>
+                  <div class="progress-group__track">
+                    <div class="progress-group__bar progress-group__bar--done" style="width: 100%;"></div>
+                  </div>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <div class="media-object">
+                  <svg class="brand-icon" viewBox="0 0 24 24" fill="#0052CC">
+                    <path d="M13.025 12.045c.008.003.01.01.017.014l.006.004a.13.13 0 00.034.01.125.125 0 00.065-.005l.006-.004c.007-.004.009-.01.017-.014l4.923-3.25a.127.127 0 00.017-.201l-4.94-3.312a.127.127 0 00-.135 0L9.07 8.594a.127.127 0 00.017.201l4.938 3.25zm.052.032v6.374c0 .054.03.105.079.13l4.835 3.234a.127.127 0 00.197-.104V15.34a.126.126 0 00-.062-.11l-4.835-3.234a.127.127 0 00-.065-.018.126.126 0 00-.049.01zM5.99 8.594a.127.127 0 00.017-.201L1.066 5.08a.127.127 0 00-.135 0l-4.94 3.312a.127.127 0 00.017.201l4.923 3.25c.008.003.01.01.017.014l.006.004a.13.13 0 00.034.01.125.125 0 00.065-.005l.006-.004c.007-.004.009-.01.017-.014l4.938-3.25v-.03zm-5.026 3.503a.126.126 0 00-.049-.01.126.126 0 00-.065.018l-4.835 3.234a.126.126 0 00-.062.11v6.374a.127.127 0 00.197.104l4.835-3.234a.127.127 0 00.079-.13v-6.374z"/>
+                  </svg>
+                  <span class="stack-text__main">Jira</span>
+                </div>
+              </td>
+              <td><span class="stack-text__main">$3,400</span></td>
+              <td><span class="stack-text__sub">canceled</span></td>
+              <td>
+                <div class="progress-group">
+                  <span class="progress-group__value">30%</span>
+                  <div class="progress-group__track">
+                    <div class="progress-group__bar progress-group__bar--canceled" style="width: 30%;"></div>
+                  </div>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <div class="media-object">
+                  <svg class="brand-icon" viewBox="0 0 24 24" fill="#4A154B">
+                    <path d="M5.042 15.165a2.528 2.528 0 0 1-2.52 2.523A2.528 2.528 0 0 1 0 15.165a2.528 2.528 0 0 1 2.522-2.52h2.52v2.52zM6.313 15.165a2.527 2.527 0 0 1 2.52-2.52 2.527 2.527 0 0 1 2.521 2.52v6.313A2.528 2.528 0 0 1 8.832 24a2.528 2.528 0 0 1-2.52-2.522v-6.313zM8.832 5.042a2.528 2.528 0 0 1-2.52-2.52A2.528 2.528 0 0 1 8.832 0a2.528 2.528 0 0 1 2.52 2.522v2.52H8.832zM8.832 6.313a2.528 2.528 0 0 1 2.52 2.52 2.528 2.528 0 0 1-2.52 2.52H2.522A2.528 2.528 0 0 1 0 8.832a2.528 2.528 0 0 1 2.522-2.52h6.31zM18.956 8.832a2.528 2.528 0 0 1 2.522-2.52A2.528 2.528 0 0 1 24 8.832a2.528 2.528 0 0 1-2.522 2.52h-2.522V8.832zM17.688 8.832a2.528 2.528 0 0 1-2.52 2.52 2.528 2.528 0 0 1-2.52-2.52V2.522A2.528 2.528 0 0 1 15.168 0a2.528 2.528 0 0 1 2.52 2.522v6.31zM15.168 18.956a2.528 2.528 0 0 1 2.52 2.522A2.528 2.528 0 0 1 15.168 24a2.528 2.528 0 0 1-2.52-2.522v-2.522h2.52zM15.168 17.688a2.528 2.528 0 0 1-2.52-2.52 2.528 2.528 0 0 1 2.52-2.52h6.313A2.528 2.528 0 0 1 24 15.168a2.528 2.528 0 0 1-2.522 2.52h-6.31z"/>
+                  </svg>
+                  <span class="stack-text__main">Slack</span>
+                </div>
+              </td>
+              <td><span class="stack-text__main">$1,000</span></td>
+              <td><span class="stack-text__sub">canceled</span></td>
+              <td>
+                <div class="progress-group">
+                  <span class="progress-group__value">0%</span>
+                  <div class="progress-group__track">
+                    <div class="progress-group__bar progress-group__bar--canceled" style="width: 0%;"></div>
+                  </div>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <div class="media-object">
+                  <svg class="brand-icon" viewBox="0 0 24 24" fill="#F48024">
+                    <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
+                  </svg>
+                  <span class="stack-text__main">Webdev</span>
+                </div>
+              </td>
+              <td><span class="stack-text__main">$14,000</span></td>
+              <td><span class="stack-text__sub">working</span></td>
+              <td>
+                <div class="progress-group">
+                  <span class="progress-group__value">80%</span>
+                  <div class="progress-group__track">
+                    <div class="progress-group__bar progress-group__bar--working" style="width: 80%;"></div>
+                  </div>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <div class="media-object">
+                  <svg class="brand-icon" viewBox="0 0 24 24" fill="#FF61F6">
+                    <path d="M15.024 0H8.976C1.244 0 0 1.244 0 8.976v6.048C0 22.756 1.244 24 8.976 24h6.048C22.756 24 24 22.756 24 15.024V8.976C24 1.244 22.756 0 15.024 0zm2.078 17.664h-1.734c-.66 0-.864-.528-2.052-1.728-1.008-1.008-1.464-1.152-1.716-1.152-.336 0-.432.096-.432.564v1.416c0 .408-.132.648-1.224.648-1.8 0-3.78-1.092-5.172-3.132C2.868 11.4 2.4 9.312 2.4 9.024c0-.156.072-.3.6-.3h1.734c.444 0 .612.216.78.648.864 2.496 2.34 4.704 2.94 4.704.252 0 .348-.108.348-.648v-2.568c-.072-1.164-.684-1.5-1.164-1.704v-.348c3.624-.312 4.488.66 4.488 1.596v2.34c0 .348.156.504.348.504.252 0 .42-.156.828-.564 1.284-1.284 2.196-3.252 2.196-3.252.18-.312.396-.444.816-.444h1.734c.528 0 .648.264.528.624-.228 1.056-2.448 4.2-2.448 4.2-.192.312-.252.444 0 .792.192.252 3.24 3.132 3.516 4.2.12.312-.06.624-.564.624z"/>
+                  </svg>
+                  <span class="stack-text__main">Adobe XD</span>
+                </div>
+              </td>
+              <td><span class="stack-text__main">$2,300</span></td>
+              <td><span class="stack-text__sub">done</span></td>
+              <td>
+                <div class="progress-group">
+                  <span class="progress-group__value">100%</span>
+                  <div class="progress-group__track">
+                    <div class="progress-group__bar progress-group__bar--done" style="width: 100%;"></div>
+                  </div>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="page-footer">
+      <div class="page-footer__brand">
+        © 2026, made with ❤️ by <a href="#" class="page-footer__brand">Creative Tim</a> for a better web.
+      </div>
+      <nav class="page-footer__nav">
+        <a href="#">Creative Tim</a>
+        <a href="#">About Us</a>
+        <a href="#">Blog</a>
+        <a href="#">License</a>
+      </nav>
+    </footer>
+
+  </main>
+
+</body>
+</html>

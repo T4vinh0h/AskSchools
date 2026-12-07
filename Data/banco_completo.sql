@@ -48,8 +48,10 @@ CREATE TABLE matriculas (
 
 -- 3. USUÁRIO ADMIN
 INSERT INTO usuarios (usuario, senha)
-VALUES ('admin', MD5('Aula#123'))
+VALUES ('admin', MD5("cf54e6f852321931d48c57bb9761f8db"))
 ON DUPLICATE KEY UPDATE id = id;
+
+
 
 -- 4. CRIAÇÃO DO USUÁRIO DO BANCO E PERMISSÕES
 CREATE USER IF NOT EXISTS 'escola_app'@'localhost'
