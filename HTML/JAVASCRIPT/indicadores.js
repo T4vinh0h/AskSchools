@@ -1,5 +1,7 @@
-document.getElementById('voltar').addEventListener('click', () => window.menu.voltar());
-document.getElementById('recarregar').addEventListener('click', carregarDados);
+const recarregarBtn = document.getElementById('recarregar');
+if (recarregarBtn) {
+  recarregarBtn.addEventListener('click', carregarDados);
+}
 
 let intervaloAtualizacao = null;
 
@@ -36,26 +38,30 @@ async function carregarDados() {
 
     const divAlunosSem = document.getElementById('listaAlunosSemMatricula');
     if (alunosSemMatricula.length === 0) {
-      divAlunosSem.innerHTML = '<p class="texto-vazio">Todos os alunos estão matriculados.</p>';
+      divAlunosSem.innerHTML = '<p style="color: var(--text-secondary);">Todos os alunos estão matriculados.</p>';
     } else {
       divAlunosSem.innerHTML = alunosSemMatricula.map(a => `
-        <div class="item-lista">${a.nome} (ID: ${a.id})</div>
+        <div class="item-acao" data-destino="alunos" style="padding: 8px 12px; background: rgba(255, 255, 255, 0.05); border-radius: 6px; margin-bottom: 4px; cursor: pointer;">${a.nome} (ID: ${a.id})</div>
       `).join('');
     }
 
     const divCursosSem = document.getElementById('listaCursosSemAlunos');
     if (cursosSemAlunos.length === 0) {
-      divCursosSem.innerHTML = '<p class="texto-vazio">Todos os cursos têm alunos matriculados.</p>';
+      divCursosSem.innerHTML = '<p style="color: var(--text-secondary);">Todos os cursos têm alunos matriculados.</p>';
     } else {
       divCursosSem.innerHTML = cursosSemAlunos.map(c => `
-        <div class="item-lista">${c.nome}</div>
+        <div class="item-acao" data-destino="cursos" style="padding: 8px 12px; background: rgba(255, 255, 255, 0.05); border-radius: 6px; margin-bottom: 4px; cursor: pointer;">${c.nome}</div>
       `).join('');
     }
+
+    document.querySelectorAll('.item-acao').forEach(item => {
+      item.addEventListener('click', () => window.menu.abrir(item.dataset.destino));
+    });
 
     const topCursos = matriculasPorCurso.slice(0, 3);
     const divDestaque = document.getElementById('cursosDestaque');
     divDestaque.innerHTML = topCursos.map(c => `
-      <div class="curso-destaque">${c.curso_nome} (${c.total_matriculas})</div>
+      <div style="padding: 12px; background: linear-gradient(135deg, var(--accent-orange-light) 0%, var(--accent-orange) 100%); border-radius: 8px; color: #ffffff; margin-bottom: 8px;">${c.curso_nome} (${c.total_matriculas})</div>
     `).join('');
 
     const ocupacao = totais.cursos > 0 ? ((totais.matriculas / (totais.cursos * 50)) * 100).toFixed(0) : 0;

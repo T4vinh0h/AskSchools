@@ -1,97 +1,220 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self';
-object-src 'none'; base-uri 'none'">
-    <title>Pesquisas e Filtros</title>
-    <link rel="stylesheet" href="CSS/style.css">
-    <script src="JAVASCRIPT/pesquisas_filtros.js" defer></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; connect-src 'self'">
+  <title>Pesquisas e Filtros</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="CSS/dashboard-theme.css">
+  <script src="JAVASCRIPT/sistema-ui.js" defer></script>
+  <script src="JAVASCRIPT/pesquisas_filtros.js" defer></script>
 </head>
-
 <body>
-    <main>
-        <header>
-            <p class="subtitulo">DASHBOARD</p>
-            <h1>Pesquisas e Filtros</h1>
-            <div class="cabecalho-botoes">
-                <button id="recarregar" type="button" class="secundario">Recarregar</button>
-                <button id="voltar" type="button" class="secundario">Voltar</button>
-            </div>
-        </header>
 
-        <div class="cards-dashboard">
-            <div class="card-dashboard">
-                <div class="card-titulo">Alunos cadastrados</div>
-                <div class="card-valor" id="totalAlunos">-</div>
-            </div>
-            <div class="card-dashboard">
-                <div class="card-titulo">Cursos cadastrados</div>
-                <div class="card-valor" id="totalCursos">-</div>
-            </div>
-            <div class="card-dashboard">
-                <div class="card-titulo">Matrículas realizadas</div>
-                <div class="card-valor" id="totalMatriculas">-</div>
-            </div>
-        </div>
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">
+        <i class="fas fa-graduation-cap"></i>
+      </div>
+      <div class="sidebar-title">AskSchools</div>
+    </div>
 
-        <div class="secao-dashboard">
-            <h2>Localizar matrículas</h2>
-            <div class="filtros">
-                <div class="filtro-item">
-                    <label>Pesquisar pelo nome do aluno</label>
-                    <input type="text" id="buscaNome" placeholder="Ex: Ana, Bruno, Carla...">
-                </div>
-                <div class="filtro-item">
-                    <label>Filtrar por curso</label>
-                    <select id="filtroCurso">
-                        <option value="">Todos os cursos</option>
-                    </select>
-                </div>
-                <button id="limparFiltros" type="button" class="secundario">Limpar filtros</button>
-            </div>
-            <table>
-                <thead>
-                    <tr>
-                        <th>ID Aluno</th>
-                        <th>Nome do aluno</th>
-                        <th>Curso matriculado</th>
-                        <th>Data da matrícula</th>
-                    </tr>
-                </thead>
-                <tbody id="tabelaMatriculas"></tbody>
-            </table>
-            <p id="resultadoCount" class="resultado-count"></p>
-        </div>
+    <ul class="sidebar-nav">
+      <li>
+        <a href="#" class="sidebar-nav-item" onclick="window.menu.inicio()">
+          <div class="sidebar-nav-icon">
+            <i class="fas fa-home"></i>
+          </div>
+          <span>Dashboard</span>
+        </a>
+      </li>
 
-        <div class="grid-dashboard">
-            <div class="secao-dashboard">
-                <h2>Alunos sem matrícula</h2>
-                <div id="listaAlunosSemMatricula"></div>
-            </div>
-            <div class="secao-dashboard">
-                <h2>Cursos sem alunos matriculados</h2>
-                <div id="listaCursosSemAlunos"></div>
-            </div>
-        </div>
+      <li>
+        <a href="#" class="sidebar-nav-item" onclick="window.menu.abrir('alunos')">
+          <div class="sidebar-nav-icon">
+            <i class="fas fa-user-graduate"></i>
+          </div>
+          <span>Alunos</span>
+        </a>
+      </li>
 
-        <div class="secao-dashboard">
-            <h2>Cursos em destaque</h2>
-            <div id="cursosDestaque" class="cursos-destaque"></div>
-        </div>
+      <li>
+        <a href="#" class="sidebar-nav-item" onclick="window.menu.abrir('cursos')">
+          <div class="sidebar-nav-icon">
+            <i class="fas fa-book"></i>
+          </div>
+          <span>Cursos</span>
+        </a>
+      </li>
 
-        <div class="secao-dashboard">
-            <h2>Ocupação global</h2>
-            <div class="ocupacao-global">
-                <div class="progresso-fundo">
-                    <div class="progresso-barra" id="ocupacaoBarra"></div>
-                </div>
-                <div class="ocupacao-texto" id="ocupacaoTexto">-</div>
-            </div>
+      <li>
+        <a href="#" class="sidebar-nav-item" onclick="window.menu.abrir('matriculas')">
+          <div class="sidebar-nav-icon">
+            <i class="fas fa-clipboard-list"></i>
+          </div>
+          <span>Matrículas</span>
+        </a>
+      </li>
+
+      <li>
+        <a href="#" class="sidebar-nav-item" onclick="window.menu.abrir('indicadores')">
+          <div class="sidebar-nav-icon">
+            <i class="fas fa-chart-line"></i>
+          </div>
+          <span>Indicadores</span>
+        </a>
+      </li>
+
+      <li>
+        <a href="#" class="sidebar-nav-item active">
+          <div class="sidebar-nav-icon">
+            <i class="fas fa-search"></i>
+          </div>
+          <span>Pesquisas</span>
+        </a>
+      </li>
+
+      <li>
+        <a href="#" class="sidebar-nav-item" onclick="window.menu.abrir('gestao_vagas')">
+          <div class="sidebar-nav-icon">
+            <i class="fas fa-door-open"></i>
+          </div>
+          <span>Gestão de Vagas</span>
+        </a>
+      </li>
+
+      <li class="sidebar-section-title">Sistema</li>
+
+      <li>
+        <a href="#" class="sidebar-nav-item">
+          <div class="sidebar-nav-icon">
+            <i class="fas fa-user-cog"></i>
+          </div>
+          <span>Configurações</span>
+        </a>
+      </li>
+
+      <li>
+        <a href="#" class="sidebar-nav-item">
+          <div class="sidebar-nav-icon">
+            <i class="fas fa-cog"></i>
+          </div>
+          <span>Billing</span>
+        </a>
+      </li>
+    </ul>
+
+    <div class="sidebar-footer">
+      <a href="#" class="sidebar-nav-item" onclick="window.auth.sair()">
+        <div class="sidebar-nav-icon">
+          <i class="fas fa-sign-out-alt"></i>
         </div>
-    </main>
+        <span>Sair</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <div class="page-header">
+      <p class="page-subtitle">DASHBOARD</p>
+      <h1 class="page-title">Pesquisas e Filtros</h1>
+      <div class="actions">
+        <button id="recarregar" type="button" class="btn btn-secondary">
+          <i class="fas fa-sync-alt"></i> Recarregar
+        </button>
+      </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 24px;">
+      <div class="card">
+        <div class="card-title">Alunos cadastrados</div>
+        <div class="card-title" style="font-size: 36px; margin-top: 8px;" id="totalAlunos">-</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Cursos cadastrados</div>
+        <div class="card-title" style="font-size: 36px; margin-top: 8px;" id="totalCursos">-</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Matrículas realizadas</div>
+        <div class="card-title" style="font-size: 36px; margin-top: 8px;" id="totalMatriculas">-</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom: 20px;">
+      <div class="card-header">
+        <h2 class="card-title">Localizar Matrículas</h2>
+      </div>
+      
+      <div style="display: grid; grid-template-columns: 1fr 1fr auto; gap: 16px; margin-bottom: 20px; align-items: end;">
+        <div class="form-group" style="margin-bottom: 0;">
+          <label for="buscaNome" class="form-label">Pesquisar pelo nome do aluno</label>
+          <input type="text" id="buscaNome" placeholder="Ex: Ana, Bruno, Carla..." class="form-input">
+        </div>
+        <div class="form-group" style="margin-bottom: 0;">
+          <label for="filtroCurso" class="form-label">Filtrar por curso</label>
+          <select id="filtroCurso" class="form-input">
+            <option value="">Todos os cursos</option>
+          </select>
+        </div>
+        <button id="limparFiltros" type="button" class="btn btn-secondary" style="height: 46px;">
+          <i class="fas fa-times"></i> Limpar
+        </button>
+      </div>
+      
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>ID Aluno</th>
+              <th>Nome do aluno</th>
+              <th>Curso matriculado</th>
+              <th>Data da matrícula</th>
+            </tr>
+          </thead>
+          <tbody id="tabelaMatriculas"></tbody>
+        </table>
+      </div>
+      <p id="resultadoCount" style="margin-top: 12px; color: var(--text-secondary);"></p>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px;">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Alunos sem matrícula</h2>
+        </div>
+        <div id="listaAlunosSemMatricula"></div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Cursos sem alunos matriculados</h2>
+        </div>
+        <div id="listaCursosSemAlunos"></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom: 20px;">
+      <div class="card-header">
+        <h2 class="card-title">Cursos em destaque</h2>
+      </div>
+      <div id="cursosDestaque" class="cursos-destaque"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">Ocupação global</h2>
+      </div>
+      <div class="ocupacao-global">
+        <div style="width: 100%; height: 12px; background: rgba(255, 255, 255, 0.1); border-radius: 6px; overflow: hidden;">
+          <div class="progresso-barra" id="ocupacaoBarra" style="height: 100%; background: linear-gradient(90deg, var(--accent-orange-light) 0%, var(--accent-orange) 100%);"></div>
+        </div>
+        <div class="ocupacao-texto" id="ocupacaoTexto" style="margin-top: 12px; font-size: 24px; font-weight: 700;">-</div>
+      </div>
+    </div>
+  </div>
+
 </body>
-
 </html>

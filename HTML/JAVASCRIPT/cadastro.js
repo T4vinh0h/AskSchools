@@ -20,8 +20,10 @@ function iniciarCadastro({ api, tituloNovo, nomeRegistro, camposTabela, carregar
   let ocupado = false;
 
   function avisar(texto, erro = false) {
-    mensagem.textContent = texto;
-    mensagem.classList.toggle('erro', erro);
+    if (mensagem) {
+      mensagem.textContent = texto;
+      mensagem.className = erro ? 'message error' : 'message success';
+    }
   }
 
   function bloquearControles(bloqueados) {
@@ -51,7 +53,7 @@ function iniciarCadastro({ api, tituloNovo, nomeRegistro, camposTabela, carregar
     formulario.reset();
     titulo.textContent = tituloNovo;
     salvar.textContent = 'Cadastrar';
-    cancelar.hidden = true;
+    if (cancelar) cancelar.hidden = true;
   }
 
   // ===== CÓDIGO DA AULA 5 - INÍCIO =====
@@ -66,7 +68,7 @@ function iniciarCadastro({ api, tituloNovo, nomeRegistro, camposTabela, carregar
     }
     titulo.textContent = `Editar ${nomeRegistro.toLowerCase()} ${registro.id}`;
     salvar.textContent = 'Salvar alterações';
-    cancelar.hidden = false;
+    if (cancelar) cancelar.hidden = false;
     avisar('Edite os campos e salve as alterações.');
     campos[0].focus();
   }
@@ -88,7 +90,10 @@ function iniciarCadastro({ api, tituloNovo, nomeRegistro, camposTabela, carregar
     const botao = document.createElement('button');
     botao.type = 'button';
     botao.textContent = texto;
-    botao.className = classe;
+    botao.className = classe === 'secundario' ? 'btn btn-secondary' : 'btn btn-danger';
+    botao.style.marginRight = '8px';
+    botao.style.fontSize = '12px';
+    botao.style.padding = '6px 12px';
     botao.setAttribute('aria-label', `${texto} ${nomeRegistro.toLowerCase()} ${id}`);
     botao.addEventListener('click', acao);
     return botao;
@@ -98,10 +103,12 @@ function iniciarCadastro({ api, tituloNovo, nomeRegistro, camposTabela, carregar
   async function carregarLista() {
     const registros = conferir(await api.listar());
     lista.replaceChildren();
-    resumo.textContent =
-      registros.length
-      ? `Total de registros: ${registros.length}`
-      : 'Nenhum registro cadastrado.';
+    if (resumo) {
+      resumo.textContent =
+        registros.length
+        ? `Total de registros: ${registros.length}`
+        : 'Nenhum registro cadastrado.';
+    }
     for (const registro of registros) {
       const linha = document.createElement('tr');
       for (const campo of camposTabela) {
@@ -160,12 +167,15 @@ function iniciarCadastro({ api, tituloNovo, nomeRegistro, camposTabela, carregar
     });
   });
 
-  document.getElementById('recarregar').addEventListener('click', () => {
-    executar(async () => {
-      await carregarCadastro();
-      avisar('Lista atualizada.');
+  const recarregarBtn = document.getElementById('recarregar');
+  if (recarregarBtn) {
+    recarregarBtn.addEventListener('click', () => {
+      executar(async () => {
+        await carregarCadastro();
+        avisar('Lista atualizada.');
+      });
     });
-  });
+  }
 
   // ===== CÓDIGO DO BOTÃO GERAR RELATÓRIO =====
   const imprimirRelatorio = document.getElementById('imprimirRelatorio');
@@ -184,20 +194,31 @@ function iniciarCadastro({ api, tituloNovo, nomeRegistro, camposTabela, carregar
   // ===== FIM DO CÓDIGO DO BOTÃO GERAR RELATÓRIO =====
 
   // ===== CÓDIGO DA AULA 6 - INÍCIO =====
-  cancelar.addEventListener('click', () => {
-    limparFormulario();
-    avisar('Edição cancelada.');
-  });
+  if (cancelar) {
+    cancelar.addEventListener('click', () => {
+      limparFormulario();
+      avisar('Edição cancelada.');
+    });
+  }
   // ===== CÓDIGO DA AULA 6 - FIM =====
 
-  document.getElementById('voltarMenu').addEventListener('click', () => window.menu.inicio());
-  document.getElementById('sair').addEventListener('click', () => window.auth.sair());
+  const voltarMenuBtn = document.getElementById('voltarMenu');
+  if (voltarMenuBtn) {
+    voltarMenuBtn.addEventListener('click', () => window.menu.inicio());
+  }
+
+  const sairBtn = document.getElementById('sair');
+  if (sairBtn) {
+    sairBtn.addEventListener('click', () => window.auth.sair());
+  }
 
   executar(async () => {
     try {
       await carregarCadastro();
     } catch (erro) {
-      resumo.textContent = 'Não foi possível carregar a lista.';
+      if (resumo) {
+        resumo.textContent = 'Não foi possível carregar a lista.';
+      }
       throw erro;
     }
   });

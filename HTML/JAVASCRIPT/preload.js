@@ -34,7 +34,14 @@ contextBridge.exposeInMainWorld('dashboard', {
   alunosSemMatricula: () => ipcRenderer.invoke('dashboard:alunosSemMatricula'),
   cursosSemAlunos: () => ipcRenderer.invoke('dashboard:cursosSemAlunos'),
   buscarMatriculas: (nome, cursoId) => ipcRenderer.invoke('dashboard:buscarMatriculas', { nome, cursoId }),
-  ocupacaoPorCurso: () => ipcRenderer.invoke('dashboard:ocupacaoPorCurso')
+  ocupacaoPorCurso: () => ipcRenderer.invoke('dashboard:ocupacaoPorCurso'),
+  atualizarVagas: (cursoId, novasVagas) => ipcRenderer.invoke('dashboard:atualizarVagas', { cursoId, novasVagas }),
+  alterarCursoMatricula: (matriculaId, novoCursoId) => ipcRenderer.invoke('dashboard:alterarCursoMatricula', { matriculaId, novoCursoId }),
+  opcoes: () => ipcRenderer.invoke('dashboard:opcoes'),
+  listarCursos: () => ipcRenderer.invoke('dashboard:listarCursos'),
+  criarAluno: dados => ipcRenderer.invoke('dashboard:criarAluno', dados),
+  criarMatricula: dados => ipcRenderer.invoke('dashboard:criarMatricula', dados),
+  excluirMatricula: id => ipcRenderer.invoke('dashboard:excluirMatricula', id)
 });
 
 // contextBridge.exposeInMainWorld('auth', {

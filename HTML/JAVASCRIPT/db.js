@@ -318,7 +318,7 @@ const dashboard = {
   },
   async buscarMatriculas(nome = '', cursoId = null) {
     let query = `
-      SELECT m.id, a.id as aluno_id, a.nome as aluno_nome, c.nome as curso_nome,
+      SELECT m.id, a.id as aluno_id, a.nome as aluno_nome, m.curso_id, c.nome as curso_nome,
              DATE_FORMAT(m.data_matricula, '%d/%m/%Y') as data_formatada
       FROM matriculas m
       INNER JOIN alunos a ON m.aluno_id = a.id
@@ -343,13 +343,53 @@ const dashboard = {
   },
   async ocupacaoPorCurso() {
     const [linhas] = await pool.execute(`
-      SELECT c.id, c.nome, COUNT(m.id) as ocupadas, 50 as vagas_oferecidas
+      SELECT c.id, c.nome, COUNT(m.id) as ocupadas, c.vagas as vagas_oferecidas
       FROM cursos c
       LEFT JOIN matriculas m ON c.id = m.curso_id
-      GROUP BY c.id, c.nome
+      GROUP BY c.id, c.nome, c.vagas
       ORDER BY ocupadas DESC
     `);
     return linhas;
+  },
+  async atualizarVagas(cursoId, novasVagas) {
+    const id = validarId(numero(cursoId));
+    const vagas = numero(novasVagas);
+    if (!Number.isInteger(vagas) || vagas < 0 || vagas > 200) {
+      erroValidacao('Número de vagas deve ser entre 0 e 200.');
+    }
+    const [resultado] = await pool.execute(
+      'UPDATE cursos SET vagas = ? WHERE id = ?',
+      [vagas, id]
+    );
+    if (!resultado.affectedRows) {
+      erroValidacao('Curso não encontrado.');
+    }
+    return { id, vagas };
+  },
+  async alterarCursoMatricula(matriculaId, novoCursoId) {
+    const id = validarId(numero(matriculaId));
+    const cursoId = validarId(numero(novoCursoId));
+    const [resultado] = await pool.execute(
+      'UPDATE matriculas SET curso_id = ? WHERE id = ?',
+      [cursoId, id]
+    );
+    if (!resultado.affectedRows) {
+      erroValidacao('Matrícula não encontrada.');
+    }
+    return { id, novo_curso_id: cursoId };
+  },
+  async listarCursos() {
+    const [linhas] = await pool.execute(
+      'SELECT id, nome FROM cursos ORDER BY nome ASC'
+    );
+    return linhas;
+  },
+  async opcoes() {
+    const [alunos, cursos] = await Promise.all([
+      listarAlunosParaSelect(),
+      listarCursosParaSelect()
+    ]);
+    return { alunos, cursos };
   }
 };
 

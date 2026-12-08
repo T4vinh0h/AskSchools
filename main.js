@@ -4,7 +4,8 @@ const { pathToFileURL } = require('node:url');
 const db = require('./HTML/JAVASCRIPT/db');
 const paginas = {
   login: pathToFileURL(path.join(__dirname, 'HTML/login.html')).href,
-  principal: pathToFileURL(path.join(__dirname, 'HTML/principal.html')).href,
+  principal: pathToFileURL(path.join(__dirname, 'HTML/dashboard-executivo.html')).href,
+  'dashboard-executivo': pathToFileURL(path.join(__dirname, 'HTML/dashboard-executivo.html')).href,
   alunos: pathToFileURL(path.join(__dirname, 'HTML/alunos.html')).href,
   cursos: pathToFileURL(path.join(__dirname, 'HTML/cursos.html')).href,
   matriculas: pathToFileURL(path.join(__dirname, 'HTML/matriculas.html')).href,
@@ -72,6 +73,11 @@ function registrar(pagina, operacao, acao) {
 
 ipcMain.handle('auth:login', async (evento, dados) => {
   try {
+    // ===== LOGIN DESATIVADO TEMPORARIAMENTE =====
+    sessao = { usuario: 'admin', id: 1 };
+    return { ok: true };
+    // ===== FIM DO LOGIN DESATIVADO =====
+    
     sessao = null;
     sessao = await db.autenticar(dados);
     return { ok: true };
@@ -89,26 +95,34 @@ ipcMain.on('auth:abrirPrincipal', evento => {
 // ===== CÓDIGO DA AULA 4 - FIM =====
 
 // ===== CÓDIGO DA AULA 4 - INÍCIO =====
+function origemApp(evento) {
+  return Object.keys(paginas).some(pagina => origemValida(evento, pagina));
+}
+
 ipcMain.on('menu:abrir', (evento, destino) => {
-  if (sessao && origemValida(evento, 'principal') && cadastros.includes(destino)) {
+  if (sessao && origemApp(evento) && cadastros.includes(destino)) {
     abrirTela(destino);
   }
 });
 
 ipcMain.on('menu:inicio', evento => {
-  if (sessao && (origemValida(evento, 'principal') || cadastros.some(pagina => origemValida(evento, pagina)))) {
-    abrirTela('principal');
+  if (sessao && origemApp(evento)) {
+    janela.loadFile(path.join(__dirname, 'HTML/dashboard-executivo.html'));
   }
 });
 
 ipcMain.on('auth:sair', evento => {
   if (!sessao) return;
   sessao = null;
-  janela.loadFile(path.join(__dirname, 'HTML/login.html'));
+  // ===== LOGIN DESATIVADO TEMPORARIAMENTE =====
+  // janela.loadFile(path.join(__dirname, 'HTML/login.html'));
+  sessao = { usuario: 'admin', id: 1 };
+  janela.loadFile(path.join(__dirname, 'HTML/dashboard-executivo.html'));
+  // ===== FIM DO LOGIN DESATIVADO =====
 });
 
 function abrirTela(destino) {
-  const nomeArquivo = destino === 'principal' ? 'principal' : destino;
+  const nomeArquivo = destino === 'principal' ? 'dashboard-executivo' : destino;
   janela.loadFile(path.join(__dirname, `HTML/${nomeArquivo}.html`));
 }
 // ===== CÓDIGO DA AULA 4 - FIM =====
@@ -145,68 +159,58 @@ registrarCadastro('matriculas', 'matrícula', db.matriculas);
 registrar('matriculas', 'opcoes', db.matriculas.opcoes);
 // ===== CÓDIGO DA AULA 6 - FIM =====
 
-// ===== DASHBOARD HANDLERS =====
-ipcMain.handle('dashboard:totais', async (evento) => {
-  if (!sessao) return { ok: false, erro: 'Não autenticado.' };
-  try {
-    return { ok: true, dados: await db.dashboard.totais() };
-  } catch (erro) {
-    return respostaErro(erro, 'dashboard');
-  }
-});
+function registrarDashboard(operacao, acao) {
+  ipcMain.handle('dashboard:' + operacao, async (evento, dados) => {
+    if (!sessao || !origemApp(evento)) {
+      return { ok: false, erro: 'Acesso ao dashboard não autorizado.' };
+    }
+    try {
+      return { ok: true, dados: await acao(dados, evento) };
+    } catch (erro) {
+      return respostaErro(erro, 'dashboard');
+    }
+  });
+}
 
-ipcMain.handle('dashboard:matriculasPorCurso', async (evento) => {
-  if (!sessao) return { ok: false, erro: 'Não autenticado.' };
-  try {
-    return { ok: true, dados: await db.dashboard.matriculasPorCurso() };
-  } catch (erro) {
-    return respostaErro(erro, 'dashboard');
+registrarDashboard('totais', () => db.dashboard.totais());
+registrarDashboard('matriculasPorCurso', () => db.dashboard.matriculasPorCurso());
+registrarDashboard('alunosSemMatricula', () => db.dashboard.alunosSemMatricula());
+registrarDashboard('cursosSemAlunos', () => db.dashboard.cursosSemAlunos());
+registrarDashboard('buscarMatriculas', dados => db.dashboard.buscarMatriculas(dados?.nome, dados?.cursoId));
+registrarDashboard('ocupacaoPorCurso', () => db.dashboard.ocupacaoPorCurso());
+registrarDashboard('atualizarVagas', dados => db.dashboard.atualizarVagas(dados.cursoId, dados.novasVagas));
+registrarDashboard('alterarCursoMatricula', dados => db.dashboard.alterarCursoMatricula(dados.matriculaId, dados.novoCursoId));
+registrarDashboard('opcoes', () => db.dashboard.opcoes());
+registrarDashboard('listarCursos', () => db.dashboard.listarCursos());
+registrarDashboard('criarAluno', dados => db.alunos.criar(dados));
+registrarDashboard('criarMatricula', dados => db.matriculas.criar(dados));
+registrarDashboard('excluirMatricula', async (id, evento) => {
+  id = Number(id);
+  if (!Number.isInteger(id) || id <= 0 || id > 4294967295) {
+    return { cancelado: true };
   }
-});
-
-ipcMain.handle('dashboard:alunosSemMatricula', async (evento) => {
-  if (!sessao) return { ok: false, erro: 'Não autenticado.' };
-  try {
-    return { ok: true, dados: await db.dashboard.alunosSemMatricula() };
-  } catch (erro) {
-    return respostaErro(erro, 'dashboard');
+  const sessaoAtual = sessao;
+  const escolha = await dialog.showMessageBox(janela, {
+    type: 'question',
+    title: 'Excluir matrícula',
+    message: `Excluir matrícula de código ${id}?`,
+    buttons: ['Cancelar', 'Excluir'],
+    defaultId: 0,
+    cancelId: 0
+  });
+  if (escolha.response !== 1 || sessao !== sessaoAtual || !origemApp(evento)) {
+    return { cancelado: true };
   }
-});
-
-ipcMain.handle('dashboard:cursosSemAlunos', async (evento) => {
-  if (!sessao) return { ok: false, erro: 'Não autenticado.' };
-  try {
-    return { ok: true, dados: await db.dashboard.cursosSemAlunos() };
-  } catch (erro) {
-    return respostaErro(erro, 'dashboard');
-  }
-});
-
-ipcMain.handle('dashboard:buscarMatriculas', async (evento, dados) => {
-  if (!sessao) return { ok: false, erro: 'Não autenticado.' };
-  try {
-    return { ok: true, dados: await db.dashboard.buscarMatriculas(dados.nome, dados.cursoId) };
-  } catch (erro) {
-    return respostaErro(erro, 'dashboard');
-  }
-});
-
-ipcMain.handle('dashboard:ocupacaoPorCurso', async (evento) => {
-  if (!sessao) return { ok: false, erro: 'Não autenticado.' };
-  try {
-    return { ok: true, dados: await db.dashboard.ocupacaoPorCurso() };
-  } catch (erro) {
-    return respostaErro(erro, 'dashboard');
-  }
+  return db.matriculas.excluir(id);
 });
 
 function criarJanela() {
   sessao = null;
   janela = new BrowserWindow({
-    width: 900,
-    height: 720,
-    minWidth: 650,
-    minHeight: 500,
+    width: 1400,
+    height: 900,
+    minWidth: 1200,
+    minHeight: 700,
     webPreferences: {
       nodeIntegration: false,
       contextIsolation: true,
@@ -216,7 +220,13 @@ function criarJanela() {
   });
   janela.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   janela.webContents.on('will-navigate', evento => evento.preventDefault());
-  janela.loadFile(path.join(__dirname, 'HTML/login.html'));
+  
+  // ===== LOGIN DESATIVADO TEMPORARIAMENTE =====
+  // janela.loadFile(path.join(__dirname, 'HTML/login.html'));
+  sessao = { usuario: 'admin', id: 1 };
+  janela.loadFile(path.join(__dirname, 'HTML/dashboard-executivo.html'));
+  // ===== FIM DO LOGIN DESATIVADO =====
+  
   janela.on('closed', () => {
     sessao = null;
     janela = null;

@@ -1,8 +1,22 @@
-document.getElementById('voltar').addEventListener('click', () => window.menu.voltar());
-document.getElementById('recarregar').addEventListener('click', carregarDados);
-document.getElementById('limparFiltros').addEventListener('click', limparFiltros);
-document.getElementById('buscaNome').addEventListener('input', buscarMatriculas);
-document.getElementById('filtroCurso').addEventListener('change', buscarMatriculas);
+const recarregarBtn = document.getElementById('recarregar');
+if (recarregarBtn) {
+  recarregarBtn.addEventListener('click', carregarDados);
+}
+
+const limparFiltrosBtn = document.getElementById('limparFiltros');
+if (limparFiltrosBtn) {
+  limparFiltrosBtn.addEventListener('click', limparFiltros);
+}
+
+const buscaNomeInput = document.getElementById('buscaNome');
+if (buscaNomeInput) {
+  buscaNomeInput.addEventListener('input', buscarMatriculas);
+}
+
+const filtroCursoSelect = document.getElementById('filtroCurso');
+if (filtroCursoSelect) {
+  filtroCursoSelect.addEventListener('change', buscarMatriculas);
+}
 
 let intervaloAtualizacao = null;
 let cursosCarregados = false;
@@ -11,9 +25,11 @@ async function carregarDados() {
   try {
     const [totaisRes, cursosRes] = await Promise.all([
       window.dashboard.totais(),
-      window.cursos.listar()
+      window.dashboard.listarCursos()
     ]);
 
+    if (!totaisRes.ok) throw new Error(totaisRes.erro);
+    if (!cursosRes.ok) throw new Error(cursosRes.erro);
     const totais = totaisRes.dados;
     const cursos = cursosRes.dados;
 
@@ -52,26 +68,26 @@ async function carregarListas() {
 
   const divAlunosSem = document.getElementById('listaAlunosSemMatricula');
   if (alunosSemMatricula.length === 0) {
-    divAlunosSem.innerHTML = '<p class="texto-vazio">Todos os alunos estão matriculados.</p>';
+    divAlunosSem.innerHTML = '<p style="color: var(--text-secondary);">Todos os alunos estão matriculados.</p>';
   } else {
     divAlunosSem.innerHTML = alunosSemMatricula.map(a => `
-      <div class="item-lista">${a.nome} (ID: ${a.id}) - Pendente</div>
+      <div style="padding: 8px 12px; background: rgba(255, 255, 255, 0.05); border-radius: 6px; margin-bottom: 4px;">${a.nome} (ID: ${a.id}) - Pendente</div>
     `).join('');
   }
 
   const divCursosSem = document.getElementById('listaCursosSemAlunos');
   if (cursosSemAlunos.length === 0) {
-    divCursosSem.innerHTML = '<p class="texto-vazio">Todos os cursos têm alunos matriculados.</p>';
+    divCursosSem.innerHTML = '<p style="color: var(--text-secondary);">Todos os cursos têm alunos matriculados.</p>';
   } else {
     divCursosSem.innerHTML = cursosSemAlunos.map(c => `
-      <div class="item-lista">${c.nome} - 0 matrículas</div>
+      <div style="padding: 8px 12px; background: rgba(255, 255, 255, 0.05); border-radius: 6px; margin-bottom: 4px;">${c.nome} - 0 matrículas</div>
     `).join('');
   }
 
   const topCursos = matriculasPorCurso.slice(0, 3);
   const divDestaque = document.getElementById('cursosDestaque');
   divDestaque.innerHTML = topCursos.map(c => `
-    <div class="curso-destaque">${c.curso_nome} (${c.total_matriculas})</div>
+    <div style="padding: 12px; background: linear-gradient(135deg, var(--accent-orange-light) 0%, var(--accent-orange) 100%); border-radius: 8px; color: #ffffff; margin-bottom: 8px;">${c.curso_nome} (${c.total_matriculas})</div>
   `).join('');
 
   const totaisRes = await window.dashboard.totais();
@@ -93,12 +109,15 @@ async function buscarMatriculas() {
     tbody.innerHTML = '';
     matriculas.forEach(m => {
       const tr = document.createElement('tr');
+      tr.style.cursor = 'pointer';
+      tr.title = 'Abrir cadastro de matrículas';
       tr.innerHTML = `
         <td>${m.aluno_id}</td>
         <td>${m.aluno_nome}</td>
         <td>${m.curso_nome}</td>
         <td>${m.data_formatada}</td>
       `;
+      tr.addEventListener('click', () => window.menu.abrir('matriculas'));
       tbody.appendChild(tr);
     });
 
