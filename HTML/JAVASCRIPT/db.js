@@ -755,6 +755,89 @@ const historico = {
   }
 };
 
+// ===== HISTÓRICO DE MATRÍCULAS POR CURSO =====
+const historicoMatriculas = {
+  async registrarSnapshot() {
+    try {
+      const est = await obterEstruturaTabela();
+      // Verificar se a tabela de histórico existe
+      const [tabelas] = await pool.execute(`
+        SELECT TABLE_NAME
+        FROM INFORMATION_SCHEMA.TABLES
+        WHERE TABLE_SCHEMA = DATABASE()
+          AND TABLE_NAME = 'historico_matriculas_curso'
+      `);
+      if (!tabelas.length) return null;
+
+      const hoje = new Date().toISOString().slice(0, 10);
+      const [cursos] = await pool.execute('SELECT id FROM cursos');
+
+      for (const curso of cursos) {
+        const [contagem] = await pool.execute(
+          'SELECT COUNT(*) as total FROM matriculas WHERE curso_id = ?',
+          [curso.id]
+        );
+        await pool.execute(
+          `INSERT INTO historico_matriculas_curso (curso_id, data_registro, total_matriculas)
+           VALUES (?, ?, ?)
+           ON DUPLICATE KEY UPDATE total_matriculas = VALUES(total_matriculas)`,
+          [curso.id, hoje, contagem[0].total]
+        );
+      }
+      return { ok: true };
+    } catch (erro) {
+      console.error('Erro ao registrar snapshot:', erro);
+      return null;
+    }
+  },
+  async tendenciaPorCurso(dias = 7) {
+    try {
+      const est = await obterEstruturaTabela();
+      const [tabelas] = await pool.execute(`
+        SELECT TABLE_NAME
+        FROM INFORMATION_SCHEMA.TABLES
+        WHERE TABLE_SCHEMA = DATABASE()
+          AND TABLE_NAME = 'historico_matriculas_curso'
+      `);
+      if (!tabelas.length) return [];
+
+      const diasNum = Math.min(Math.max(parseInt(dias, 10) || 7, 3), 90);
+      const [linhas] = await pool.execute(`
+        SELECT
+          hmc.curso_id,
+          c.nome as curso_nome,
+          hmc.data_registro,
+          hmc.total_matriculas
+        FROM historico_matriculas_curso hmc
+        INNER JOIN cursos c ON c.id = hmc.curso_id
+        WHERE hmc.data_registro >= DATE_SUB(CURDATE(), INTERVAL ? DAY)
+        ORDER BY hmc.curso_id, hmc.data_registro ASC
+      `, [diasNum]);
+
+      // Agrupar por curso
+      const porCurso = {};
+      for (const linha of linhas) {
+        if (!porCurso[linha.curso_id]) {
+          porCurso[linha.curso_id] = {
+            curso_id: linha.curso_id,
+            curso_nome: linha.curso_nome,
+            dados: []
+          };
+        }
+        porCurso[linha.curso_id].dados.push({
+          data: linha.data_registro,
+          total: linha.total_matriculas
+        });
+      }
+
+      return Object.values(porCurso);
+    } catch (erro) {
+      console.error('Erro ao buscar tendência:', erro);
+      return [];
+    }
+  }
+};
+
 module.exports = {
   autenticar,
   alunos,
@@ -764,5 +847,6 @@ module.exports = {
   listarCursosParaSelect,
   dashboard,
   historico,
+  historicoMatriculas,
   fechar
 };
