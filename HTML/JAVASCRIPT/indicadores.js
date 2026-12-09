@@ -7,17 +7,19 @@ let intervaloAtualizacao = null;
 
 async function carregarDados() {
   try {
-    const [totaisRes, matriculasPorCursoRes, alunosSemMatriculaRes, cursosSemAlunosRes] = await Promise.all([
+    const [totaisRes, matriculasPorCursoRes, alunosSemMatriculaRes, cursosSemAlunosRes, ocupacaoRes] = await Promise.all([
       window.dashboard.totais(),
       window.dashboard.matriculasPorCurso(),
       window.dashboard.alunosSemMatricula(),
-      window.dashboard.cursosSemAlunos()
+      window.dashboard.cursosSemAlunos(),
+      window.dashboard.ocupacaoPorCurso()
     ]);
 
     const totais = totaisRes.dados;
     const matriculasPorCurso = matriculasPorCursoRes.dados;
     const alunosSemMatricula = alunosSemMatriculaRes.dados;
     const cursosSemAlunos = cursosSemAlunosRes.dados;
+    const ocupacaoPorCurso = ocupacaoRes.dados || [];
 
     document.getElementById('totalAlunos').textContent = totais.alunos;
     document.getElementById('totalCursos').textContent = totais.cursos;
@@ -64,7 +66,11 @@ async function carregarDados() {
       <div style="padding: 12px; background: linear-gradient(135deg, var(--accent-orange-light) 0%, var(--accent-orange) 100%); border-radius: 8px; color: #ffffff; margin-bottom: 8px;">${c.curso_nome} (${c.total_matriculas})</div>
     `).join('');
 
-    const ocupacao = totais.cursos > 0 ? ((totais.matriculas / (totais.cursos * 50)) * 100).toFixed(0) : 0;
+    const totalVagas = ocupacaoPorCurso.reduce((soma, c) => soma + (Number(c.vagas_oferecidas) || 0), 0);
+    const totalOcupadas = ocupacaoPorCurso.reduce((soma, c) => soma + (Number(c.ocupadas) || 0), 0);
+    const ocupacao = totalVagas > 0
+      ? Math.min(Math.round((totalOcupadas / totalVagas) * 100), 100)
+      : (totais.cursos > 0 ? ((totais.matriculas / (totais.cursos * 50)) * 100).toFixed(0) : 0);
     document.getElementById('ocupacaoBarra').style.width = `${ocupacao}%`;
     document.getElementById('ocupacaoTexto').textContent = `${ocupacao}% - ${totais.matriculas} matrículas`;
 
