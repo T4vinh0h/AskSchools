@@ -9,6 +9,7 @@ CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE escola_electron_simples;
 
 -- 2. CRIAÇÃO DAS TABELAS
+DROP TABLE IF EXISTS historico_acoes;
 DROP TABLE IF EXISTS matriculas;
 DROP TABLE IF EXISTS cursos;
 DROP TABLE IF EXISTS alunos;
@@ -24,7 +25,8 @@ CREATE TABLE alunos (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   nome VARCHAR(100) NOT NULL,
   email VARCHAR(150) NOT NULL UNIQUE,
-  telefone VARCHAR(20) NOT NULL DEFAULT ''
+  telefone VARCHAR(20) NOT NULL DEFAULT '',
+  cpf VARCHAR(14) DEFAULT ''
 ) ENGINE = InnoDB;
 
 CREATE TABLE cursos (
@@ -40,11 +42,29 @@ CREATE TABLE matriculas (
   aluno_id INT UNSIGNED NOT NULL,
   curso_id INT UNSIGNED NOT NULL,
   data_matricula DATE NOT NULL,
+  status ENUM('ativa', 'trancada', 'concluida', 'cancelada', 'pendente') DEFAULT 'ativa',
+  turno ENUM('manha', 'tarde', 'noite') DEFAULT 'manha',
+  modalidade ENUM('presencial', 'ead') DEFAULT 'presencial',
+  periodo_letivo VARCHAR(7) DEFAULT '2026/1',
   CONSTRAINT uq_matricula_aluno_curso UNIQUE (aluno_id, curso_id),
   CONSTRAINT Fk_matriculas_aluno FOREIGN KEY (aluno_id)
   REFERENCES alunos (id) ON DELETE RESTRICT,
   CONSTRAINT Fk_matriculas_curso FOREIGN KEY (curso_id)
   REFERENCES cursos (id) ON DELETE RESTRICT
+) ENGINE = InnoDB;
+
+CREATE TABLE historico_acoes (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  uid CHAR(36) NULL UNIQUE,
+  usuario VARCHAR(100) NOT NULL,
+  acao VARCHAR(30) NOT NULL,
+  entidade VARCHAR(30) NOT NULL,
+  entidade_id INT UNSIGNED NULL,
+  titulo VARCHAR(255) NOT NULL,
+  detalhes VARCHAR(500) NOT NULL DEFAULT '',
+  cor VARCHAR(20) NOT NULL DEFAULT 'blue',
+  icone VARCHAR(40) NOT NULL DEFAULT 'fa-history',
+  criado_em DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE = InnoDB;
 
 -- 3. USUÁRIO ADMIN
@@ -61,6 +81,7 @@ GRANT SELECT ON escola_electron_simples.usuarios TO 'escola_app'@'localhost';
 GRANT SELECT, INSERT, UPDATE, DELETE ON escola_electron_simples.alunos TO 'escola_app'@'localhost';
 GRANT SELECT, INSERT, UPDATE, DELETE ON escola_electron_simples.cursos TO 'escola_app'@'localhost';
 GRANT SELECT, INSERT, UPDATE, DELETE ON escola_electron_simples.matriculas TO 'escola_app'@'localhost';
+GRANT SELECT, INSERT ON escola_electron_simples.historico_acoes TO 'escola_app'@'localhost';
 
 -- 5. INSERÇÃO DE ALUNOS (192 alunos)
 INSERT INTO alunos (nome, email, telefone) VALUES
