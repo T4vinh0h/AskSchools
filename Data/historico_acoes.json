@@ -1,0 +1,28 @@
+[
+  {
+    "id": 1796831386767,
+    "uid": "ca678256-0179-4f05-936b-7f901c736d3c",
+    "usuario": "admin",
+    "acao": "acesso",
+    "entidade": "sessao",
+    "entidade_id": 1,
+    "titulo": "Login realizado no sistema",
+    "detalhes": "",
+    "cor": "green",
+    "icone": "fa-sign-in-alt",
+    "criado_em": "2026-12-09T15:49:46.767Z",
+    "sincronizado": false
+  },
+  {
+    "id": 1796780268272,
+    "usuario": "admin",
+    "acao": "acesso",
+    "entidade": "sessao",
+    "entidade_id": 1,
+    "titulo": "Login realizado no sistema",
+    "detalhes": "",
+    "cor": "green",
+    "icone": "fa-sign-in-alt",
+    "criado_em": "2026-12-09T01:37:48.272Z"
+  }
+]
