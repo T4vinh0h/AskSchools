@@ -128,6 +128,7 @@ function iniciarCadastro({ api, tituloNovo, nomeRegistro, camposTabela, carregar
       // ===== CÓDIGO DA AULA 6 - FIM =====
       lista.appendChild(linha);
     }
+    return registros;
   }
 
   async function atualizarAposGravacao(texto) {
@@ -182,10 +183,60 @@ function iniciarCadastro({ api, tituloNovo, nomeRegistro, camposTabela, carregar
   if (imprimirRelatorio) {
     imprimirRelatorio.addEventListener('click', () => {
       executar(async () => {
-        await carregarLista();
-        const dataRelatorio = document.getElementById('dataRelatorio');
-        if (dataRelatorio) {
-          dataRelatorio.textContent = `Emitido em: ${new Date().toLocaleString('pt-BR')}`;
+        const registros = await carregarLista();
+        if (window.relatorio?.imprimir) {
+          const configuracoes = {
+            Aluno: {
+              titulo: 'RELATÓRIO DE ALUNOS',
+              subtitulo: 'Relação de alunos cadastrados no sistema',
+              colunas: [
+                { rotulo: 'CÓDIGO', chave: 'id' },
+                { rotulo: 'NOME DO ALUNO', chave: 'nome' },
+                { rotulo: 'E-MAIL', chave: 'email' },
+                { rotulo: 'TELEFONE', chave: 'telefone' }
+              ],
+              rodapeEsquerda: 'Sistema Acadêmico • Relatório de alunos'
+            },
+            Curso: {
+              titulo: 'RELATÓRIO DE CURSOS',
+              subtitulo: 'Relação de cursos cadastrados no sistema',
+              colunas: [
+                { rotulo: 'CÓDIGO', chave: 'id' },
+                { rotulo: 'NOME DO CURSO', chave: 'nome' },
+                { rotulo: 'CARGA HORÁRIA (H)', chave: 'carga_horaria' },
+                { rotulo: 'DESCRIÇÃO', chave: 'descricao' }
+              ],
+              rodapeEsquerda: 'Sistema Acadêmico • Relatório de cursos'
+            },
+            'Matrícula': {
+              titulo: 'RELATÓRIO DE MATRÍCULAS',
+              subtitulo: 'Relação de alunos matriculados no sistema',
+              colunas: [
+                { rotulo: 'CÓDIGO', chave: 'id' },
+                { rotulo: 'RA', chave: 'aluno_id' },
+                { rotulo: 'NOME DO ALUNO', chave: 'aluno_nome' },
+                { rotulo: 'E-MAIL', chave: 'aluno_email' },
+                { rotulo: 'TELEFONE', chave: 'aluno_telefone' },
+                { rotulo: 'CURSO', chave: 'curso_nome' },
+                { rotulo: 'DATA DA MATRÍCULA', chave: 'data_formatada' }
+              ],
+              rodapeEsquerda: 'Sistema de Matrículas • Relatório de matrículas'
+            }
+          };
+
+          const config = configuracoes[nomeRegistro] || {
+            titulo: `RELATÓRIO DE ${nomeRegistro.toUpperCase()}`,
+            subtitulo: 'Relação de registros cadastrados no sistema',
+            colunas: camposTabela.map(c => ({ rotulo: c.toUpperCase(), chave: c })),
+            rodapeEsquerda: `Sistema Acadêmico • Relatório de ${nomeRegistro.toLowerCase()}`
+          };
+
+          window.relatorio.imprimir({
+            ...config,
+            referencia: 'Todos os registros',
+            linhas: registros
+          });
+          return;
         }
         window.print();
       });
