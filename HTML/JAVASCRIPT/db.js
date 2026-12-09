@@ -119,6 +119,14 @@ const alunos = {
     );
     return linhas;
   },
+  async obterPorId(id) {
+    const idValido = validarId(numero(id));
+    const [linhas] = await pool.execute(
+      'SELECT id, nome, email, telefone FROM alunos WHERE id = ? LIMIT 1',
+      [idValido]
+    );
+    return linhas[0] || null;
+  },
   async criar(dados) {
     const { nome, email, telefone } = validarAluno(dados);
     const [resultado] = await pool.execute(
@@ -137,6 +145,15 @@ const cursos = {
       'SELECT id, nome, carga_horaria, descricao FROM cursos ORDER BY id DESC'
     );
     return linhas;
+  },
+  async obterPorId(id) {
+    const est = await obterEstruturaTabela();
+    const idValido = validarId(numero(id));
+    const sql = est.temVagas
+      ? 'SELECT id, nome, carga_horaria, descricao, vagas FROM cursos WHERE id = ? LIMIT 1'
+      : 'SELECT id, nome, carga_horaria, descricao FROM cursos WHERE id = ? LIMIT 1';
+    const [linhas] = await pool.execute(sql, [idValido]);
+    return linhas[0] || null;
   },
   async criar(dados) {
     const [resultado] = await pool.execute(
@@ -170,7 +187,8 @@ const matriculas = {
   async listar() {
     const [linhas] = await pool.execute(`
       SELECT m.id, m.aluno_id, m.curso_id,
-             a.nome AS aluno_nome, c.nome AS curso_nome,
+             a.nome AS aluno_nome, a.email AS aluno_email, a.telefone AS aluno_telefone,
+             c.nome AS curso_nome,
              DATE_FORMAT(m.data_matricula, '%Y-%m-%d') AS data_matricula,
              DATE_FORMAT(m.data_matricula, '%d/%m/%Y') AS data_formatada
       FROM matriculas AS m
@@ -179,6 +197,21 @@ const matriculas = {
       ORDER BY m.id DESC
     `);
     return linhas;
+  },
+  async obterPorId(id) {
+    const idValido = validarId(numero(id));
+    const [linhas] = await pool.execute(`
+      SELECT m.id, m.aluno_id, m.curso_id,
+             a.nome AS aluno_nome, c.nome AS curso_nome,
+             DATE_FORMAT(m.data_matricula, '%Y-%m-%d') AS data_matricula,
+             DATE_FORMAT(m.data_matricula, '%d/%m/%Y') AS data_formatada
+      FROM matriculas AS m
+      INNER JOIN alunos AS a ON a.id = m.aluno_id
+      INNER JOIN cursos AS c ON c.id = m.curso_id
+      WHERE m.id = ?
+      LIMIT 1
+    `, [idValido]);
+    return linhas[0] || null;
   },
   async criar(dados) {
     const [resultado] = await pool.execute(
@@ -272,6 +305,74 @@ alunos.excluir = async function(id) {
 
 function fechar() { return pool.end(); }
 
+let estruturaCache = null;
+
+async function obterEstruturaTabela() {
+  if (estruturaCache) return estruturaCache;
+  try {
+    const [colunas] = await pool.execute(`
+      SELECT TABLE_NAME, COLUMN_NAME
+      FROM INFORMATION_SCHEMA.COLUMNS
+      WHERE TABLE_SCHEMA = DATABASE()
+        AND TABLE_NAME IN ('alunos', 'cursos', 'matriculas', 'historico_acoes')
+    `);
+    const tem = (tabela, coluna) =>
+      colunas.some(c => c.TABLE_NAME === tabela && c.COLUMN_NAME === coluna);
+    estruturaCache = {
+      temCpf: tem('alunos', 'cpf'),
+      temVagas: tem('cursos', 'vagas'),
+      temStatus: tem('matriculas', 'status'),
+      temTurno: tem('matriculas', 'turno'),
+      temModalidade: tem('matriculas', 'modalidade'),
+      temPeriodo: tem('matriculas', 'periodo_letivo'),
+      temHistorico: tem('historico_acoes', 'id'),
+      temHistoricoUid: tem('historico_acoes', 'uid')
+    };
+  } catch {
+    estruturaCache = {
+      temCpf: false,
+      temVagas: false,
+      temStatus: false,
+      temTurno: false,
+      temModalidade: false,
+      temPeriodo: false,
+      temHistorico: false,
+      temHistoricoUid: false
+    };
+  }
+  return estruturaCache;
+}
+
+let tentouCriarHistorico = false;
+
+async function garantirTabelaHistorico() {
+  let est = await obterEstruturaTabela();
+  if (est.temHistorico || tentouCriarHistorico) return est;
+  tentouCriarHistorico = true;
+  try {
+    await pool.execute(`
+      CREATE TABLE IF NOT EXISTS historico_acoes (
+        id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+        uid CHAR(36) NULL UNIQUE,
+        usuario VARCHAR(100) NOT NULL,
+        acao VARCHAR(30) NOT NULL,
+        entidade VARCHAR(30) NOT NULL,
+        entidade_id INT UNSIGNED NULL,
+        titulo VARCHAR(255) NOT NULL,
+        detalhes VARCHAR(500) NOT NULL DEFAULT '',
+        cor VARCHAR(20) NOT NULL DEFAULT 'blue',
+        icone VARCHAR(40) NOT NULL DEFAULT 'fa-history',
+        criado_em DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+      ) ENGINE = InnoDB
+    `);
+    estruturaCache = null;
+    est = await obterEstruturaTabela();
+  } catch {
+    // Usuário do banco pode não ter permissão CREATE; fallback JSON garante persistência.
+  }
+  return est;
+}
+
 // ===== QUERIES DE DASHBOARD =====
 const dashboard = {
   async totais() {
@@ -284,6 +385,34 @@ const dashboard = {
       alunos: alunos[0].total,
       cursos: cursos[0].total,
       matriculas: matriculas[0].total
+    };
+  },
+  async totaisAvancados() {
+    const est = await obterEstruturaTabela();
+    const queryAtivas = est.temStatus
+      ? "SELECT COUNT(*) as total FROM matriculas WHERE status = 'ativa'"
+      : 'SELECT COUNT(*) as total FROM matriculas';
+    const queryPendentes = est.temStatus
+      ? "SELECT COUNT(*) as total FROM matriculas WHERE status = 'pendente'"
+      : 'SELECT COUNT(*) as total FROM alunos a LEFT JOIN matriculas m ON a.id = m.aluno_id WHERE m.id IS NULL';
+    const queryVagas = est.temVagas
+      ? 'SELECT GREATEST(CAST(c.vagas AS SIGNED) - COUNT(m.id), 0) as vagas FROM cursos c LEFT JOIN matriculas m ON c.id = m.curso_id GROUP BY c.id, c.vagas'
+      : 'SELECT GREATEST(50 - COUNT(m.id), 0) as vagas FROM cursos c LEFT JOIN matriculas m ON c.id = m.curso_id GROUP BY c.id';
+
+    const [[ativas], [pendentes], [novasMes], [vagas]] = await Promise.all([
+      pool.execute(queryAtivas),
+      pool.execute(queryPendentes),
+      pool.execute(`SELECT COUNT(*) as total FROM matriculas
+                    WHERE YEAR(data_matricula) = YEAR(CURDATE())
+                    AND MONTH(data_matricula) = MONTH(CURDATE())`),
+      pool.execute(queryVagas)
+    ]);
+    const totalVagas = vagas.reduce((sum, row) => sum + Number(row.vagas || 0), 0);
+    return {
+      matriculas_ativas: ativas[0].total,
+      pendencias: pendentes[0].total,
+      novas_matriculas: novasMes[0].total,
+      vagas_disponiveis: totalVagas
     };
   },
   async matriculasPorCurso() {
@@ -316,42 +445,99 @@ const dashboard = {
     `);
     return linhas;
   },
-  async buscarMatriculas(nome = '', cursoId = null) {
+  async buscarMatriculas(paramsOrNome = {}, cursoIdArg = null) {
+    const est = await obterEstruturaTabela();
+    const params = paramsOrNome && typeof paramsOrNome === 'object'
+      ? paramsOrNome
+      : { busca: paramsOrNome || '', cursoId: cursoIdArg };
+
+    const termoBusca = texto(params.busca ?? params.nome ?? '');
+    const cursoId = params.cursoId || null;
+    const status = params.status || null;
+    const turno = params.turno || null;
+    const modalidade = params.modalidade || null;
+    const periodoLetivo = params.periodoLetivo || null;
+
     let query = `
-      SELECT m.id, a.id as aluno_id, a.nome as aluno_nome, m.curso_id, c.nome as curso_nome,
-             DATE_FORMAT(m.data_matricula, '%d/%m/%Y') as data_formatada
+      SELECT m.id, a.id as aluno_id, a.nome as aluno_nome, a.email as aluno_email, a.telefone as aluno_telefone,
+             ${est.temCpf ? 'a.cpf' : "''"} as aluno_cpf,
+             c.nome as curso_nome, c.id as curso_id,
+             DATE_FORMAT(m.data_matricula, '%d/%m/%Y') as data_formatada,
+             ${est.temStatus ? 'm.status' : "'ativa'"} as status,
+             ${est.temTurno ? 'm.turno' : "'manha'"} as turno,
+             ${est.temModalidade ? 'm.modalidade' : "'presencial'"} as modalidade,
+             ${est.temPeriodo ? 'm.periodo_letivo' : "'2026/1'"} as periodo_letivo
       FROM matriculas m
       INNER JOIN alunos a ON m.aluno_id = a.id
       INNER JOIN cursos c ON m.curso_id = c.id
     `;
-    const params = [];
+    const queryParams = [];
     const conditions = [];
-    if (nome) {
-      conditions.push('a.nome LIKE ?');
-      params.push(`%${nome}%`);
+
+    if (termoBusca) {
+      const buscaParam = `%${termoBusca}%`;
+      if (est.temCpf) {
+        conditions.push('(a.nome LIKE ? OR a.cpf LIKE ? OR a.email LIKE ? OR CAST(m.id AS CHAR) LIKE ?)');
+        queryParams.push(buscaParam, buscaParam, buscaParam, buscaParam);
+      } else {
+        conditions.push('(a.nome LIKE ? OR a.email LIKE ? OR CAST(m.id AS CHAR) LIKE ?)');
+        queryParams.push(buscaParam, buscaParam, buscaParam);
+      }
     }
     if (cursoId) {
       conditions.push('c.id = ?');
-      params.push(cursoId);
+      queryParams.push(cursoId);
     }
+    if (status && est.temStatus) {
+      conditions.push('m.status = ?');
+      queryParams.push(status);
+    }
+    if (turno && est.temTurno) {
+      conditions.push('m.turno = ?');
+      queryParams.push(turno);
+    }
+    if (modalidade && est.temModalidade) {
+      conditions.push('m.modalidade = ?');
+      queryParams.push(modalidade);
+    }
+    if (periodoLetivo && est.temPeriodo) {
+      conditions.push('m.periodo_letivo = ?');
+      queryParams.push(periodoLetivo);
+    }
+
     if (conditions.length) {
       query += ' WHERE ' + conditions.join(' AND ');
     }
     query += ' ORDER BY a.nome';
-    const [linhas] = await pool.execute(query, params);
+    const [linhas] = await pool.execute(query, queryParams);
     return linhas;
   },
   async ocupacaoPorCurso() {
-    const [linhas] = await pool.execute(`
-      SELECT c.id, c.nome, COUNT(m.id) as ocupadas, c.vagas as vagas_oferecidas
-      FROM cursos c
-      LEFT JOIN matriculas m ON c.id = m.curso_id
-      GROUP BY c.id, c.nome, c.vagas
-      ORDER BY ocupadas DESC
-    `);
+    const est = await obterEstruturaTabela();
+    const [linhas] = await pool.execute(
+      est.temVagas
+        ? `
+          SELECT c.id, c.nome, COUNT(m.id) as ocupadas, c.vagas as vagas_oferecidas
+          FROM cursos c
+          LEFT JOIN matriculas m ON c.id = m.curso_id
+          GROUP BY c.id, c.nome, c.vagas
+          ORDER BY ocupadas DESC
+        `
+        : `
+          SELECT c.id, c.nome, COUNT(m.id) as ocupadas, 50 as vagas_oferecidas
+          FROM cursos c
+          LEFT JOIN matriculas m ON c.id = m.curso_id
+          GROUP BY c.id, c.nome
+          ORDER BY ocupadas DESC
+        `
+    );
     return linhas;
   },
   async atualizarVagas(cursoId, novasVagas) {
+    const est = await obterEstruturaTabela();
+    if (!est.temVagas) {
+      erroValidacao('Coluna "vagas" ausente na tabela cursos. Execute o Data/banco_completo.sql atualizado.');
+    }
     const id = validarId(numero(cursoId));
     const vagas = numero(novasVagas);
     if (!Number.isInteger(vagas) || vagas < 0 || vagas > 200) {
@@ -500,6 +686,75 @@ const dashboard = {
 //   listarAlunosParaSelect, listarCursosParaSelect
 // };
 
+function formatarDataMysql(iso) {
+  const data = iso ? new Date(iso) : new Date();
+  if (Number.isNaN(data.getTime())) return null;
+  const pad = n => String(n).padStart(2, '0');
+  return `${data.getFullYear()}-${pad(data.getMonth() + 1)}-${pad(data.getDate())} ${pad(data.getHours())}:${pad(data.getMinutes())}:${pad(data.getSeconds())}`;
+}
+
+const historico = {
+  async registrar(registro) {
+    const est = await garantirTabelaHistorico();
+    if (!est.temHistorico) return null;
+    const entidadeId = Number.isInteger(registro.entidadeId) && registro.entidadeId > 0
+      ? registro.entidadeId
+      : null;
+    const criadoMysql = formatarDataMysql(registro.criadoEm);
+    if (est.temHistoricoUid && registro.uid) {
+      const [resultado] = await pool.execute(
+        `INSERT IGNORE INTO historico_acoes
+           (uid, usuario, acao, entidade, entidade_id, titulo, detalhes, cor, icone${criadoMysql ? ', criado_em' : ''})
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?${criadoMysql ? ', ?' : ''})`,
+        [
+          texto(registro.uid).slice(0, 36),
+          texto(registro.usuario).slice(0, 100) || 'sistema',
+          texto(registro.acao).slice(0, 30) || 'acao',
+          texto(registro.entidade).slice(0, 30) || 'sistema',
+          entidadeId,
+          texto(registro.titulo).slice(0, 255),
+          texto(registro.detalhes).slice(0, 500),
+          texto(registro.cor).slice(0, 20) || 'blue',
+          texto(registro.icone).slice(0, 40) || 'fa-history',
+          ...(criadoMysql ? [criadoMysql] : [])
+        ]
+      );
+      return { id: resultado.insertId || 0 };
+    }
+    const [resultado] = await pool.execute(
+      `INSERT INTO historico_acoes
+         (usuario, acao, entidade, entidade_id, titulo, detalhes, cor, icone${criadoMysql ? ', criado_em' : ''})
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?${criadoMysql ? ', ?' : ''})`,
+      [
+        texto(registro.usuario).slice(0, 100) || 'sistema',
+        texto(registro.acao).slice(0, 30) || 'acao',
+        texto(registro.entidade).slice(0, 30) || 'sistema',
+        entidadeId,
+        texto(registro.titulo).slice(0, 255),
+        texto(registro.detalhes).slice(0, 500),
+        texto(registro.cor).slice(0, 20) || 'blue',
+        texto(registro.icone).slice(0, 40) || 'fa-history',
+        ...(criadoMysql ? [criadoMysql] : [])
+      ]
+    );
+    return { id: resultado.insertId };
+  },
+  async listar(limite = 50) {
+    const est = await garantirTabelaHistorico();
+    if (!est.temHistorico) return null;
+    const lim = Math.min(Math.max(parseInt(limite, 10) || 50, 1), 200);
+    const colunaUid = est.temHistoricoUid ? 'uid, ' : '';
+    const [linhas] = await pool.execute(`
+      SELECT id, ${colunaUid}usuario, acao, entidade, entidade_id, titulo, detalhes, cor, icone,
+             DATE_FORMAT(criado_em, '%Y-%m-%dT%H:%i:%s') AS criado_em
+      FROM historico_acoes
+      ORDER BY criado_em DESC, id DESC
+      LIMIT ${lim}
+    `);
+    return linhas;
+  }
+};
+
 module.exports = {
   autenticar,
   alunos,
@@ -508,5 +763,6 @@ module.exports = {
   listarAlunosParaSelect,
   listarCursosParaSelect,
   dashboard,
+  historico,
   fechar
 };
