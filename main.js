@@ -1,6 +1,7 @@
-const { app, BrowserWindow, ipcMain, dialog, Menu } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, Menu, screen } = require('electron');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
+const cron = require('node-cron');
 const db = require('./HTML/JAVASCRIPT/db');
 const historico = require('./HTML/JAVASCRIPT/historico');
 const paginas = {
@@ -351,14 +352,17 @@ registrarDashboard('registrarAcao', async dados => {
     icone: String(dados?.icone || 'fa-cog').slice(0, 40)
   });
 });
+registrarDashboard('tendenciaMatriculas', dados => db.historicoMatriculas.tendenciaPorCurso(dados?.dias || 7));
 
 function criarJanela() {
   sessao = null;
+  const { width: larguraTela, height: alturaTela } =
+    screen.getPrimaryDisplay().workAreaSize;
   janela = new BrowserWindow({
-    width: 1400,
-    height: 900,
-    minWidth: 1200,
-    minHeight: 700,
+    width: Math.round(larguraTela * 0.92),
+    height: Math.round(alturaTela * 0.92),
+    minWidth: 700,
+    minHeight: 500,
     webPreferences: {
       nodeIntegration: false,
       contextIsolation: true,
@@ -379,6 +383,28 @@ app.whenReady().then(() => {
   historico.configurar(path.join(__dirname, 'Data'), app.getPath('userData'));
   Menu.setApplicationMenu(null);
   criarJanela();
+
+  // Snapshot diário de matrículas às 12:00
+  cron.schedule('0 12 * * *', async () => {
+    console.log('Executando snapshot diário de matrículas...');
+    try {
+      await db.historicoMatriculas.registrarSnapshot();
+      console.log('Snapshot diário concluído com sucesso.');
+    } catch (erro) {
+      console.error('Erro ao executar snapshot diário:', erro);
+    }
+  });
+
+  // Snapshot ao iniciar a aplicação (se não tiver snapshot do dia atual)
+  setTimeout(async () => {
+    console.log('Verificando snapshot do dia atual...');
+    try {
+      await db.historicoMatriculas.registrarSnapshot();
+      console.log('Snapshot inicial concluído.');
+    } catch (erro) {
+      console.error('Erro ao executar snapshot inicial:', erro);
+    }
+  }, 5000); // Aguarda 5 segundos para garantir que o banco esteja pronto
 });
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') app.quit();
