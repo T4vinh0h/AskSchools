@@ -142,7 +142,144 @@ function hojeIso() {
 
 let pendenciasAlunos = [];
 let ocupacaoCursos = [];
+let historicoAcoes = [];
 let wizard = { etapa: 1, alunoId: '', cursoId: '', data: hojeIso(), novo: false };
+
+const MESES_ABREV = ['JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ'];
+
+function escaparHtml(valor) {
+  return String(valor ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function formatarDataHoraHistorico(valor) {
+  const data = valor ? new Date(valor) : new Date();
+  if (Number.isNaN(data.getTime())) return '';
+  const dia = String(data.getDate()).padStart(2, '0');
+  const mes = MESES_ABREV[data.getMonth()] || '---';
+  const hora = String(data.getHours()).padStart(2, '0');
+  const min = String(data.getMinutes()).padStart(2, '0');
+  return `${dia} ${mes} ${hora}:${min}`;
+}
+
+function formatarTipoAcao(acao) {
+  const mapa = {
+    criacao: 'Adição / Cadastro',
+    alteracao: 'Alteração / Modificação',
+    exclusao: 'Exclusão',
+    acesso: 'Acesso',
+    configuracao: 'Configuração'
+  };
+  return mapa[acao] || acao || 'Ação';
+}
+
+function criarItemTimelineHtml(item, indice) {
+  const coresValidas = ['orange', 'green', 'blue', 'red'];
+  const cor = coresValidas.includes(item.cor) ? item.cor : 'blue';
+  const icone = /^fa-[a-z0-9-]+$/.test(item.icone || '') ? item.icone : 'fa-history';
+  const titulo = escaparHtml(item.titulo);
+  const usuario = escaparHtml(item.usuario || 'sistema');
+  const dataHora = escaparHtml(formatarDataHoraHistorico(item.criado_em));
+  const detalhes = item.detalhes ? ` • ${escaparHtml(item.detalhes)}` : '';
+  return `
+    <div class="timeline-item" data-historico-idx="${indice}" style="cursor: pointer;" title="${escaparHtml(item.detalhes || item.titulo)}">
+      <div class="timeline-icon ${cor}">
+        <i class="fas ${icone}"></i>
+      </div>
+      <div class="timeline-content">
+        <div class="timeline-title">${titulo}</div>
+        <div class="timeline-meta">${dataHora} • Por: ${usuario}${detalhes}</div>
+      </div>
+    </div>
+  `;
+}
+
+function abrirDetalhesHistorico(indice) {
+  const item = historicoAcoes[indice];
+  if (!item) return;
+  setModal('Detalhes da ação registrada', `
+    <div style="padding: 14px; background: rgba(255,255,255,.05); border-radius: 8px; line-height: 1.8; color: var(--text-primary);">
+      <div><strong>Ação:</strong> ${escaparHtml(formatarTipoAcao(item.acao))}</div>
+      <div><strong>Usuário responsável:</strong> ${escaparHtml(item.usuario || 'sistema')}</div>
+      <div><strong>Área / Entidade:</strong> ${escaparHtml(item.entidade || 'sistema')}</div>
+      <div><strong>Data e hora:</strong> ${escaparHtml(formatarDataHoraHistorico(item.criado_em))}</div>
+      <div><strong>Descrição:</strong> ${escaparHtml(item.titulo)}</div>
+      ${item.detalhes ? `<div><strong>Detalhes:</strong> ${escaparHtml(item.detalhes)}</div>` : ''}
+    </div>
+    <div style="margin-top: 20px; text-align: right;">
+      <button class="btn btn-secondary" onclick="closeModal()">Fechar</button>
+    </div>
+  `);
+  document.getElementById('modalOverlay').classList.add('active');
+}
+
+function abrirTodoHistorico(filtroInicial = '') {
+  const renderLista = (filtro) => {
+    const filtrados = filtro
+      ? historicoAcoes.filter(i => i.acao === filtro)
+      : historicoAcoes;
+    return filtrados.length
+      ? `<div class="timeline" style="max-height: 360px;">${filtrados.map(item => criarItemTimelineHtml(item, historicoAcoes.indexOf(item))).join('')}</div>`
+      : '<p style="color: var(--text-secondary);">Nenhum registro encontrado para este filtro.</p>';
+  };
+
+  setModal('Histórico completo de ações', `
+    <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px;">
+      <button type="button" class="btn btn-secondary hist-filtro" data-filtro="">Todas (${historicoAcoes.length})</button>
+      <button type="button" class="btn btn-secondary hist-filtro" data-filtro="criacao">Adições</button>
+      <button type="button" class="btn btn-secondary hist-filtro" data-filtro="alteracao">Alterações</button>
+      <button type="button" class="btn btn-secondary hist-filtro" data-filtro="exclusao">Exclusões</button>
+      <button type="button" class="btn btn-secondary hist-filtro" data-filtro="acesso">Acessos</button>
+    </div>
+    <div id="histModalLista">${renderLista(filtroInicial)}</div>
+    <div style="margin-top: 16px; text-align: right;">
+      <button class="btn btn-secondary" onclick="closeModal()">Fechar</button>
+    </div>
+  `);
+
+  const ligarCliquesModal = () => {
+    document.querySelectorAll('#histModalLista .timeline-item').forEach(el => {
+      el.addEventListener('click', () => abrirDetalhesHistorico(Number(el.dataset.historicoIdx)));
+    });
+  };
+  document.querySelectorAll('.hist-filtro').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.getElementById('histModalLista').innerHTML = renderLista(btn.dataset.filtro);
+      ligarCliquesModal();
+    });
+  });
+  ligarCliquesModal();
+  document.getElementById('modalOverlay').classList.add('active');
+}
+
+function renderizarHistorico(lista) {
+  historicoAcoes = Array.isArray(lista) ? lista : [];
+  const container = document.getElementById('timelineHistorico');
+  if (!container) return;
+
+  if (!historicoAcoes.length) {
+    container.innerHTML = '<p style="color: var(--text-secondary); font-size: 13px;">Nenhuma movimentação registrada ainda.</p>';
+    return;
+  }
+
+  container.innerHTML = historicoAcoes.slice(0, 12).map((item, idx) => criarItemTimelineHtml(item, idx)).join('');
+  container.querySelectorAll('.timeline-item').forEach(el => {
+    el.addEventListener('click', () => abrirDetalhesHistorico(Number(el.dataset.historicoIdx)));
+  });
+}
+
+async function carregarHistorico() {
+  try {
+    const lista = conferir(await window.dashboard.historico(100));
+    renderizarHistorico(lista);
+  } catch (erro) {
+    console.error('Erro ao carregar histórico:', erro);
+  }
+}
 
 function openCommandPalette() {
   document.getElementById('commandPalette').classList.add('active');
@@ -543,10 +680,10 @@ document.querySelectorAll('#tabelaTurmas tr').forEach(linha => {
   linha.addEventListener('click', () => window.menu.abrir('gestao_vagas'));
 });
 
-document.querySelectorAll('.timeline-item').forEach(item => {
-  item.style.cursor = 'pointer';
-  item.addEventListener('click', () => window.menu.abrir('matriculas'));
-});
+const btnVerTodoHistorico = document.getElementById('btnVerTodoHistorico');
+if (btnVerTodoHistorico) {
+  btnVerTodoHistorico.addEventListener('click', () => abrirTodoHistorico(''));
+}
 
 document.addEventListener('keydown', function(e) {
   if (e.ctrlKey && e.key.toLowerCase() === 'k') {
@@ -569,13 +706,15 @@ document.addEventListener('keydown', function(e) {
 
 async function carregarDashboard() {
   try {
-    const [totais, ocupacao, pendentes] = await Promise.all([
+    const [totais, ocupacao, pendentes, historico] = await Promise.all([
       conferir(await window.dashboard.totais()),
       conferir(await window.dashboard.ocupacaoPorCurso()),
-      conferir(await window.dashboard.alunosSemMatricula())
+      conferir(await window.dashboard.alunosSemMatricula()),
+      conferir(await window.dashboard.historico(100))
     ]);
     ocupacaoCursos = ocupacao;
     pendenciasAlunos = pendentes;
+    renderizarHistorico(historico);
 
     const oferecidas = ocupacao.reduce((s, c) => s + Number(c.vagas_oferecidas || 0), 0);
     const ocupadas = ocupacao.reduce((s, c) => s + Number(c.ocupadas || 0), 0);
@@ -655,6 +794,7 @@ document.getElementById('kpiCursos').addEventListener('click', () => window.menu
 
 renderCalendar(currentMonth, currentYear);
 carregarDashboard();
+window.addEventListener('focus', carregarHistorico);
 window.openModal = openModal;
 window.closeModal = closeModal;
 window.openCommandPalette = openCommandPalette;
