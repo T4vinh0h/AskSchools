@@ -1400,63 +1400,16 @@
       
       <!-- Bloco F: Histórico de Ações -->
       <div class="card">
-        <div class="card-header">
+        <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
           <div>
-            <div class="card-subtitle">Últimas movimentações de hoje</div>
+            <div class="card-subtitle">Últimas movimentações registradas</div>
             <h3 class="card-title">Histórico de Ações</h3>
           </div>
+          <button type="button" class="btn-banner" id="btnVerTodoHistorico" style="padding: 6px 10px; font-size: 11px;">Ver tudo</button>
         </div>
         
-        <div class="timeline">
-          <div class="timeline-item">
-            <div class="timeline-icon orange">
-              <i class="fas fa-user-plus"></i>
-            </div>
-            <div class="timeline-content">
-              <div class="timeline-title">Matrícula #32100 - Mariana Costa</div>
-              <div class="timeline-meta">08 DEZ 13:45 • Por: Sec. Camila</div>
-            </div>
-          </div>
-          
-          <div class="timeline-item">
-            <div class="timeline-icon green">
-              <i class="fas fa-file-check"></i>
-            </div>
-            <div class="timeline-content">
-              <div class="timeline-title">Histórico Escolar anexado (#32098)</div>
-              <div class="timeline-meta">08 DEZ 13:20 • Por: Sec. Camila</div>
-            </div>
-          </div>
-          
-          <div class="timeline-item">
-            <div class="timeline-icon blue">
-              <i class="fas fa-users"></i>
-            </div>
-            <div class="timeline-content">
-              <div class="timeline-title">Turma "Excel Avançado" criada</div>
-              <div class="timeline-meta">08 DEZ 11:10 • Por: Coord. Marcos</div>
-            </div>
-          </div>
-          
-          <div class="timeline-item">
-            <div class="timeline-icon red">
-              <i class="fas fa-lock"></i>
-            </div>
-            <div class="timeline-content">
-              <div class="timeline-title">Matrícula #31840 trancada</div>
-              <div class="timeline-meta">08 DEZ 10:05 • Por: Sec. Rafael</div>
-            </div>
-          </div>
-          
-          <div class="timeline-item">
-            <div class="timeline-icon orange">
-              <i class="fas fa-user-plus"></i>
-            </div>
-            <div class="timeline-content">
-              <div class="timeline-title">Matrícula #32101 - João Silva</div>
-              <div class="timeline-meta">08 DEZ 09:30 • Por: Sec. Camila</div>
-            </div>
-          </div>
+        <div class="timeline" id="timelineHistorico">
+          <p style="color: var(--text-secondary); font-size: 13px;">Carregando histórico...</p>
         </div>
       </div>
       
