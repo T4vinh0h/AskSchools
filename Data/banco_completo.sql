@@ -338,7 +338,48 @@ INSERT IGNORE INTO matriculas (aluno_id, curso_id, data_matricula) VALUES
 (186, 6, '2026-01-15'), (187, 7, '2026-01-15'), (188, 8, '2026-01-15'), (189, 9, '2026-01-15'),
 (190, 10, '2026-01-15'), (191, 11, '2026-01-15'), (192, 12, '2026-01-15');
 
--- 8. VERIFICAÇÃO DE DADOS
+-- 8. HISTÓRICO DE MATRÍCULAS POR CURSO (para gráficos de tendência)
+CREATE TABLE IF NOT EXISTS historico_matriculas_curso (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  curso_id INT UNSIGNED NOT NULL,
+  data_registro DATE NOT NULL,
+  total_matriculas INT UNSIGNED NOT NULL DEFAULT 0,
+  criado_em DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_curso_data (curso_id, data_registro),
+  CONSTRAINT fk_historico_curso FOREIGN KEY (curso_id)
+    REFERENCES cursos (id) ON DELETE CASCADE
+) ENGINE = InnoDB;
+
+-- Conceder permissões ao usuário do banco
+GRANT SELECT, INSERT, UPDATE ON escola_electron_simples.historico_matriculas_curso TO 'escola_app'@'localhost';
+
+-- Criar índices para consultas de tendência
+CREATE INDEX idx_data_registro ON historico_matriculas_curso (data_registro);
+CREATE INDEX idx_curso_data ON historico_matriculas_curso (curso_id, data_registro);
+
+-- Inserir dados históricos simulados para os últimos 30 dias
+-- Isso garante que os gráficos funcionem imediatamente após a criação do banco
+INSERT INTO historico_matriculas_curso (curso_id, data_registro, total_matriculas)
+SELECT 
+  c.id as curso_id,
+  DATE_SUB(CURDATE(), INTERVAL n DAY) as data_registro,
+  FLOOR(
+    (SELECT COUNT(*) FROM matriculas m WHERE m.curso_id = c.id) * 
+    (0.7 + (RAND() * 0.4))  -- Variação entre 70% e 110% do valor atual
+  ) as total_matriculas
+FROM cursos c
+CROSS JOIN (
+  SELECT 0 as n UNION SELECT 1 UNION SELECT 2 UNION SELECT 3 UNION SELECT 4
+  UNION SELECT 5 UNION SELECT 6 UNION SELECT 7 UNION SELECT 8 UNION SELECT 9
+  UNION SELECT 10 UNION SELECT 11 UNION SELECT 12 UNION SELECT 13 UNION SELECT 14
+  UNION SELECT 15 UNION SELECT 16 UNION SELECT 17 UNION SELECT 18 UNION SELECT 19
+  UNION SELECT 20 UNION SELECT 21 UNION SELECT 22 UNION SELECT 23 UNION SELECT 24
+  UNION SELECT 25 UNION SELECT 26 UNION SELECT 27 UNION SELECT 28 UNION SELECT 29
+) dias
+WHERE c.id IN (SELECT DISTINCT curso_id FROM matriculas)
+ON DUPLICATE KEY UPDATE total_matriculas = VALUES(total_matriculas);
+
+-- 9. VERIFICAÇÃO DE DADOS
 SELECT '=== TOTAIS ===' AS info;
 SELECT 
     (SELECT COUNT(*) FROM alunos) AS total_alunos,
