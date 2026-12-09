@@ -46,6 +46,22 @@
       .btn { padding: 10px 20px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; border: none; }
       .btn-secondary { background: rgba(255,255,255,.1); color: #fff; border: 1px solid rgba(255,255,255,.12); }
       .btn-primary { background: linear-gradient(135deg, #ff6b35, #fb6340); color: #fff; }
+      .sidebar-toggle {
+        background: none; border: none; color: var(--text-secondary, #9a9cab);
+        font-size: 18px; cursor: pointer; padding: 6px 10px; border-radius: 8px;
+        margin-left: auto; transition: background .2s ease, color .2s ease;
+      }
+      .sidebar-toggle:hover { background: rgba(255,255,255,.08); color: var(--text-primary, #fff); }
+      .sidebar-abrir {
+        display: none; position: fixed; top: 12px; left: 12px; z-index: 2500;
+        width: 40px; height: 40px; align-items: center; justify-content: center;
+        background: var(--bg-card, #222536); color: var(--text-primary, #fff);
+        border: 1px solid var(--border-subtle, rgba(255,255,255,.08));
+        border-radius: 10px; font-size: 16px; cursor: pointer;
+        box-shadow: 0 4px 15px rgba(0,0,0,.3);
+      }
+      body.sidebar-oculta .sidebar { display: none !important; }
+      body.sidebar-oculta .sidebar-abrir { display: flex; }
     `;
     document.head.appendChild(estilo);
   }
@@ -184,7 +200,51 @@
     if (evento.key === 'Escape') fechar();
   });
 
+  const CHAVE_SIDEBAR = 'askschools.sidebar';
+
+  function sidebarOculta() {
+    return localStorage.getItem(CHAVE_SIDEBAR) === 'oculta';
+  }
+
+  function aplicarEstadoSidebar() {
+    document.body.classList.toggle('sidebar-oculta', sidebarOculta());
+  }
+
+  function alternarSidebar() {
+    const oculta = !sidebarOculta();
+    localStorage.setItem(CHAVE_SIDEBAR, oculta ? 'oculta' : 'aberta');
+    aplicarEstadoSidebar();
+  }
+
+  function garantirControleSidebar() {
+    garantirEstilos();
+    aplicarEstadoSidebar();
+
+    const sidebar = document.querySelector('.sidebar');
+    if (!sidebar) return;
+
+    const abrir = document.createElement('button');
+    abrir.type = 'button';
+    abrir.className = 'sidebar-abrir';
+    abrir.title = 'Mostrar menu';
+    abrir.innerHTML = '<i class="fas fa-bars"></i>';
+    abrir.addEventListener('click', alternarSidebar);
+    document.body.appendChild(abrir);
+
+    const cabecalho = sidebar.querySelector('.sidebar-header');
+    if (cabecalho) {
+      const fechar = document.createElement('button');
+      fechar.type = 'button';
+      fechar.className = 'sidebar-toggle';
+      fechar.title = 'Esconder menu';
+      fechar.innerHTML = '<i class="fas fa-angles-left"></i>';
+      fechar.addEventListener('click', alternarSidebar);
+      cabecalho.appendChild(fechar);
+    }
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
+    garantirControleSidebar();
     document.querySelectorAll('.sidebar-nav-item').forEach(item => {
       const texto = (item.textContent || '').trim();
       if (texto === 'Configurações') {
