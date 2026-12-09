@@ -49,7 +49,8 @@ contextBridge.exposeInMainWorld('dashboard', {
   criarMatricula: dados => ipcRenderer.invoke('dashboard:criarMatricula', dados),
   excluirMatricula: id => ipcRenderer.invoke('dashboard:excluirMatricula', id),
   historico: (limite = 50) => ipcRenderer.invoke('dashboard:historico', { limite }),
-  registrarAcao: dados => ipcRenderer.invoke('dashboard:registrarAcao', dados)
+  registrarAcao: dados => ipcRenderer.invoke('dashboard:registrarAcao', dados),
+  tendenciaMatriculas: dados => ipcRenderer.invoke('dashboard:tendenciaMatriculas', dados)
 });
 
 // contextBridge.exposeInMainWorld('auth', {
