@@ -2,6 +2,7 @@ const { app, BrowserWindow, ipcMain, dialog, Menu } = require('electron');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const db = require('./HTML/JAVASCRIPT/db');
+const historico = require('./HTML/JAVASCRIPT/historico');
 const paginas = {
   login: pathToFileURL(path.join(__dirname, 'HTML/login.html')).href,
   principal: pathToFileURL(path.join(__dirname, 'HTML/dashboard-executivo.html')).href,
@@ -71,15 +72,111 @@ function registrar(pagina, operacao, acao) {
 }
 // ===== CÓDIGO DA AULA 4 - FIM =====
 
+function usuarioAtual() {
+  return sessao?.usuario || 'sistema';
+}
+
+function nomeCapitalizado(nome) {
+  return nome ? nome.charAt(0).toUpperCase() + nome.slice(1) : 'Registro';
+}
+
+function descreverRegistro(pagina, id, registro) {
+  if (pagina === 'alunos') {
+    return registro?.nome ? `#${id} - ${registro.nome}` : `#${id}`;
+  }
+  if (pagina === 'cursos') {
+    return registro?.nome ? `#${id} - "${registro.nome}"` : `#${id}`;
+  }
+  if (pagina === 'matriculas') {
+    return registro?.aluno_nome
+      ? `#${id} - ${registro.aluno_nome}${registro.curso_nome ? ` (${registro.curso_nome})` : ''}`
+      : `#${id}`;
+  }
+  return `#${id}`;
+}
+
+async function registrarHistorico({ usuario = usuarioAtual(), acao, entidade, entidadeId = null, titulo, detalhes = '', cor = 'blue', icone = 'fa-history' }) {
+  await historico.registrar(db, {
+    usuario,
+    acao,
+    entidade,
+    entidadeId,
+    titulo,
+    detalhes,
+    cor,
+    icone
+  });
+}
+
+async function executarCriacao(pagina, nome, cadastro, dados) {
+  const res = await cadastro.criar(dados);
+  const criado = await cadastro.obterPorId(res.id).catch(() => null);
+  await registrarHistorico({
+    acao: 'criacao',
+    entidade: pagina,
+    entidadeId: res.id,
+    titulo: `${nomeCapitalizado(nome)} ${descreverRegistro(pagina, res.id, criado || dados)} adicionado`,
+    detalhes: criado?.email || (dados?.carga_horaria ? `Carga horária: ${dados.carga_horaria}h` : ''),
+    cor: pagina === 'cursos' ? 'blue' : 'orange',
+    icone: pagina === 'cursos' ? 'fa-book' : 'fa-user-plus'
+  });
+  return res;
+}
+
+async function executarAtualizacao(pagina, nome, cadastro, dados) {
+  const antes = await cadastro.obterPorId(dados?.id).catch(() => null);
+  const res = await cadastro.atualizar(dados);
+  const depois = await cadastro.obterPorId(dados?.id).catch(() => null);
+  let detalhes = '';
+  if (antes && depois) {
+    if (pagina === 'alunos' && antes.nome !== depois.nome) {
+      detalhes = `Nome: ${antes.nome} → ${depois.nome}`;
+    } else if (pagina === 'cursos' && antes.nome !== depois.nome) {
+      detalhes = `Curso: ${antes.nome} → ${depois.nome}`;
+    } else if (pagina === 'matriculas' && antes.curso_nome !== depois.curso_nome) {
+      detalhes = `Curso: ${antes.curso_nome} → ${depois.curso_nome}`;
+    }
+  }
+  await registrarHistorico({
+    acao: 'alteracao',
+    entidade: pagina,
+    entidadeId: Number(dados?.id) || null,
+    titulo: `${nomeCapitalizado(nome)} ${descreverRegistro(pagina, dados?.id, depois || dados)} alterado`,
+    detalhes,
+    cor: 'blue',
+    icone: 'fa-pen'
+  });
+  return res;
+}
+
+async function executarExclusao(pagina, nome, cadastro, id) {
+  const antes = await cadastro.obterPorId(id).catch(() => null);
+  const res = await cadastro.excluir(id);
+  await registrarHistorico({
+    acao: 'exclusao',
+    entidade: pagina,
+    entidadeId: id,
+    titulo: `${nomeCapitalizado(nome)} ${descreverRegistro(pagina, id, antes)} excluído`,
+    detalhes: antes?.email || (antes?.carga_horaria ? `Carga horária: ${antes.carga_horaria}h` : ''),
+    cor: 'red',
+    icone: 'fa-trash'
+  });
+  return res;
+}
+
 ipcMain.handle('auth:login', async (evento, dados) => {
   try {
-    // ===== LOGIN DESATIVADO TEMPORARIAMENTE =====
-    sessao = { usuario: 'admin', id: 1 };
-    return { ok: true };
-    // ===== FIM DO LOGIN DESATIVADO =====
-    
     sessao = null;
     sessao = await db.autenticar(dados);
+    await registrarHistorico({
+      usuario: sessao.usuario,
+      acao: 'acesso',
+      entidade: 'sessao',
+      entidadeId: sessao.id,
+      titulo: 'Login realizado no sistema',
+      cor: 'green',
+      icone: 'fa-sign-in-alt'
+    });
     return { ok: true };
   } catch (erro) {
     console.error('Falha no login:', erro.code || 'ERRO');
@@ -111,14 +208,23 @@ ipcMain.on('menu:inicio', evento => {
   }
 });
 
-ipcMain.on('auth:sair', evento => {
+ipcMain.on('auth:sair', async evento => {
   if (!sessao) return;
+  const usuarioSaindo = sessao.usuario;
+  const idSaindo = sessao.id;
   sessao = null;
-  // ===== LOGIN DESATIVADO TEMPORARIAMENTE =====
-  // janela.loadFile(path.join(__dirname, 'HTML/login.html'));
-  sessao = { usuario: 'admin', id: 1 };
-  janela.loadFile(path.join(__dirname, 'HTML/dashboard-executivo.html'));
-  // ===== FIM DO LOGIN DESATIVADO =====
+  await registrarHistorico({
+    usuario: usuarioSaindo,
+    acao: 'acesso',
+    entidade: 'sessao',
+    entidadeId: idSaindo,
+    titulo: 'Sessão encerrada',
+    cor: 'red',
+    icone: 'fa-sign-out-alt'
+  }).catch(() => {});
+  if (janela && !janela.isDestroyed()) {
+    janela.loadFile(path.join(__dirname, 'HTML/login.html'));
+  }
 });
 
 function abrirTela(destino) {
@@ -130,8 +236,8 @@ function abrirTela(destino) {
 // ===== CÓDIGO DA AULA 6 - INÍCIO =====
 function registrarCadastro(pagina, nome, cadastro) {
   registrar(pagina, 'listar', cadastro.listar);
-  registrar(pagina, 'criar', cadastro.criar);
-  registrar(pagina, 'atualizar', cadastro.atualizar);
+  registrar(pagina, 'criar', dados => executarCriacao(pagina, nome, cadastro, dados));
+  registrar(pagina, 'atualizar', dados => executarAtualizacao(pagina, nome, cadastro, dados));
   registrar(pagina, 'excluir', async (id, evento) => {
     if (!Number.isInteger(id) || id <= 0 || id > 4294967295) {
       return { cancelado: true };
@@ -148,7 +254,7 @@ function registrarCadastro(pagina, nome, cadastro) {
     if (escolha.response !== 1 || sessao !== sessaoAtual || !origemValida(evento, pagina)) {
       return { cancelado: true };
     }
-    return cadastro.excluir(id);
+    return executarExclusao(pagina, nome, cadastro, id);
   });
 }
 
@@ -173,17 +279,45 @@ function registrarDashboard(operacao, acao) {
 }
 
 registrarDashboard('totais', () => db.dashboard.totais());
+registrarDashboard('totaisAvancados', () => db.dashboard.totaisAvancados());
 registrarDashboard('matriculasPorCurso', () => db.dashboard.matriculasPorCurso());
 registrarDashboard('alunosSemMatricula', () => db.dashboard.alunosSemMatricula());
 registrarDashboard('cursosSemAlunos', () => db.dashboard.cursosSemAlunos());
-registrarDashboard('buscarMatriculas', dados => db.dashboard.buscarMatriculas(dados?.nome, dados?.cursoId));
+registrarDashboard('buscarMatriculas', dados => db.dashboard.buscarMatriculas(dados));
 registrarDashboard('ocupacaoPorCurso', () => db.dashboard.ocupacaoPorCurso());
-registrarDashboard('atualizarVagas', dados => db.dashboard.atualizarVagas(dados.cursoId, dados.novasVagas));
-registrarDashboard('alterarCursoMatricula', dados => db.dashboard.alterarCursoMatricula(dados.matriculaId, dados.novoCursoId));
+registrarDashboard('atualizarVagas', async dados => {
+  const antes = await db.cursos.obterPorId(dados.cursoId).catch(() => null);
+  const res = await db.dashboard.atualizarVagas(dados.cursoId, dados.novasVagas);
+  await registrarHistorico({
+    acao: 'alteracao',
+    entidade: 'vagas',
+    entidadeId: res.id,
+    titulo: `Vagas de "${antes?.nome || `Curso #${res.id}`}" alteradas`,
+    detalhes: antes && antes.vagas !== undefined ? `${antes.vagas} → ${res.vagas} vagas` : `${res.vagas} vagas`,
+    cor: 'green',
+    icone: 'fa-door-open'
+  });
+  return res;
+});
+registrarDashboard('alterarCursoMatricula', async dados => {
+  const antes = await db.matriculas.obterPorId(dados.matriculaId).catch(() => null);
+  const res = await db.dashboard.alterarCursoMatricula(dados.matriculaId, dados.novoCursoId);
+  const depois = await db.matriculas.obterPorId(dados.matriculaId).catch(() => null);
+  await registrarHistorico({
+    acao: 'alteracao',
+    entidade: 'matriculas',
+    entidadeId: res.id,
+    titulo: `Matrícula #${res.id} transferida${depois?.aluno_nome ? ` (${depois.aluno_nome})` : ''}`,
+    detalhes: antes && depois ? `${antes.curso_nome} → ${depois.curso_nome}` : '',
+    cor: 'blue',
+    icone: 'fa-exchange-alt'
+  });
+  return res;
+});
 registrarDashboard('opcoes', () => db.dashboard.opcoes());
 registrarDashboard('listarCursos', () => db.dashboard.listarCursos());
-registrarDashboard('criarAluno', dados => db.alunos.criar(dados));
-registrarDashboard('criarMatricula', dados => db.matriculas.criar(dados));
+registrarDashboard('criarAluno', dados => executarCriacao('alunos', 'aluno', db.alunos, dados));
+registrarDashboard('criarMatricula', dados => executarCriacao('matriculas', 'matrícula', db.matriculas, dados));
 registrarDashboard('excluirMatricula', async (id, evento) => {
   id = Number(id);
   if (!Number.isInteger(id) || id <= 0 || id > 4294967295) {
@@ -201,7 +335,21 @@ registrarDashboard('excluirMatricula', async (id, evento) => {
   if (escolha.response !== 1 || sessao !== sessaoAtual || !origemApp(evento)) {
     return { cancelado: true };
   }
-  return db.matriculas.excluir(id);
+  return executarExclusao('matriculas', 'matrícula', db.matriculas, id);
+});
+registrarDashboard('historico', dados => historico.listar(db, dados?.limite || 50));
+registrarDashboard('registrarAcao', async dados => {
+  const acao = ['criacao', 'alteracao', 'exclusao', 'acesso', 'configuracao'].includes(dados?.acao)
+    ? dados.acao
+    : 'configuracao';
+  return registrarHistorico({
+    acao,
+    entidade: String(dados?.entidade || 'sistema').slice(0, 30),
+    titulo: String(dados?.titulo || '').slice(0, 255),
+    detalhes: String(dados?.detalhes || '').slice(0, 500),
+    cor: ['orange', 'green', 'blue', 'red'].includes(dados?.cor) ? dados.cor : 'blue',
+    icone: String(dados?.icone || 'fa-cog').slice(0, 40)
+  });
 });
 
 function criarJanela() {
@@ -220,13 +368,7 @@ function criarJanela() {
   });
   janela.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   janela.webContents.on('will-navigate', evento => evento.preventDefault());
-  
-  // ===== LOGIN DESATIVADO TEMPORARIAMENTE =====
-  // janela.loadFile(path.join(__dirname, 'HTML/login.html'));
-  sessao = { usuario: 'admin', id: 1 };
-  janela.loadFile(path.join(__dirname, 'HTML/dashboard-executivo.html'));
-  // ===== FIM DO LOGIN DESATIVADO =====
-  
+  janela.loadFile(path.join(__dirname, 'HTML/login.html'));
   janela.on('closed', () => {
     sessao = null;
     janela = null;
@@ -234,6 +376,7 @@ function criarJanela() {
 }
 
 app.whenReady().then(() => {
+  historico.configurar(path.join(__dirname, 'Data'), app.getPath('userData'));
   Menu.setApplicationMenu(null);
   criarJanela();
 });
