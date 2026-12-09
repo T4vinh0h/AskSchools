@@ -115,6 +115,16 @@
       const emailSecretaria = document.getElementById('cfgEmail').value.trim() || configPadrao.emailSecretaria;
       const periodoLetivo = document.getElementById('cfgPeriodo').value.trim() || configPadrao.periodoLetivo;
       salvarConfig({ nomeInstituicao, emailSecretaria, periodoLetivo });
+      if (window.dashboard?.registrarAcao) {
+        window.dashboard.registrarAcao({
+          acao: 'configuracao',
+          entidade: 'configuracoes',
+          titulo: 'Configurações da instituição alteradas',
+          detalhes: `${nomeInstituicao} • Período: ${periodoLetivo}`,
+          cor: 'blue',
+          icone: 'fa-cog'
+        }).catch(() => {});
+      }
       fechar();
     };
   }
@@ -139,6 +149,28 @@
     };
     document.getElementById('billImprimir').onclick = () => {
       fechar();
+      if (window.relatorio?.imprimir) {
+        window.relatorio.imprimir({
+          titulo: 'COMPROVANTE INSTITUCIONAL',
+          subtitulo: 'Registro de uso acadêmico interno do sistema',
+          referencia: cfg.periodoLetivo,
+          colunas: [
+            { rotulo: 'INSTITUIÇÃO', chave: 'instituicao' },
+            { rotulo: 'E-MAIL DA SECRETARIA', chave: 'email' },
+            { rotulo: 'PERÍODO LETIVO', chave: 'periodo' },
+            { rotulo: 'MODALIDADE', chave: 'modalidade' }
+          ],
+          linhas: [{
+            instituicao: cfg.nomeInstituicao,
+            email: cfg.emailSecretaria,
+            periodo: cfg.periodoLetivo,
+            modalidade: 'Uso acadêmico interno'
+          }],
+          observacao: 'Comprovante emitido pelo painel institucional do sistema.',
+          rodapeEsquerda: `${cfg.nomeInstituicao} • Comprovante institucional`
+        });
+        return;
+      }
       window.print();
     };
   }
