@@ -9,6 +9,14 @@ CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE escola_electron_simples;
 
 -- 2. CRIAÇÃO DAS TABELAS
+DROP TABLE IF EXISTS mensalidades;
+DROP TABLE IF EXISTS disciplina_professor;
+DROP TABLE IF EXISTS professores;
+DROP TABLE IF EXISTS eventos_calendario;
+DROP TABLE IF EXISTS frequencia;
+DROP TABLE IF EXISTS notas;
+DROP TABLE IF EXISTS disciplinas;
+DROP TABLE IF EXISTS historico_matriculas_curso;
 DROP TABLE IF EXISTS historico_acoes;
 DROP TABLE IF EXISTS matriculas;
 DROP TABLE IF EXISTS cursos;
@@ -34,7 +42,9 @@ CREATE TABLE cursos (
   nome VARCHAR(100) NOT NULL UNIQUE,
   carga_horaria INT UNSIGNED NOT NULL,
   descricao VARCHAR(2000) NOT NULL DEFAULT '',
-  vagas INT UNSIGNED NOT NULL DEFAULT 50
+  vagas INT UNSIGNED NOT NULL DEFAULT 50,
+  data_inicio DATE NOT NULL DEFAULT '2026-01-15',
+  data_formatura DATE NOT NULL DEFAULT '2026-12-15'
 ) ENGINE = InnoDB;
 
 CREATE TABLE matriculas (
@@ -267,20 +277,20 @@ INSERT INTO alunos (nome, email, telefone) VALUES
 ('Ze Roberto', 'ze.roberto@email.com', '11987654500');
 
 -- 6. INSERÇÃO DE CURSOS (13 cursos)
-INSERT IGNORE INTO cursos (nome, carga_horaria, descricao) VALUES
-('Desenvolvimento de Sistemas', 100, 'O Técnico em Desenvolvimento de Sistemas do Senac-RS é uma formação profissionalizante voltada para capacitar estudantes a criar, testar e manter softwares completos.'),
-('Análise e Desenvolvimento de Sistemas', 1200, 'Formação para análise, projeto, desenvolvimento e manutenção de sistemas de informação.'),
-('Ciência da Computação', 3200, 'Bacharelado focado em fundamentos teóricos e práticos da computação e algoritmos.'),
-('Engenharia de Software', 3600, 'Formação para projetar, construir e gerenciar sistemas de software complexos.'),
-('Banco de Dados', 400, 'Curso técnico em modelagem, administração e otimização de bancos de dados.'),
-('Redes de Computadores', 400, 'Formação em infraestrutura, protocolos e segurança de redes de computadores.'),
-('Segurança da Informação', 400, 'Curso sobre proteção de dados, criptografia e auditoria de sistemas.'),
-('Inteligência Artificial', 400, 'Estudo de machine learning, redes neurais e aplicações de IA.'),
-('Desenvolvimento Web', 600, 'Curso prático de front-end e back-end para aplicações web modernas.'),
-('Desenvolvimento Mobile', 600, 'Criação de aplicativos para Android e iOS com frameworks modernos.'),
-('DevOps', 400, 'Automação de deploy, integração contínua e infraestrutura como código.'),
-('Cibersegurança', 400, 'Defesa contra ataques cibernéticos, pentest e resposta a incidentes.'),
-('Análise de Dados', 600, 'Coleta, tratamento e visualização de dados para tomada de decisão.');
+INSERT IGNORE INTO cursos (nome, carga_horaria, descricao, data_inicio, data_formatura) VALUES
+('Desenvolvimento de Sistemas', 100, 'O Técnico em Desenvolvimento de Sistemas do Senac-RS é uma formação profissionalizante voltada para capacitar estudantes a criar, testar e manter softwares completos.', '2026-01-15', '2026-12-15'),
+('Análise e Desenvolvimento de Sistemas', 1200, 'Formação para análise, projeto, desenvolvimento e manutenção de sistemas de informação.', '2026-01-15', '2026-12-15'),
+('Ciência da Computação', 3200, 'Bacharelado focado em fundamentos teóricos e práticos da computação e algoritmos.', '2026-01-15', '2026-12-15'),
+('Engenharia de Software', 3600, 'Formação para projetar, construir e gerenciar sistemas de software complexos.', '2026-01-15', '2026-12-15'),
+('Banco de Dados', 400, 'Curso técnico em modelagem, administração e otimização de bancos de dados.', '2026-01-15', '2026-12-15'),
+('Redes de Computadores', 400, 'Formação em infraestrutura, protocolos e segurança de redes de computadores.', '2026-01-15', '2026-12-15'),
+('Segurança da Informação', 400, 'Curso sobre proteção de dados, criptografia e auditoria de sistemas.', '2026-01-15', '2026-12-15'),
+('Inteligência Artificial', 400, 'Estudo de machine learning, redes neurais e aplicações de IA.', '2026-01-15', '2026-12-15'),
+('Desenvolvimento Web', 600, 'Curso prático de front-end e back-end para aplicações web modernas.', '2026-01-15', '2026-12-15'),
+('Desenvolvimento Mobile', 600, 'Criação de aplicativos para Android e iOS com frameworks modernos.', '2026-01-15', '2026-12-15'),
+('DevOps', 400, 'Automação de deploy, integração contínua e infraestrutura como código.', '2026-01-15', '2026-12-15'),
+('Cibersegurança', 400, 'Defesa contra ataques cibernéticos, pentest e resposta a incidentes.', '2026-01-15', '2026-12-15'),
+('Análise de Dados', 600, 'Coleta, tratamento e visualização de dados para tomada de decisão.', '2026-01-15', '2026-12-15');
 
 -- 7. INSERÇÃO DE MATRÍCULAS (explícitas)
 -- Bruno (id 2) vinculado ao curso 1
@@ -379,7 +389,138 @@ CROSS JOIN (
 WHERE c.id IN (SELECT DISTINCT curso_id FROM matriculas)
 ON DUPLICATE KEY UPDATE total_matriculas = VALUES(total_matriculas);
 
--- 9. VERIFICAÇÃO DE DADOS
+-- 10. SISTEMA DE NOTAS E FREQUÊNCIA
+CREATE TABLE IF NOT EXISTS disciplinas (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  curso_id INT UNSIGNED NOT NULL,
+  nome VARCHAR(100) NOT NULL,
+  carga_horaria INT UNSIGNED NOT NULL,
+  FOREIGN KEY (curso_id) REFERENCES cursos(id) ON DELETE CASCADE
+) ENGINE = InnoDB;
+
+CREATE TABLE IF NOT EXISTS notas (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  aluno_id INT UNSIGNED NOT NULL,
+  disciplina_id INT UNSIGNED NOT NULL,
+  matricula_id INT UNSIGNED NOT NULL,
+  bimestre ENUM('1', '2', '3', '4') NOT NULL,
+  nota DECIMAL(5,2) NOT NULL CHECK (nota >= 0 AND nota <= 10),
+  UNIQUE KEY uq_aluno_disciplina_bimestre (aluno_id, disciplina_id, bimestre),
+  FOREIGN KEY (aluno_id) REFERENCES alunos(id) ON DELETE CASCADE,
+  FOREIGN KEY (disciplina_id) REFERENCES disciplinas(id) ON DELETE CASCADE,
+  FOREIGN KEY (matricula_id) REFERENCES matriculas(id) ON DELETE CASCADE
+) ENGINE = InnoDB;
+
+CREATE TABLE IF NOT EXISTS frequencia (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  aluno_id INT UNSIGNED NOT NULL,
+  disciplina_id INT UNSIGNED NOT NULL,
+  data_aula DATE NOT NULL,
+  presente BOOLEAN NOT NULL DEFAULT TRUE,
+  UNIQUE KEY uq_aluno_disciplina_data (aluno_id, disciplina_id, data_aula),
+  FOREIGN KEY (aluno_id) REFERENCES alunos(id) ON DELETE CASCADE,
+  FOREIGN KEY (disciplina_id) REFERENCES disciplinas(id) ON DELETE CASCADE
+) ENGINE = InnoDB;
+
+-- Inserir disciplinas de exemplo para o curso de Administração (id=1)
+INSERT INTO disciplinas (curso_id, nome, carga_horaria) VALUES
+(1, 'Matemática', 80),
+(1, 'Português', 80),
+(1, 'História', 60),
+(1, 'Geografia', 60)
+ON DUPLICATE KEY UPDATE nome=VALUES(nome);
+
+-- 12. CALENDÁRIO ACADÊMICO INTERATIVO
+CREATE TABLE IF NOT EXISTS eventos_calendario (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  titulo VARCHAR(200) NOT NULL,
+  descricao TEXT,
+  data_inicio DATETIME NOT NULL,
+  data_fim DATETIME,
+  tipo ENUM('prova', 'feriado', 'inicio_periodo', 'fim_periodo', 'prazo_matricula', 'trancamento', 'outro') NOT NULL,
+  curso_id INT UNSIGNED NULL,
+  criado_em DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (curso_id) REFERENCES cursos(id) ON DELETE SET NULL
+) ENGINE = InnoDB;
+
+-- Inserir eventos de exemplo
+INSERT INTO eventos_calendario (titulo, descricao, data_inicio, data_fim, tipo, curso_id) VALUES
+('Início do Período Letivo', 'Início das aulas do primeiro semestre', '2026-02-01 08:00:00', '2026-02-01 12:00:00', 'inicio_periodo', NULL),
+('Feriado Nacional', 'Carnaval', '2026-02-16 00:00:00', '2026-02-17 23:59:59', 'feriado', NULL),
+('Prova de Matemática', 'Prova do 1º bimestre', '2026-03-15 08:00:00', '2026-03-15 10:00:00', 'prova', 1),
+('Prazo de Matrícula', 'Último dia para matrículas no primeiro semestre', '2026-02-28 23:59:59', NULL, 'prazo_matricula', NULL),
+('Fim do Período Letivo', 'Encerramento do primeiro semestre', '2026-06-30 18:00:00', '2026-06-30 20:00:00', 'fim_periodo', NULL)
+ON DUPLICATE KEY UPDATE titulo=VALUES(titulo);
+
+-- 13. GESTÃO DE PROFESSORES
+CREATE TABLE IF NOT EXISTS professores (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  nome VARCHAR(100) NOT NULL,
+  email VARCHAR(150) NOT NULL UNIQUE,
+  telefone VARCHAR(20) NOT NULL DEFAULT '',
+  cpf VARCHAR(14) DEFAULT '',
+  especialidade VARCHAR(100) DEFAULT ''
+) ENGINE = InnoDB;
+
+CREATE TABLE IF NOT EXISTS disciplina_professor (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  disciplina_id INT UNSIGNED NOT NULL,
+  professor_id INT UNSIGNED NOT NULL,
+  periodo_letivo VARCHAR(7) NOT NULL,
+  UNIQUE KEY uq_disciplina_professor_periodo (disciplina_id, professor_id, periodo_letivo),
+  FOREIGN KEY (disciplina_id) REFERENCES disciplinas(id) ON DELETE CASCADE,
+  FOREIGN KEY (professor_id) REFERENCES professores(id) ON DELETE CASCADE
+) ENGINE = InnoDB;
+
+-- Inserir professores de exemplo
+INSERT INTO professores (nome, email, telefone, cpf, especialidade) VALUES
+('Prof. João Silva', 'joao.silva@escola.com', '(11) 99999-0001', '123.456.789-00', 'Matemática'),
+('Prof. Maria Santos', 'maria.santos@escola.com', '(11) 99999-0002', '987.654.321-00', 'Português'),
+('Prof. Pedro Oliveira', 'pedro.oliveira@escola.com', '(11) 99999-0003', '456.789.123-00', 'História'),
+('Prof. Ana Costa', 'ana.costa@escola.com', '(11) 99999-0004', '789.123.456-00', 'Geografia')
+ON DUPLICATE KEY UPDATE nome=VALUES(nome);
+
+-- Vincular professores a disciplinas
+INSERT INTO disciplina_professor (disciplina_id, professor_id, periodo_letivo) VALUES
+(1, 1, '2026.1'), (2, 2, '2026.1'), (3, 3, '2026.1'), (4, 4, '2026.1'),
+(5, 1, '2026.1'), (6, 2, '2026.1'), (7, 3, '2026.1'), (8, 4, '2026.1')
+ON DUPLICATE KEY UPDATE periodo_letivo=VALUES(periodo_letivo);
+
+-- 15. FINANCEIRO BÁSICO
+CREATE TABLE IF NOT EXISTS mensalidades (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  matricula_id INT UNSIGNED NOT NULL,
+  mes_referencia VARCHAR(7) NOT NULL,
+  valor DECIMAL(10,2) NOT NULL,
+  data_vencimento DATE NOT NULL,
+  data_pagamento DATE NULL,
+  status ENUM('pendente', 'pago', 'atrasado', 'cancelado') DEFAULT 'pendente',
+  metodo_pagamento VARCHAR(50) NULL,
+  UNIQUE KEY uq_matricula_mes (matricula_id, mes_referencia),
+  FOREIGN KEY (matricula_id) REFERENCES matriculas(id) ON DELETE CASCADE
+) ENGINE = InnoDB;
+
+-- Inserir mensalidades de exemplo
+INSERT INTO mensalidades (matricula_id, mes_referencia, valor, data_vencimento, status)
+SELECT m.id, '2026-01', 500.00, '2026-01-10', 'pago'
+FROM matriculas m WHERE m.status = 'ativa' LIMIT 10
+ON DUPLICATE KEY UPDATE valor=VALUES(valor);
+
+INSERT INTO mensalidades (matricula_id, mes_referencia, valor, data_vencimento, status)
+SELECT m.id, '2026-02', 500.00, '2026-02-10', 'pendente'
+FROM matriculas m WHERE m.status = 'ativa' LIMIT 10
+ON DUPLICATE KEY UPDATE valor=VALUES(valor);
+
+-- 16. PERMISSÕES PARA NOVAS TABELAS
+GRANT SELECT, INSERT, UPDATE, DELETE ON escola_electron_simples.disciplinas TO 'escola_app'@'localhost';
+GRANT SELECT, INSERT, UPDATE, DELETE ON escola_electron_simples.notas TO 'escola_app'@'localhost';
+GRANT SELECT, INSERT, UPDATE, DELETE ON escola_electron_simples.frequencia TO 'escola_app'@'localhost';
+GRANT SELECT, INSERT, UPDATE, DELETE ON escola_electron_simples.eventos_calendario TO 'escola_app'@'localhost';
+GRANT SELECT, INSERT, UPDATE, DELETE ON escola_electron_simples.professores TO 'escola_app'@'localhost';
+GRANT SELECT, INSERT, UPDATE, DELETE ON escola_electron_simples.disciplina_professor TO 'escola_app'@'localhost';
+GRANT SELECT, INSERT, UPDATE, DELETE ON escola_electron_simples.mensalidades TO 'escola_app'@'localhost';
+
+-- 17. VERIFICAÇÃO DE DADOS
 SELECT '=== TOTAIS ===' AS info;
 SELECT 
     (SELECT COUNT(*) FROM alunos) AS total_alunos,
