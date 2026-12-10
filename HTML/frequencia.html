@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; font-src https://cdnjs.cloudflare.com; object-src 'none'; base-uri 'none'; connect-src 'self'">
+  <title>Controle de Frequência</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="CSS/dashboard-theme.css">
+  <script src="JAVASCRIPT/sistema-ui.js" defer></script>
+  <script src="JAVASCRIPT/frequencia.js" defer></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">
+        <i class="fas fa-graduation-cap"></i>
+        <span>AskSchools</span>
+      </div>
+    </div>
+
+    <ul class="sidebar-nav">
+      <li class="sidebar-section-title">Acadêmico</li>
+
+      <li>
+        <a href="#" class="sidebar-nav-item" onclick="window.menu.abrir('dashboard-executivo')">
+          <div class="sidebar-nav-icon">
+            <i class="fas fa-home"></i>
+          </div>
+          <span>Dashboard</span>
+        </a>
+      </li>
+
+      <li>
+        <a href="#" class="sidebar-nav-item" onclick="window.menu.abrir('alunos')">
+          <div class="sidebar-nav-icon">
+            <i class="fas fa-user-graduate"></i>
+          </div>
+          <span>Alunos</span>
+        </a>
+      </li>
+
+      <li>
+        <a href="#" class="sidebar-nav-item" onclick="window.menu.abrir('cursos')">
+          <div class="sidebar-nav-icon">
+            <i class="fas fa-book"></i>
+          </div>
+          <span>Cursos</span>
+        </a>
+      </li>
+
+      <li>
+        <a href="#" class="sidebar-nav-item" onclick="window.menu.abrir('matriculas')">
+          <div class="sidebar-nav-icon">
+            <i class="fas fa-clipboard-list"></i>
+          </div>
+          <span>Matrículas</span>
+        </a>
+      </li>
+
+      <li>
+        <a href="#" class="sidebar-nav-item" onclick="window.menu.abrir('indicadores')">
+          <div class="sidebar-nav-icon">
+            <i class="fas fa-chart-line"></i>
+          </div>
+          <span>Indicadores</span>
+        </a>
+      </li>
+
+      <li class="sidebar-section-title">Avaliação</li>
+
+      <li>
+        <a href="#" class="sidebar-nav-item" onclick="window.menu.abrir('notas')">
+          <div class="sidebar-nav-icon">
+            <i class="fas fa-edit"></i>
+          </div>
+          <span>Notas</span>
+        </a>
+      </li>
+
+      <li>
+        <a href="#" class="sidebar-nav-item active">
+          <div class="sidebar-nav-icon">
+            <i class="fas fa-calendar-check"></i>
+          </div>
+          <span>Frequência</span>
+        </a>
+      </li>
+
+      <li>
+        <a href="#" class="sidebar-nav-item" onclick="window.menu.abrir('boletim')">
+          <div class="sidebar-nav-icon">
+            <i class="fas fa-file-alt"></i>
+          </div>
+          <span>Boletim</span>
+        </a>
+      </li>
+
+      <li class="sidebar-section-title">Sistema</li>
+
+      <li>
+        <a href="#" class="sidebar-nav-item">
+          <div class="sidebar-nav-icon">
+            <i class="fas fa-user-cog"></i>
+          </div>
+          <span>Configurações</span>
+        </a>
+      </li>
+
+      <li>
+        <a href="#" class="sidebar-nav-item">
+          <div class="sidebar-nav-icon">
+            <i class="fas fa-cog"></i>
+          </div>
+          <span>Billing</span>
+        </a>
+      </li>
+    </ul>
+
+    <div class="sidebar-footer">
+      <a href="#" class="sidebar-nav-item" onclick="window.auth.sair()">
+        <div class="sidebar-nav-icon">
+          <i class="fas fa-sign-out-alt"></i>
+        </div>
+        <span>Sair</span>
+      </a>
+    </div>
+  </aside>
+
+  <div class="main-content">
+    <div class="page-header">
+      <p class="page-subtitle">AVALIAÇÃO</p>
+      <h1 class="page-title">Controle de Frequência</h1>
+      <div class="actions">
+        <button id="novaFrequencia" type="button" class="btn btn-primary" data-tooltip="Registrar nova frequência">
+          <i class="fas fa-plus"></i> Nova Frequência
+        </button>
+        <button id="recarregar" type="button" class="btn btn-secondary" data-tooltip="Recarregar dados">
+          <i class="fas fa-sync-alt"></i> Recarregar
+        </button>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom: 20px;">
+      <div class="card-header">
+        <h2 class="card-title">Filtros</h2>
+      </div>
+      <div style="padding: 16px; display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end;">
+        <div style="flex: 1; min-width: 200px;">
+          <label class="form-label">Aluno</label>
+          <select id="filtroAluno" class="form-input" style="width: 100%;">
+            <option value="">Todos os alunos</option>
+          </select>
+        </div>
+        <div style="flex: 1; min-width: 200px;">
+          <label class="form-label">Disciplina</label>
+          <select id="filtroDisciplina" class="form-input" style="width: 100%;">
+            <option value="">Todas as disciplinas</option>
+          </select>
+        </div>
+        <div style="flex: 1; min-width: 150px;">
+          <label class="form-label">Data Início</label>
+          <input type="date" id="filtroDataInicio" class="form-input" style="width: 100%;">
+        </div>
+        <div style="flex: 1; min-width: 150px;">
+          <label class="form-label">Data Fim</label>
+          <input type="date" id="filtroDataFim" class="form-input" style="width: 100%;">
+        </div>
+        <button id="aplicarFiltros" class="btn btn-primary">Filtrar</button>
+        <button id="limparFiltros" class="btn btn-secondary">Limpar</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">Registros de Frequência</h2>
+      </div>
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Aluno</th>
+              <th>Disciplina</th>
+              <th>Data da Aula</th>
+              <th>Presente</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="tabelaFrequencia">
+            <tr>
+              <td colspan="5" style="text-align: center; padding: 40px; color: var(--text-secondary);">
+                <div class="skeleton skeleton-text"></div>
+                Carregando frequência...
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Nova/Editar Frequência -->
+  <div class="modal" id="modalFrequencia">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modalFrequenciaTitle">Nova Frequência</h3>
+        <button class="modal-close" onclick="fecharModalFrequencia()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="formFrequencia">
+          <input type="hidden" id="frequenciaId">
+          <div class="form-group">
+            <label for="frequenciaAluno" class="form-label">Aluno</label>
+            <select id="frequenciaAluno" class="form-input" required>
+              <option value="">Selecione um aluno</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="frequenciaDisciplina" class="form-label">Disciplina</label>
+            <select id="frequenciaDisciplina" class="form-input" required>
+              <option value="">Selecione uma disciplina</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="frequenciaData" class="form-label">Data da Aula</label>
+            <input type="date" id="frequenciaData" class="form-input" required>
+          </div>
+          <div class="form-group">
+            <label for="frequenciaPresente" class="form-label">Presente</label>
+            <select id="frequenciaPresente" class="form-input" required>
+              <option value="true">Sim</option>
+              <option value="false">Não</option>
+            </select>
+          </div>
+          <div class="actions">
+            <button type="submit" class="btn btn-primary">Salvar</button>
+            <button type="button" class="btn btn-secondary" onclick="fecharModalFrequencia()">Cancelar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
