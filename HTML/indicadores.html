@@ -3,11 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; font-src https://cdnjs.cloudflare.com; object-src 'none'; base-uri 'none'; connect-src 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; font-src https://cdnjs.cloudflare.com; object-src 'none'; base-uri 'none'; connect-src 'self'">
   <title>Indicadores</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
   <link rel="stylesheet" href="CSS/dashboard-theme.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
   <script src="JAVASCRIPT/sistema-ui.js" defer></script>
   <script src="JAVASCRIPT/indicadores.js" defer></script>
 </head>
@@ -147,6 +148,39 @@
     <div class="card" style="margin-bottom: 20px;">
       <div class="card-header">
         <h2 class="card-title">Matrículas por curso</h2>
+      </div>
+      <div class="filtros-avancados" style="padding: 16px; border-bottom: 1px solid var(--border-subtle);">
+        <div style="display: flex; gap: 12px; flex-wrap: wrap; align-items: center;">
+          <div style="flex: 1; min-width: 200px;">
+            <label style="font-size: 12px; color: var(--text-secondary); margin-bottom: 4px; display: block;">Filtrar por curso</label>
+            <select id="filtroCurso" class="form-input" style="width: 100%;">
+              <option value="">Todos os cursos</option>
+            </select>
+          </div>
+          <div style="flex: 1; min-width: 150px;">
+            <label style="font-size: 12px; color: var(--text-secondary); margin-bottom: 4px; display: block;">Status</label>
+            <select id="filtroStatus" class="form-input" style="width: 100%;">
+              <option value="">Todos os status</option>
+              <option value="ativa">Ativa</option>
+              <option value="trancada">Trancada</option>
+              <option value="concluida">Concluída</option>
+              <option value="cancelada">Cancelada</option>
+            </select>
+          </div>
+          <div style="flex: 1; min-width: 150px;">
+            <label style="font-size: 12px; color: var(--text-secondary); margin-bottom: 4px; display: block;">Turno</label>
+            <select id="filtroTurno" class="form-input" style="width: 100%;">
+              <option value="">Todos os turnos</option>
+              <option value="manha">Manhã</option>
+              <option value="tarde">Tarde</option>
+              <option value="noite">Noite</option>
+            </select>
+          </div>
+          <div style="display: flex; gap: 8px; align-items: flex-end;">
+            <button id="aplicarFiltros" class="btn btn-primary" style="margin-bottom: 0;">Filtrar</button>
+            <button id="limparFiltros" class="btn btn-secondary" style="margin-bottom: 0;">Limpar</button>
+          </div>
+        </div>
       </div>
       <div class="table-container">
         <table>
