@@ -11,6 +11,8 @@
   <script src="JAVASCRIPT/sistema-ui.js" defer></script>
   <script src="JAVASCRIPT/relatorio.js" defer></script>
   <script src="JAVASCRIPT/exportador.js" defer></script>
+  <script src="JAVASCRIPT/cache.js" defer></script>
+  <script src="JAVASCRIPT/logger.js" defer></script>
   <script src="JAVASCRIPT/cadastro.js" defer></script>
   <script src="JAVASCRIPT/matriculas.js" defer></script>
 </head>
@@ -86,6 +88,66 @@
             <i class="fas fa-door-open"></i>
           </div>
           <span>Gestão de Vagas</span>
+        </a>
+      </li>
+
+      <li class="sidebar-section-title">Avaliação</li>
+
+      <li>
+        <a href="#" class="sidebar-nav-item" onclick="window.menu.abrir('notas')">
+          <div class="sidebar-nav-icon">
+            <i class="fas fa-edit"></i>
+          </div>
+          <span>Notas</span>
+        </a>
+      </li>
+
+      <li>
+        <a href="#" class="sidebar-nav-item" onclick="window.menu.abrir('frequencia')">
+          <div class="sidebar-nav-icon">
+            <i class="fas fa-calendar-check"></i>
+          </div>
+          <span>Frequência</span>
+        </a>
+      </li>
+
+      <li>
+        <a href="#" class="sidebar-nav-item" onclick="window.menu.abrir('boletim')">
+          <div class="sidebar-nav-icon">
+            <i class="fas fa-file-alt"></i>
+          </div>
+          <span>Boletim</span>
+        </a>
+      </li>
+
+      <li class="sidebar-section-title">Gestão</li>
+
+      <li>
+        <a href="#" class="sidebar-nav-item" onclick="window.menu.abrir('professores')">
+          <div class="sidebar-nav-icon">
+            <i class="fas fa-chalkboard-teacher"></i>
+          </div>
+          <span>Professores</span>
+        </a>
+      </li>
+
+      <li>
+        <a href="#" class="sidebar-nav-item" onclick="window.menu.abrir('grade_horaria')">
+          <div class="sidebar-nav-icon">
+            <i class="fas fa-calendar-alt"></i>
+          </div>
+          <span>Grade Horária</span>
+        </a>
+      </li>
+
+      <li class="sidebar-section-title">Financeiro</li>
+
+      <li>
+        <a href="#" class="sidebar-nav-item" onclick="window.menu.abrir('financeiro')">
+          <div class="sidebar-nav-icon">
+            <i class="fas fa-dollar-sign"></i>
+          </div>
+          <span>Financeiro</span>
         </a>
       </li>
 

@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; font-src https://cdnjs.cloudflare.com; object-src 'none'; base-uri 'none'; connect-src 'self'">
+  <title>Financeiro</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="CSS/dashboard-theme.css">
+  <script src="JAVASCRIPT/sistema-ui.js" defer></script>
+  <script src="JAVASCRIPT/cache.js" defer></script>
+  <script src="JAVASCRIPT/logger.js" defer></script>
+  <script src="JAVASCRIPT/financeiro.js" defer></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">
+        <i class="fas fa-graduation-cap"></i>
+        <span>AskSchools</span>
+      </div>
+    </div>
+
+    <ul class="sidebar-nav">
+      <li class="sidebar-section-title">Acadêmico</li>
+
+      <li>
+        <a href="#" class="sidebar-nav-item" onclick="window.menu.abrir('dashboard-executivo')">
+          <div class="sidebar-nav-icon">
+            <i class="fas fa-home"></i>
+          </div>
+          <span>Dashboard</span>
+        </a>
+      </li>
+
+      <li>
+        <a href="#" class="sidebar-nav-item" onclick="window.menu.abrir('alunos')">
+          <div class="sidebar-nav-icon">
+            <i class="fas fa-user-graduate"></i>
+          </div>
+          <span>Alunos</span>
+        </a>
+      </li>
+
+      <li>
+        <a href="#" class="sidebar-nav-item" onclick="window.menu.abrir('cursos')">
+          <div class="sidebar-nav-icon">
+            <i class="fas fa-book"></i>
+          </div>
+          <span>Cursos</span>
+        </a>
+      </li>
+
+      <li>
+        <a href="#" class="sidebar-nav-item" onclick="window.menu.abrir('matriculas')">
+          <div class="sidebar-nav-icon">
+            <i class="fas fa-clipboard-list"></i>
+          </div>
+          <span>Matrículas</span>
+        </a>
+      </li>
+
+      <li>
+        <a href="#" class="sidebar-nav-item" onclick="window.menu.abrir('indicadores')">
+          <div class="sidebar-nav-icon">
+            <i class="fas fa-chart-line"></i>
+          </div>
+          <span>Indicadores</span>
+        </a>
+      </li>
+
+      <li>
+        <a href="#" class="sidebar-nav-item" onclick="window.menu.abrir('pesquisas_filtros')">
+          <div class="sidebar-nav-icon">
+            <i class="fas fa-search"></i>
+          </div>
+          <span>Pesquisas</span>
+        </a>
+      </li>
+
+      <li>
+        <a href="#" class="sidebar-nav-item" onclick="window.menu.abrir('gestao_vagas')">
+          <div class="sidebar-nav-icon">
+            <i class="fas fa-door-open"></i>
+          </div>
+          <span>Gestão de Vagas</span>
+        </a>
+      </li>
+
+      <li class="sidebar-section-title">Avaliação</li>
+
+      <li>
+        <a href="#" class="sidebar-nav-item" onclick="window.menu.abrir('notas')">
+          <div class="sidebar-nav-icon">
+            <i class="fas fa-edit"></i>
+          </div>
+          <span>Notas</span>
+        </a>
+      </li>
+
+      <li>
+        <a href="#" class="sidebar-nav-item" onclick="window.menu.abrir('frequencia')">
+          <div class="sidebar-nav-icon">
+            <i class="fas fa-calendar-check"></i>
+          </div>
+          <span>Frequência</span>
+        </a>
+      </li>
+
+      <li>
+        <a href="#" class="sidebar-nav-item" onclick="window.menu.abrir('boletim')">
+          <div class="sidebar-nav-icon">
+            <i class="fas fa-file-alt"></i>
+          </div>
+          <span>Boletim</span>
+        </a>
+      </li>
+
+      <li class="sidebar-section-title">Gestão</li>
+
+      <li>
+        <a href="#" class="sidebar-nav-item" onclick="window.menu.abrir('professores')">
+          <div class="sidebar-nav-icon">
+            <i class="fas fa-chalkboard-teacher"></i>
+          </div>
+          <span>Professores</span>
+        </a>
+      </li>
+
+      <li>
+        <a href="#" class="sidebar-nav-item" onclick="window.menu.abrir('grade_horaria')">
+          <div class="sidebar-nav-icon">
+            <i class="fas fa-calendar-alt"></i>
+          </div>
+          <span>Grade Horária</span>
+        </a>
+      </li>
+
+      <li class="sidebar-section-title">Financeiro</li>
+
+      <li>
+        <a href="#" class="sidebar-nav-item active">
+          <div class="sidebar-nav-icon">
+            <i class="fas fa-dollar-sign"></i>
+          </div>
+          <span>Financeiro</span>
+        </a>
+      </li>
+
+      <li class="sidebar-section-title">Sistema</li>
+
+      <li>
+        <a href="#" class="sidebar-nav-item">
+          <div class="sidebar-nav-icon">
+            <i class="fas fa-user-cog"></i>
+          </div>
+          <span>Configurações</span>
+        </a>
+      </li>
+
+      <li>
+        <a href="#" class="sidebar-nav-item">
+          <div class="sidebar-nav-icon">
+            <i class="fas fa-cog"></i>
+          </div>
+          <span>Billing</span>
+        </a>
+      </li>
+    </ul>
+
+    <div class="sidebar-footer">
+      <a href="#" class="sidebar-nav-item" onclick="window.auth.sair()">
+        <div class="sidebar-nav-icon">
+          <i class="fas fa-sign-out-alt"></i>
+        </div>
+        <span>Sair</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <div class="page-header">
+      <p class="page-subtitle">FINANCEIRO</p>
+      <h1 class="page-title">Mensalidades</h1>
+    </div>
+
+    <div class="grade-cards-3" style="margin-bottom: 20px;">
+      <div class="card">
+        <div class="card-title">Total Recebido</div>
+        <div class="card-title" style="font-size: 28px; margin-top: 8px; color: var(--accent-green);" id="totalRecebido">-</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Pendente</div>
+        <div class="card-title" style="font-size: 28px; margin-top: 8px; color: var(--accent-yellow);" id="totalPendente">-</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Inadimplente</div>
+        <div class="card-title" style="font-size: 28px; margin-top: 8px; color: var(--accent-red);" id="totalInadimplente">-</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title" id="tituloFormulario">Nova Mensalidade</h2>
+      </div>
+      
+      <form id="formulario">
+        <div class="form-group">
+          <label for="matricula" class="form-label">Matrícula</label>
+          <select id="matricula" name="matricula_id" required class="form-input">
+            <option value="">Selecione uma matrícula</option>
+          </select>
+        </div>
+        
+        <div class="form-group">
+          <label for="mes_referencia" class="form-label">Mês de Referência</label>
+          <input id="mes_referencia" name="mes_referencia" type="month" required class="form-input">
+        </div>
+        
+        <div class="form-group">
+          <label for="valor" class="form-label">Valor (R$)</label>
+          <input id="valor" name="valor" type="number" min="0" step="0.01" required class="form-input" placeholder="0.00">
+        </div>
+        
+        <div class="form-group">
+          <label for="data_vencimento" class="form-label">Data de Vencimento</label>
+          <input id="data_vencimento" name="data_vencimento" type="date" required class="form-input">
+        </div>
+        
+        <div class="actions">
+          <button id="salvar" type="submit" class="btn btn-primary" data-tooltip="Salvar mensalidade no banco de dados">Cadastrar</button>
+          <button id="cancelar" type="button" class="btn btn-secondary" hidden data-tooltip="Cancelar edição e limpar formulário">Cancelar edição</button>
+        </div>
+      </form>
+    </div>
+
+    <p id="mensagem" role="status" aria-live="polite"></p>
+
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">Mensalidades</h2>
+        <div class="actions">
+          <button id="recarregar" type="button" class="btn btn-secondary">
+            <i class="fas fa-sync-alt"></i> Atualizar
+          </button>
+          <button id="exportarCSV" type="button" class="btn btn-secondary" data-tooltip="Exportar dados para CSV">
+            <i class="fas fa-file-csv"></i> CSV
+          </button>
+          <button id="imprimirRelatorio" type="button" class="btn btn-primary" data-tooltip="Imprimir relatório financeiro">
+            <i class="fas fa-print"></i> Relatório
+          </button>
+        </div>
+      </div>
+      
+      <div class="table-container">
+        <table>
+          <caption id="resumo"><div class="skeleton skeleton-text"></div>Carregando registros...</caption>
+          <thead>
+            <tr>
+              <th scope="col">Código</th>
+              <th scope="col">Aluno</th>
+              <th scope="col">Curso</th>
+              <th scope="col">Mês</th>
+              <th scope="col">Valor</th>
+              <th scope="col">Vencimento</th>
+              <th scope="col">Status</th>
+              <th scope="col">Ações</th>
+            </tr>
+          </thead>
+          <tbody id="lista"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Registrar Pagamento -->
+  <div class="modal" id="modalPagamento">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title">Registrar Pagamento</h3>
+        <button class="modal-close" onclick="fecharModalPagamento()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="formPagamento">
+          <input type="hidden" id="pagamentoId">
+          <div class="form-group">
+            <label class="form-label">Data do Pagamento</label>
+            <input type="date" id="pagamentoData" class="form-input" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Método de Pagamento</label>
+            <select id="pagamentoMetodo" class="form-input" required>
+              <option value="pix">Pix</option>
+              <option value="boleto">Boleto</option>
+              <option value="cartao_credito">Cartão de Crédito</option>
+              <option value="cartao_debito">Cartão de Débito</option>
+              <option value="dinheiro">Dinheiro</option>
+            </select>
+          </div>
+          <div class="actions">
+            <button type="submit" class="btn btn-primary">Confirmar Pagamento</button>
+            <button type="button" class="btn btn-secondary" onclick="fecharModalPagamento()">Cancelar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

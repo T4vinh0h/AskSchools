@@ -1,5 +1,35 @@
 const { contextBridge, ipcRenderer } = require('electron');
 
+// Cache simples para dados frequentes
+const cache = new Map();
+const TTL_DEFAULT = 300000; // 5 minutos
+
+function getCache(key) {
+  const item = cache.get(key);
+  if (!item) return null;
+  if (Date.now() > item.expiry) {
+    cache.delete(key);
+    return null;
+  }
+  return item.value;
+}
+
+function setCache(key, value, ttl = TTL_DEFAULT) {
+  cache.set(key, { value, expiry: Date.now() + ttl });
+}
+
+function invalidateCache(prefix) {
+  for (const key of cache.keys()) {
+    if (key.startsWith(prefix)) {
+      cache.delete(key);
+    }
+  }
+}
+
+contextBridge.exposeInMainWorld('cache', {
+  invalidate: invalidateCache
+});
+
 contextBridge.exposeInMainWorld('auth', {
   login: dados => ipcRenderer.invoke('auth:login', dados),
   abrirPrincipal: () => ipcRenderer.send('auth:abrirPrincipal'),
@@ -21,10 +51,61 @@ function apiCadastro(pagina) {
   };
 }
 
-contextBridge.exposeInMainWorld('alunos', apiCadastro('alunos'));
-contextBridge.exposeInMainWorld('cursos', apiCadastro('cursos'));
+contextBridge.exposeInMainWorld('alunos', {
+  ...apiCadastro('alunos'),
+  criar: async dados => {
+    const res = await ipcRenderer.invoke('alunos:criar', dados);
+    invalidateCache('alunos:');
+    return res;
+  },
+  atualizar: async dados => {
+    const res = await ipcRenderer.invoke('alunos:atualizar', dados);
+    invalidateCache('alunos:');
+    return res;
+  },
+  excluir: async id => {
+    const res = await ipcRenderer.invoke('alunos:excluir', id);
+    invalidateCache('alunos:');
+    return res;
+  }
+});
+
+contextBridge.exposeInMainWorld('cursos', {
+  ...apiCadastro('cursos'),
+  criar: async dados => {
+    const res = await ipcRenderer.invoke('cursos:criar', dados);
+    invalidateCache('cursos:');
+    return res;
+  },
+  atualizar: async dados => {
+    const res = await ipcRenderer.invoke('cursos:atualizar', dados);
+    invalidateCache('cursos:');
+    return res;
+  },
+  excluir: async id => {
+    const res = await ipcRenderer.invoke('cursos:excluir', id);
+    invalidateCache('cursos:');
+    return res;
+  }
+});
+
 contextBridge.exposeInMainWorld('matriculas', {
   ...apiCadastro('matriculas'),
+  criar: async dados => {
+    const res = await ipcRenderer.invoke('matriculas:criar', dados);
+    invalidateCache('matriculas:');
+    return res;
+  },
+  atualizar: async dados => {
+    const res = await ipcRenderer.invoke('matriculas:atualizar', dados);
+    invalidateCache('matriculas:');
+    return res;
+  },
+  excluir: async id => {
+    const res = await ipcRenderer.invoke('matriculas:excluir', id);
+    invalidateCache('matriculas:');
+    return res;
+  },
   opcoes: () => ipcRenderer.invoke('matriculas:opcoes')
 });
 
@@ -56,9 +137,27 @@ contextBridge.exposeInMainWorld('dashboard', {
 });
 
 contextBridge.exposeInMainWorld('api', {
-  listarAlunos: () => ipcRenderer.invoke('alunos:listar'),
-  listarCursos: () => ipcRenderer.invoke('cursos:listar'),
-  listarMatriculas: () => ipcRenderer.invoke('matriculas:listar')
+  listarAlunos: async () => {
+    const cached = getCache('alunos:listar');
+    if (cached) return cached;
+    const res = await ipcRenderer.invoke('alunos:listar');
+    setCache('alunos:listar', res, 300000);
+    return res;
+  },
+  listarCursos: async () => {
+    const cached = getCache('cursos:listar');
+    if (cached) return cached;
+    const res = await ipcRenderer.invoke('cursos:listar');
+    setCache('cursos:listar', res, 300000);
+    return res;
+  },
+  listarMatriculas: async () => {
+    const cached = getCache('matriculas:listar');
+    if (cached) return cached;
+    const res = await ipcRenderer.invoke('matriculas:listar');
+    setCache('matriculas:listar', res, 300000);
+    return res;
+  }
 });
 
 // Sistema de Notas e Frequência
@@ -77,6 +176,39 @@ contextBridge.exposeInMainWorld('frequencia', {
   ...apiCadastro('frequencia'),
   listar: dados => ipcRenderer.invoke('dashboard:listarFrequencia', dados),
   percentual: dados => ipcRenderer.invoke('dashboard:percentualFrequencia', dados)
+});
+
+// Calendário Acadêmico
+contextBridge.exposeInMainWorld('calendario', {
+  listar: dados => ipcRenderer.invoke('dashboard:listarEventos', dados),
+  porMes: dados => ipcRenderer.invoke('dashboard:eventosPorMes', dados),
+  criar: dados => ipcRenderer.invoke('dashboard:criarEvento', dados),
+  atualizar: dados => ipcRenderer.invoke('dashboard:atualizarEvento', dados),
+  excluir: id => ipcRenderer.invoke('dashboard:excluirEvento', id)
+});
+
+// Gestão de Professores
+contextBridge.exposeInMainWorld('professores', {
+  listar: () => ipcRenderer.invoke('dashboard:listarProfessores'),
+  criar: dados => ipcRenderer.invoke('dashboard:criarProfessor', dados),
+  atualizar: dados => ipcRenderer.invoke('dashboard:atualizarProfessor', dados),
+  excluir: id => ipcRenderer.invoke('dashboard:excluirProfessor', id),
+  disciplinasDoProfessor: professorId => ipcRenderer.invoke('dashboard:disciplinasDoProfessor', professorId)
+});
+
+contextBridge.exposeInMainWorld('aulas', {
+  listar: dados => ipcRenderer.invoke('dashboard:listarAulas', dados || {}),
+  criar: dados => ipcRenderer.invoke('dashboard:criarAula', dados),
+  atualizar: dados => ipcRenderer.invoke('dashboard:atualizarAula', dados),
+  excluir: id => ipcRenderer.invoke('dashboard:excluirAula', id)
+});
+
+// Financeiro Básico
+contextBridge.exposeInMainWorld('mensalidades', {
+  ...apiCadastro('mensalidades'),
+  listar: dados => ipcRenderer.invoke('dashboard:listarMensalidades', dados),
+  resumo: () => ipcRenderer.invoke('dashboard:resumoMensalidades'),
+  inadimplencia: () => ipcRenderer.invoke('dashboard:inadimplencia')
 });
 
 // contextBridge.exposeInMainWorld('auth', {

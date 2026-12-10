@@ -16,13 +16,16 @@ const paginas = {
   gestao_vagas: pathToFileURL(path.join(__dirname, 'HTML/gestao_vagas.html')).href,
   notas: pathToFileURL(path.join(__dirname, 'HTML/notas.html')).href,
   frequencia: pathToFileURL(path.join(__dirname, 'HTML/frequencia.html')).href,
-  boletim: pathToFileURL(path.join(__dirname, 'HTML/boletim.html')).href
+  boletim: pathToFileURL(path.join(__dirname, 'HTML/boletim.html')).href,
+  professores: pathToFileURL(path.join(__dirname, 'HTML/professores.html')).href,
+  grade_horaria: pathToFileURL(path.join(__dirname, 'HTML/grade-horaria.html')).href,
+  financeiro: pathToFileURL(path.join(__dirname, 'HTML/financeiro.html')).href
 };
 let janela;
 let sessao = null;
 
 // ===== CÓDIGO DA AULA 4 - INÍCIO =====
-const cadastros = ['alunos', 'cursos', 'matriculas', 'indicadores', 'pesquisas_filtros', 'gestao_vagas', 'notas', 'frequencia', 'boletim'];
+const cadastros = ['alunos', 'cursos', 'matriculas', 'indicadores', 'pesquisas_filtros', 'gestao_vagas', 'notas', 'frequencia', 'boletim', 'professores', 'grade_horaria', 'financeiro'];
 // ===== CÓDIGO DA AULA 4 - FIM =====
 
 function origemValida(evento, pagina) {
@@ -285,6 +288,9 @@ registrar('matriculas', 'opcoes', db.matriculas.opcoes);
 registrarCadastro('disciplinas', 'disciplina', db.disciplinas);
 registrarCadastro('notas', 'nota', db.notas);
 registrarCadastro('frequencia', 'frequência', db.frequencia);
+registrarCadastro('professores', 'professor', db.professores);
+registrarCadastro('aulas', 'aula', db.aulas);
+registrarCadastro('mensalidades', 'mensalidade', db.mensalidades);
 // ===== CÓDIGO DA AULA 6 - FIM =====
 
 function registrarDashboard(operacao, acao) {
@@ -399,6 +405,33 @@ registrarDashboard('listarFrequencia', dados => db.frequencia.listar(dados));
 registrarDashboard('criarFrequencia', dados => db.frequencia.criar(dados));
 registrarDashboard('atualizarFrequencia', dados => db.frequencia.atualizar(dados.id, dados));
 registrarDashboard('percentualFrequencia', dados => db.frequencia.percentualPorAlunoDisciplina(dados.aluno_id, dados.disciplina_id));
+
+// Handlers para Calendário Acadêmico
+registrarDashboard('listarEventos', dados => db.calendario.listar(dados));
+registrarDashboard('criarEvento', dados => db.calendario.criar(dados));
+registrarDashboard('atualizarEvento', dados => db.calendario.atualizar(dados.id, dados));
+registrarDashboard('excluirEvento', id => db.calendario.excluir(id));
+registrarDashboard('eventosPorMes', dados => db.calendario.porMes(dados.ano, dados.mes));
+
+// Handlers para Gestão de Professores
+registrarDashboard('listarProfessores', () => db.professores.listar());
+registrarDashboard('criarProfessor', dados => db.professores.criar(dados));
+registrarDashboard('atualizarProfessor', dados => db.professores.atualizar(dados.id, dados));
+registrarDashboard('excluirProfessor', id => db.professores.excluir(id));
+registrarDashboard('disciplinasDoProfessor', professorId => db.professores.disciplinasDoProfessor(professorId));
+
+registrarDashboard('listarAulas', dados => db.aulas.listar(dados));
+registrarDashboard('criarAula', dados => db.aulas.criar(dados));
+registrarDashboard('atualizarAula', dados => db.aulas.atualizar(dados.id, dados));
+registrarDashboard('excluirAula', id => db.aulas.excluir(id));
+
+// Handlers para Financeiro Básico
+registrarDashboard('listarMensalidades', dados => db.mensalidades.listar(dados));
+registrarDashboard('criarMensalidade', dados => db.mensalidades.criar(dados));
+registrarDashboard('atualizarMensalidade', dados => db.mensalidades.atualizar(dados.id, dados));
+registrarDashboard('excluirMensalidade', id => db.mensalidades.excluir(id));
+registrarDashboard('resumoMensalidades', () => db.mensalidades.resumo());
+registrarDashboard('inadimplencia', () => db.mensalidades.inadimplencia());
 
 function criarJanela() {
   // ===== CÓDIGO DE LOGIN COMENTADO - ACESSO DIRETO AO DASHBOARD =====

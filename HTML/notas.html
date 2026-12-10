@@ -9,6 +9,8 @@
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
   <link rel="stylesheet" href="CSS/dashboard-theme.css">
   <script src="JAVASCRIPT/sistema-ui.js" defer></script>
+  <script src="JAVASCRIPT/cache.js" defer></script>
+  <script src="JAVASCRIPT/logger.js" defer></script>
   <script src="JAVASCRIPT/notas.js" defer></script>
 </head>
 <body>
@@ -68,6 +70,24 @@
         </a>
       </li>
 
+      <li>
+        <a href="#" class="sidebar-nav-item" onclick="window.menu.abrir('pesquisas_filtros')">
+          <div class="sidebar-nav-icon">
+            <i class="fas fa-search"></i>
+          </div>
+          <span>Pesquisas</span>
+        </a>
+      </li>
+
+      <li>
+        <a href="#" class="sidebar-nav-item" onclick="window.menu.abrir('gestao_vagas')">
+          <div class="sidebar-nav-icon">
+            <i class="fas fa-door-open"></i>
+          </div>
+          <span>Gestão de Vagas</span>
+        </a>
+      </li>
+
       <li class="sidebar-section-title">Avaliação</li>
 
       <li>
@@ -94,6 +114,37 @@
             <i class="fas fa-file-alt"></i>
           </div>
           <span>Boletim</span>
+        </a>
+      </li>
+
+      <li class="sidebar-section-title">Gestão</li>
+
+      <li>
+        <a href="#" class="sidebar-nav-item" onclick="window.menu.abrir('professores')">
+          <div class="sidebar-nav-icon">
+            <i class="fas fa-chalkboard-teacher"></i>
+          </div>
+          <span>Professores</span>
+        </a>
+      </li>
+
+      <li>
+        <a href="#" class="sidebar-nav-item" onclick="window.menu.abrir('grade_horaria')">
+          <div class="sidebar-nav-icon">
+            <i class="fas fa-calendar-alt"></i>
+          </div>
+          <span>Grade Horária</span>
+        </a>
+      </li>
+
+      <li class="sidebar-section-title">Financeiro</li>
+
+      <li>
+        <a href="#" class="sidebar-nav-item" onclick="window.menu.abrir('financeiro')">
+          <div class="sidebar-nav-icon">
+            <i class="fas fa-dollar-sign"></i>
+          </div>
+          <span>Financeiro</span>
         </a>
       </li>
 
@@ -128,119 +179,90 @@
     </div>
   </aside>
 
+  <!-- Main Content -->
   <div class="main-content">
     <div class="page-header">
       <p class="page-subtitle">AVALIAÇÃO</p>
       <h1 class="page-title">Lançamento de Notas</h1>
-      <div class="actions">
-        <button id="recarregar" type="button" class="btn btn-secondary" data-tooltip="Recarregar dados">
-          <i class="fas fa-sync-alt"></i> Recarregar
-        </button>
-      </div>
     </div>
 
-    <div class="card" style="margin-bottom: 20px;">
+    <div class="card">
       <div class="card-header">
-        <h2 class="card-title">Filtros</h2>
+        <h2 class="card-title" id="tituloFormulario">Nova Nota</h2>
       </div>
-      <div style="padding: 16px; display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end;">
-        <div style="flex: 1; min-width: 200px;">
-          <label class="form-label">Curso</label>
-          <select id="filtroCurso" class="form-input" style="width: 100%;">
-            <option value="">Selecione um curso</option>
+      
+      <form id="formulario">
+        <div class="form-group">
+          <label for="aluno" class="form-label">Aluno</label>
+          <select id="aluno" name="aluno_id" required class="form-input">
+            <option value="">Selecione um aluno</option>
           </select>
         </div>
-        <div style="flex: 1; min-width: 200px;">
-          <label class="form-label">Disciplina</label>
-          <select id="filtroDisciplina" class="form-input" style="width: 100%;">
-            <option value="">Todas as disciplinas</option>
+        
+        <div class="form-group">
+          <label for="disciplina" class="form-label">Disciplina</label>
+          <select id="disciplina" name="disciplina_id" required class="form-input">
+            <option value="">Selecione uma disciplina</option>
           </select>
         </div>
-        <div style="flex: 1; min-width: 150px;">
-          <label class="form-label">Bimestre</label>
-          <select id="filtroBimestre" class="form-input" style="width: 100%;">
-            <option value="">Todos os bimestres</option>
+        
+        <div class="form-group">
+          <label for="bimestre" class="form-label">Bimestre</label>
+          <select id="bimestre" name="bimestre" required class="form-input">
+            <option value="">Selecione o bimestre</option>
             <option value="1">1º Bimestre</option>
             <option value="2">2º Bimestre</option>
             <option value="3">3º Bimestre</option>
             <option value="4">4º Bimestre</option>
           </select>
         </div>
-        <button id="aplicarFiltros" class="btn btn-primary">Filtrar</button>
-        <button id="limparFiltros" class="btn btn-secondary">Limpar</button>
-      </div>
+        
+        <div class="form-group">
+          <label for="nota" class="form-label">Nota (0-10)</label>
+          <input id="nota" name="nota" type="number" min="0" max="10" step="0.1" required class="form-input" placeholder="0.0">
+        </div>
+        
+        <div class="actions">
+          <button id="salvar" type="submit" class="btn btn-primary" data-tooltip="Salvar nota no banco de dados">Cadastrar</button>
+          <button id="cancelar" type="button" class="btn btn-secondary" hidden data-tooltip="Cancelar edição e limpar formulário">Cancelar edição</button>
+        </div>
+      </form>
     </div>
+
+    <p id="mensagem" role="status" aria-live="polite"></p>
 
     <div class="card">
       <div class="card-header">
-        <h2 class="card-title">Notas</h2>
+        <h2 class="card-title">Notas Cadastradas</h2>
+        <div class="actions">
+          <button id="recarregar" type="button" class="btn btn-secondary">
+            <i class="fas fa-sync-alt"></i> Atualizar
+          </button>
+          <button id="exportarCSV" type="button" class="btn btn-secondary" data-tooltip="Exportar dados para CSV">
+            <i class="fas fa-file-csv"></i> CSV
+          </button>
+          <button id="imprimirRelatorio" type="button" class="btn btn-primary" data-tooltip="Imprimir relatório de notas">
+            <i class="fas fa-print"></i> Relatório
+          </button>
+        </div>
       </div>
+      
       <div class="table-container">
         <table>
+          <caption id="resumo"><div class="skeleton skeleton-text"></div>Carregando registros...</caption>
           <thead>
             <tr>
-              <th>Aluno</th>
-              <th>Disciplina</th>
-              <th>Curso</th>
-              <th>Bimestre</th>
-              <th>Nota</th>
-              <th>Ações</th>
+              <th scope="col">Código</th>
+              <th scope="col">Aluno</th>
+              <th scope="col">Disciplina</th>
+              <th scope="col">Curso</th>
+              <th scope="col">Bimestre</th>
+              <th scope="col">Nota</th>
+              <th scope="col">Ações</th>
             </tr>
           </thead>
-          <tbody id="tabelaNotas">
-            <tr>
-              <td colspan="6" style="text-align: center; padding: 40px; color: var(--text-secondary);">
-                <div class="skeleton skeleton-text"></div>
-                Carregando notas...
-              </td>
-            </tr>
-          </tbody>
+          <tbody id="lista"></tbody>
         </table>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modal Nova/Editar Nota -->
-  <div class="modal" id="modalNota">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h3 class="modal-title" id="modalNotaTitle">Nova Nota</h3>
-        <button class="modal-close" onclick="fecharModalNota()">&times;</button>
-      </div>
-      <div class="modal-body">
-        <form id="formNota">
-          <input type="hidden" id="notaId">
-          <div class="form-group">
-            <label for="notaAluno" class="form-label">Aluno</label>
-            <select id="notaAluno" class="form-input" required>
-              <option value="">Selecione um aluno</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label for="notaDisciplina" class="form-label">Disciplina</label>
-            <select id="notaDisciplina" class="form-input" required>
-              <option value="">Selecione uma disciplina</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label for="notaBimestre" class="form-label">Bimestre</label>
-            <select id="notaBimestre" class="form-input" required>
-              <option value="">Selecione o bimestre</option>
-              <option value="1">1º Bimestre</option>
-              <option value="2">2º Bimestre</option>
-              <option value="3">3º Bimestre</option>
-              <option value="4">4º Bimestre</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label for="notaValor" class="form-label">Nota (0-10)</label>
-            <input type="number" id="notaValor" class="form-input" min="0" max="10" step="0.1" required>
-          </div>
-          <div class="actions">
-            <button type="submit" class="btn btn-primary">Salvar</button>
-            <button type="button" class="btn btn-secondary" onclick="fecharModalNota()">Cancelar</button>
-          </div>
-        </form>
       </div>
     </div>
   </div>

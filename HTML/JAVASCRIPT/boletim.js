@@ -131,6 +131,46 @@
     }
   }
 
+  function exportarCSV() {
+    const container = document.getElementById('boletimContainer');
+    if (container.style.display === 'none') {
+      alert('Gere um boletim primeiro para exportar.');
+      return;
+    }
+
+    const tbody = document.getElementById('tabelaBoletim');
+    const linhas = Array.from(tbody.querySelectorAll('tr'));
+
+    if (linhas.length === 0) {
+      alert('Não há dados para exportar.');
+      return;
+    }
+
+    const cabecalho = ['Disciplina', '1º Bim', '2º Bim', '3º Bim', '4º Bim', 'Média', 'Frequência', 'Situação'];
+    const dados = linhas.map(tr => {
+      const celulas = tr.querySelectorAll('td');
+      return [
+        `"${celulas[0].textContent}"`,
+        celulas[1].textContent,
+        celulas[2].textContent,
+        celulas[3].textContent,
+        celulas[4].textContent,
+        celulas[5].textContent,
+        celulas[6].textContent,
+        `"${celulas[7].textContent}"`
+      ];
+    });
+
+    const csv = [cabecalho.join(','), ...dados.map(l => l.join(','))].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'boletim.csv';
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
   // Event Listeners
   document.addEventListener('DOMContentLoaded', () => {
     carregarDados();
@@ -138,6 +178,16 @@
     const gerarBoletimBtn = document.getElementById('gerarBoletim');
     if (gerarBoletimBtn) {
       gerarBoletimBtn.addEventListener('click', gerarBoletim);
+    }
+
+    const recarregarBtn = document.getElementById('recarregar');
+    if (recarregarBtn) {
+      recarregarBtn.addEventListener('click', carregarDados);
+    }
+
+    const exportarCSVBtn = document.getElementById('exportarCSV');
+    if (exportarCSVBtn) {
+      exportarCSVBtn.addEventListener('click', exportarCSV);
     }
 
     const imprimirBoletimBtn = document.getElementById('imprimirBoletim');

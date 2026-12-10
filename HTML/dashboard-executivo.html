@@ -12,6 +12,11 @@
   <script src="JAVASCRIPT/command-palette.js" defer></script>
   <script src="JAVASCRIPT/dashboard-executivo.js" defer></script>
   <script src="JAVASCRIPT/cursos-dashboard.js" defer></script>
+  <script src="JAVASCRIPT/calendario.js" defer></script>
+  <script src="JAVASCRIPT/cache.js" defer></script>
+  <script src="JAVASCRIPT/lazy-loader.js" defer></script>
+  <script src="JAVASCRIPT/virtual-scroll.js" defer></script>
+  <script src="JAVASCRIPT/logger.js" defer></script>
   <style>
     :root {
       --bg-page: #171923;
@@ -1300,6 +1305,66 @@
         </a>
       </li>
 
+      <li class="sidebar-section-title">Avaliação</li>
+
+      <li>
+        <a href="#" class="sidebar-nav-item" onclick="window.menu.abrir('notas')">
+          <div class="sidebar-nav-icon">
+            <i class="fas fa-edit"></i>
+          </div>
+          <span>Notas</span>
+        </a>
+      </li>
+
+      <li>
+        <a href="#" class="sidebar-nav-item" onclick="window.menu.abrir('frequencia')">
+          <div class="sidebar-nav-icon">
+            <i class="fas fa-calendar-check"></i>
+          </div>
+          <span>Frequência</span>
+        </a>
+      </li>
+
+      <li>
+        <a href="#" class="sidebar-nav-item" onclick="window.menu.abrir('boletim')">
+          <div class="sidebar-nav-icon">
+            <i class="fas fa-file-alt"></i>
+          </div>
+          <span>Boletim</span>
+        </a>
+      </li>
+
+      <li class="sidebar-section-title">Gestão</li>
+
+      <li>
+        <a href="#" class="sidebar-nav-item" onclick="window.menu.abrir('professores')">
+          <div class="sidebar-nav-icon">
+            <i class="fas fa-chalkboard-teacher"></i>
+          </div>
+          <span>Professores</span>
+        </a>
+      </li>
+
+      <li>
+        <a href="#" class="sidebar-nav-item" onclick="window.menu.abrir('grade_horaria')">
+          <div class="sidebar-nav-icon">
+            <i class="fas fa-calendar-alt"></i>
+          </div>
+          <span>Grade Horária</span>
+        </a>
+      </li>
+
+      <li class="sidebar-section-title">Financeiro</li>
+
+      <li>
+        <a href="#" class="sidebar-nav-item" onclick="window.menu.abrir('financeiro')">
+          <div class="sidebar-nav-icon">
+            <i class="fas fa-dollar-sign"></i>
+          </div>
+          <span>Financeiro</span>
+        </a>
+      </li>
+
       <li class="sidebar-section-title">Sistema</li>
 
       <li>
@@ -1608,14 +1673,14 @@
       <div class="calendar-card">
         <div class="calendar-header">
           <div class="calendar-nav">
-            <button><i class="fas fa-chevron-left"></i></button>
-            <button><i class="fas fa-chevron-right"></i></button>
+            <button id="calPrev"><i class="fas fa-chevron-left"></i></button>
+            <button id="calNext"><i class="fas fa-chevron-right"></i></button>
           </div>
-          <div class="calendar-title">Dezembro 2026</div>
-          <button class="btn-banner">Hoje</button>
+          <div class="calendar-title" id="calTitulo">-</div>
+          <button class="btn-banner" id="calHoje">Hoje</button>
         </div>
-        
-        <div class="calendar-grid">
+
+        <div class="calendar-grid" id="calGrid">
           <div class="calendar-day">Dom</div>
           <div class="calendar-day">Seg</div>
           <div class="calendar-day">Ter</div>
@@ -1623,56 +1688,56 @@
           <div class="calendar-day">Qui</div>
           <div class="calendar-day">Sex</div>
           <div class="calendar-day">Sáb</div>
-          
-          <div class="calendar-day">1</div>
-          <div class="calendar-day">2</div>
-          <div class="calendar-day">3</div>
-          <div class="calendar-day">4</div>
-          <div class="calendar-day">5</div>
-          <div class="calendar-day">6</div>
-          <div class="calendar-day">7</div>
-          
-          <div class="calendar-day">8</div>
-          <div class="calendar-day has-event green">9</div>
-          <div class="calendar-day has-event green">10</div>
-          <div class="calendar-day">11</div>
-          <div class="calendar-day">12</div>
-          <div class="calendar-day">13</div>
-          <div class="calendar-day">14</div>
-          
-          <div class="calendar-day today">15</div>
-          <div class="calendar-day">16</div>
-          <div class="calendar-day has-event blue">17</div>
-          <div class="calendar-day">18</div>
-          <div class="calendar-day">19</div>
-          <div class="calendar-day">20</div>
-          <div class="calendar-day">21</div>
-          
-          <div class="calendar-day">22</div>
-          <div class="calendar-day has-event red">23</div>
-          <div class="calendar-day has-event red">24</div>
-          <div class="calendar-day">25</div>
-          <div class="calendar-day">26</div>
-          <div class="calendar-day">27</div>
-          <div class="calendar-day">28</div>
-          
-          <div class="calendar-day">29</div>
-          <div class="calendar-day">30</div>
-          <div class="calendar-day">31</div>
         </div>
-        
-        <div style="margin-top: 16px; font-size: 11px; color: var(--text-secondary);">
-          <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 4px;">
-            <div style="width: 8px; height: 8px; background: var(--accent-green); border-radius: 50%;"></div>
-            Início Turma Enf. (10-11)
-          </div>
-          <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 4px;">
-            <div style="width: 8px; height: 8px; background: var(--accent-blue); border-radius: 50%;"></div>
-            Reunião Pedagógica (17)
-          </div>
-          <div style="display: flex; align-items: center; gap: 6px;">
-            <div style="width: 8px; height: 8px; background: var(--accent-red); border-radius: 50%;"></div>
-            Prazo Final Matrículas (21-23)
+
+        <div id="calEventos" style="margin-top: 16px; font-size: 11px; color: var(--text-secondary); max-height: 120px; overflow-y: auto;">
+          <div class="skeleton skeleton-text"></div>
+        </div>
+
+        <!-- Modal Novo Evento -->
+        <div class="modal" id="modalEvento">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h3 class="modal-title" id="modalEventoTitle">Novo Evento</h3>
+              <button class="modal-close" onclick="fecharModalEvento()">&times;</button>
+            </div>
+            <div class="modal-body">
+              <form id="formEvento">
+                <input type="hidden" id="eventoId">
+                <div class="form-group">
+                  <label class="form-label">Título</label>
+                  <input type="text" id="eventoTitulo" class="form-input" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Descrição</label>
+                  <textarea id="eventoDescricao" class="form-input" rows="2"></textarea>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Data Início</label>
+                  <input type="date" id="eventoDataInicio" class="form-input" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Data Fim (opcional)</label>
+                  <input type="date" id="eventoDataFim" class="form-input">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Tipo</label>
+                  <select id="eventoTipo" class="form-input" required>
+                    <option value="outro">Outro</option>
+                    <option value="prova">Prova</option>
+                    <option value="feriado">Feriado</option>
+                    <option value="inicio_periodo">Início de Período</option>
+                    <option value="fim_periodo">Fim de Período</option>
+                    <option value="prazo_matricula">Prazo de Matrícula</option>
+                    <option value="trancamento">Trancamento</option>
+                  </select>
+                </div>
+                <div class="actions">
+                  <button type="submit" class="btn btn-primary">Salvar</button>
+                  <button type="button" class="btn btn-secondary" onclick="fecharModalEvento()">Cancelar</button>
+                </div>
+              </form>
+            </div>
           </div>
         </div>
       </div>

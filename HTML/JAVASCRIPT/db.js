@@ -1150,6 +1150,181 @@ const calendario = {
   }
 };
 
+// Professores
+const professores = {
+  async listar() {
+    const [linhas] = await pool.execute(`
+      SELECT p.*, COUNT(dp.id) as total_disciplinas
+      FROM professores p
+      LEFT JOIN disciplina_professor dp ON p.id = dp.professor_id
+      GROUP BY p.id
+      ORDER BY p.nome
+    `);
+    return linhas;
+  },
+  async criar(dados) {
+    const [resultado] = await pool.execute(`
+      INSERT INTO professores (nome, email, telefone, cpf, especialidade)
+      VALUES (?, ?, ?, ?, ?)
+    `, [dados.nome, dados.email, dados.telefone || '', dados.cpf || '', dados.especialidade || '']);
+    return resultado.insertId;
+  },
+  async atualizar(id, dados) {
+    await pool.execute(`
+      UPDATE professores SET nome = ?, email = ?, telefone = ?, cpf = ?, especialidade = ?
+      WHERE id = ?
+    `, [dados.nome, dados.email, dados.telefone || '', dados.cpf || '', dados.especialidade || '', id]);
+  },
+  async excluir(id) {
+    await pool.execute('DELETE FROM professores WHERE id = ?', [id]);
+  },
+  async disciplinasDoProfessor(professorId) {
+    const [linhas] = await pool.execute(`
+      SELECT d.*, c.nome as curso_nome, dp.periodo_letivo
+      FROM disciplina_professor dp
+      JOIN disciplinas d ON dp.disciplina_id = d.id
+      JOIN cursos c ON d.curso_id = c.id
+      WHERE dp.professor_id = ?
+      ORDER BY c.nome, d.nome
+    `, [professorId]);
+    return linhas;
+  }
+};
+
+// Aulas/Grade Horária
+const aulas = {
+  async listar(dados = {}) {
+    let query = `
+      SELECT a.*, p.nome as professor_nome, d.nome as disciplina_nome, c.nome as curso_nome
+      FROM aulas a
+      JOIN professores p ON a.professor_id = p.id
+      JOIN disciplinas d ON a.disciplina_id = d.id
+      JOIN cursos c ON d.curso_id = c.id
+    `;
+    const conditions = [];
+    const params = [];
+
+    if (dados.professor_id) {
+      conditions.push('a.professor_id = ?');
+      params.push(dados.professor_id);
+    }
+    if (dados.disciplina_id) {
+      conditions.push('a.disciplina_id = ?');
+      params.push(dados.disciplina_id);
+    }
+    if (dados.data_inicio) {
+      conditions.push('a.data_aula >= ?');
+      params.push(dados.data_inicio);
+    }
+    if (dados.data_fim) {
+      conditions.push('a.data_aula <= ?');
+      params.push(dados.data_fim);
+    }
+
+    if (conditions.length > 0) {
+      query += ' WHERE ' + conditions.join(' AND ');
+    }
+
+    query += ' ORDER BY a.data_aula, a.horario_inicio';
+
+    const [linhas] = await pool.execute(query, params);
+    return linhas;
+  },
+  async criar(dados) {
+    const [resultado] = await pool.execute(`
+      INSERT INTO aulas (disciplina_id, professor_id, turma_identificador, data_aula, horario_inicio, horario_fim, sala)
+      VALUES (?, ?, ?, ?, ?, ?, ?)
+    `, [dados.disciplina_id, dados.professor_id, dados.turma_identificador, dados.data_aula, dados.horario_inicio, dados.horario_fim, dados.sala || '']);
+    return resultado.insertId;
+  },
+  async atualizar(id, dados) {
+    await pool.execute(`
+      UPDATE aulas SET disciplina_id = ?, professor_id = ?, turma_identificador = ?, data_aula = ?, horario_inicio = ?, horario_fim = ?, sala = ?
+      WHERE id = ?
+    `, [dados.disciplina_id, dados.professor_id, dados.turma_identificador, dados.data_aula, dados.horario_inicio, dados.horario_fim, dados.sala || '', id]);
+  },
+  async excluir(id) {
+    await pool.execute('DELETE FROM aulas WHERE id = ?', [id]);
+  }
+};
+
+// Financeiro - Mensalidades
+const mensalidades = {
+  async listar(dados = {}) {
+    let query = `
+      SELECT m.*, a.nome as aluno_nome, c.nome as curso_nome
+      FROM mensalidades m
+      JOIN matriculas mat ON m.matricula_id = mat.id
+      JOIN alunos a ON mat.aluno_id = a.id
+      JOIN cursos c ON mat.curso_id = c.id
+    `;
+    const conditions = [];
+    const params = [];
+
+    if (dados.matricula_id) {
+      conditions.push('m.matricula_id = ?');
+      params.push(dados.matricula_id);
+    }
+    if (dados.status) {
+      conditions.push('m.status = ?');
+      params.push(dados.status);
+    }
+    if (dados.mes_referencia) {
+      conditions.push('m.mes_referencia = ?');
+      params.push(dados.mes_referencia);
+    }
+
+    if (conditions.length > 0) {
+      query += ' WHERE ' + conditions.join(' AND ');
+    }
+
+    query += ' ORDER BY m.data_vencimento DESC';
+
+    const [linhas] = await pool.execute(query, params);
+    return linhas;
+  },
+  async criar(dados) {
+    const [resultado] = await pool.execute(`
+      INSERT INTO mensalidades (matricula_id, mes_referencia, valor, data_vencimento, status)
+      VALUES (?, ?, ?, ?, ?)
+    `, [dados.matricula_id, dados.mes_referencia, dados.valor, dados.data_vencimento, dados.status || 'pendente']);
+    return resultado.insertId;
+  },
+  async atualizar(id, dados) {
+    await pool.execute(`
+      UPDATE mensalidades SET status = ?, data_pagamento = ?, metodo_pagamento = ?
+      WHERE id = ?
+    `, [dados.status, dados.data_pagamento || null, dados.metodo_pagamento || null, id]);
+  },
+  async excluir(id) {
+    await pool.execute('DELETE FROM mensalidades WHERE id = ?', [id]);
+  },
+  async resumo() {
+    const [linhas] = await pool.execute(`
+      SELECT
+        status,
+        COUNT(*) as total,
+        SUM(valor) as valor_total
+      FROM mensalidades
+      GROUP BY status
+    `);
+    return linhas;
+  },
+  async inadimplencia() {
+    const [linhas] = await pool.execute(`
+      SELECT m.*, a.nome as aluno_nome, c.nome as curso_nome
+      FROM mensalidades m
+      JOIN matriculas mat ON m.matricula_id = mat.id
+      JOIN alunos a ON mat.aluno_id = a.id
+      JOIN cursos c ON mat.curso_id = c.id
+      WHERE m.status IN ('pendente', 'atrasado')
+        AND m.data_vencimento < CURDATE()
+      ORDER BY m.data_vencimento ASC
+    `);
+    return linhas;
+  }
+};
+
 module.exports = {
   autenticar,
   alunos,
@@ -1163,5 +1338,9 @@ module.exports = {
   disciplinas,
   notas,
   frequencia,
+  calendario,
+  professores,
+  aulas,
+  mensalidades,
   fechar
 };

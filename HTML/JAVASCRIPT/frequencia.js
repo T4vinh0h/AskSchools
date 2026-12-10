@@ -2,8 +2,14 @@
   let frequencias = [];
   let disciplinas = [];
   let alunos = [];
+  let editando = false;
 
   async function carregarDados() {
+    const caption = document.getElementById('resumo');
+    if (caption) {
+      caption.innerHTML = '<div class="skeleton skeleton-text"></div>Carregando registros...';
+    }
+
     try {
       const [frequenciasRes, disciplinasRes, alunosRes] = await Promise.all([
         window.frequencia.listar(),
@@ -17,85 +23,50 @@
 
       preencherSelects();
       renderizarTabela();
+      if (caption) {
+        caption.textContent = `${frequencias.length} registro(s) encontrado(s)`;
+      }
     } catch (erro) {
       console.error('Erro ao carregar dados:', erro);
+      if (caption) {
+        caption.textContent = 'Erro ao carregar dados.';
+      }
     }
   }
 
   function preencherSelects() {
-    const filtroAluno = document.getElementById('filtroAluno');
-    const filtroDisciplina = document.getElementById('filtroDisciplina');
-    const frequenciaAluno = document.getElementById('frequenciaAluno');
-    const frequenciaDisciplina = document.getElementById('frequenciaDisciplina');
+    const alunoSelect = document.getElementById('aluno');
+    const disciplinaSelect = document.getElementById('disciplina');
 
-    // Preencher alunos
-    if (filtroAluno) {
-      filtroAluno.innerHTML = '<option value="">Todos os alunos</option>';
+    if (alunoSelect) {
+      alunoSelect.innerHTML = '<option value="">Selecione um aluno</option>';
       alunos.forEach(aluno => {
         const option = document.createElement('option');
         option.value = aluno.id;
         option.textContent = aluno.nome;
-        filtroAluno.appendChild(option);
+        alunoSelect.appendChild(option);
       });
     }
 
-    // Preencher disciplinas
-    if (filtroDisciplina) {
-      filtroDisciplina.innerHTML = '<option value="">Todas as disciplinas</option>';
+    if (disciplinaSelect) {
+      disciplinaSelect.innerHTML = '<option value="">Selecione uma disciplina</option>';
       disciplinas.forEach(disciplina => {
         const option = document.createElement('option');
         option.value = disciplina.id;
         option.textContent = disciplina.nome;
-        filtroDisciplina.appendChild(option);
-      });
-    }
-
-    // Preencher alunos no modal
-    if (frequenciaAluno) {
-      frequenciaAluno.innerHTML = '<option value="">Selecione um aluno</option>';
-      alunos.forEach(aluno => {
-        const option = document.createElement('option');
-        option.value = aluno.id;
-        option.textContent = aluno.nome;
-        frequenciaAluno.appendChild(option);
-      });
-    }
-
-    // Preencher disciplinas no modal
-    if (frequenciaDisciplina) {
-      frequenciaDisciplina.innerHTML = '<option value="">Selecione uma disciplina</option>';
-      disciplinas.forEach(disciplina => {
-        const option = document.createElement('option');
-        option.value = disciplina.id;
-        option.textContent = disciplina.nome;
-        frequenciaDisciplina.appendChild(option);
+        disciplinaSelect.appendChild(option);
       });
     }
   }
 
-  function renderizarTabela(filtros = {}) {
-    const tbody = document.getElementById('tabelaFrequencia');
+  function renderizarTabela() {
+    const tbody = document.getElementById('lista');
     if (!tbody) return;
 
-    let frequenciasFiltradas = [...frequencias];
-
-    if (filtros.aluno_id) {
-      frequenciasFiltradas = frequenciasFiltradas.filter(f => f.aluno_id == filtros.aluno_id);
-    }
-    if (filtros.disciplina_id) {
-      frequenciasFiltradas = frequenciasFiltradas.filter(f => f.disciplina_id == filtros.disciplina_id);
-    }
-    if (filtros.data_inicio) {
-      frequenciasFiltradas = frequenciasFiltradas.filter(f => f.data_aula >= filtros.data_inicio);
-    }
-    if (filtros.data_fim) {
-      frequenciasFiltradas = frequenciasFiltradas.filter(f => f.data_aula <= filtros.data_fim);
-    }
-
-    if (frequenciasFiltradas.length === 0) {
+    if (frequencias.length === 0) {
       tbody.innerHTML = `
         <tr>
-          <td colspan="5" style="text-align: center; padding: 40px; color: var(--text-secondary);">
+          <td colspan="6" style="text-align: center; padding: 40px; color: var(--text-secondary);">
             Nenhum registro de frequência encontrado.
           </td>
         </tr>
@@ -103,8 +74,9 @@
       return;
     }
 
-    tbody.innerHTML = frequenciasFiltradas.map(freq => `
+    tbody.innerHTML = frequencias.map(freq => `
       <tr>
+        <td>${freq.id}</td>
         <td>${freq.aluno_nome}</td>
         <td>${freq.disciplina_nome}</td>
         <td>${new Date(freq.data_aula).toLocaleDateString('pt-BR')}</td>
@@ -125,91 +97,141 @@
     `).join('');
   }
 
-  function abrirModalFrequencia(frequencia = null) {
-    const modal = document.getElementById('modalFrequencia');
-    const title = document.getElementById('modalFrequenciaTitle');
-    const form = document.getElementById('formFrequencia');
-
-    if (frequencia) {
-      title.textContent = 'Editar Frequência';
-      document.getElementById('frequenciaId').value = frequencia.id;
-      document.getElementById('frequenciaAluno').value = frequencia.aluno_id;
-      document.getElementById('frequenciaDisciplina').value = frequencia.disciplina_id;
-      document.getElementById('frequenciaData').value = frequencia.data_aula;
-      document.getElementById('frequenciaPresente').value = frequencia.presente.toString();
-    } else {
-      title.textContent = 'Nova Frequência';
+  function limparFormulario() {
+    const form = document.getElementById('formulario');
+    if (form) {
       form.reset();
-      document.getElementById('frequenciaId').value = '';
-      // Data padrão: hoje
-      document.getElementById('frequenciaData').value = new Date().toISOString().split('T')[0];
     }
-
-    modal.classList.add('active');
-  }
-
-  function fecharModalFrequencia() {
-    const modal = document.getElementById('modalFrequencia');
-    modal.classList.remove('active');
-  }
-
-  async function salvarFrequencia(e) {
-    e.preventDefault();
-
-    const id = document.getElementById('frequenciaId').value;
-    const aluno_id = document.getElementById('frequenciaAluno').value;
-    const disciplina_id = document.getElementById('frequenciaDisciplina').value;
-    const data_aula = document.getElementById('frequenciaData').value;
-    const presente = document.getElementById('frequenciaPresente').value === 'true';
-
-    const dados = {
-      aluno_id,
-      disciplina_id,
-      data_aula,
-      presente
-    };
-
-    try {
-      if (id) {
-        await window.frequencia.atualizar({ id, ...dados });
-      } else {
-        await window.frequencia.criar(dados);
-      }
-
-      fecharModalFrequencia();
-      carregarDados();
-    } catch (erro) {
-      console.error('Erro ao salvar frequência:', erro);
-      alert('Erro ao salvar frequência. Verifique se já existe um registro para este aluno/disciplina/data.');
-    }
+    document.getElementById('tituloFormulario').textContent = 'Nova Frequência';
+    document.getElementById('salvar').textContent = 'Cadastrar';
+    document.getElementById('cancelar').hidden = true;
+    editando = false;
   }
 
   function editarFrequencia(id) {
     const frequencia = frequencias.find(f => f.id === id);
-    if (frequencia) {
-      abrirModalFrequencia(frequencia);
+    if (!frequencia) return;
+
+    const form = document.getElementById('formulario');
+    document.getElementById('tituloFormulario').textContent = 'Editar Frequência';
+    document.getElementById('aluno').value = frequencia.aluno_id;
+    document.getElementById('disciplina').value = frequencia.disciplina_id;
+    document.getElementById('data_aula').value = frequencia.data_aula;
+    document.getElementById('presente').value = frequencia.presente.toString();
+    document.getElementById('salvar').textContent = 'Salvar alterações';
+    document.getElementById('cancelar').hidden = false;
+    editando = true;
+
+    form.dataset.id = id;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  async function salvar(e) {
+    e.preventDefault();
+
+    const form = e.target;
+    const id = form.dataset.id;
+    const aluno_id = form.aluno_id.value;
+    const disciplina_id = form.disciplina_id.value;
+    const data_aula = form.data_aula.value;
+    const presente = form.presente.value === 'true';
+
+    const dados = {
+      aluno_id: parseInt(aluno_id),
+      disciplina_id: parseInt(disciplina_id),
+      data_aula,
+      presente
+    };
+
+    const mensagem = document.getElementById('mensagem');
+
+    try {
+      if (id) {
+        await window.frequencia.atualizar({ id: parseInt(id), ...dados });
+        mensagem.textContent = 'Frequência atualizada com sucesso!';
+        mensagem.style.color = 'var(--accent-green)';
+      } else {
+        await window.frequencia.criar(dados);
+        mensagem.textContent = 'Frequência cadastrada com sucesso!';
+        mensagem.style.color = 'var(--accent-green)';
+      }
+
+      limparFormulario();
+      delete form.dataset.id;
+      carregarDados();
+
+      setTimeout(() => {
+        mensagem.textContent = '';
+      }, 3000);
+    } catch (erro) {
+      console.error('Erro ao salvar frequência:', erro);
+      mensagem.textContent = 'Erro ao salvar frequência. Verifique se já existe um registro para este aluno/disciplina/data.';
+      mensagem.style.color = 'var(--accent-red)';
     }
   }
 
   async function excluirFrequencia(id) {
     if (!confirm('Tem certeza que deseja excluir este registro de frequência?')) return;
 
+    const mensagem = document.getElementById('mensagem');
+
     try {
       await window.frequencia.excluir(id);
+      mensagem.textContent = 'Frequência excluída com sucesso!';
+      mensagem.style.color = 'var(--accent-green)';
       carregarDados();
+
+      setTimeout(() => {
+        mensagem.textContent = '';
+      }, 3000);
     } catch (erro) {
       console.error('Erro ao excluir frequência:', erro);
-      alert('Erro ao excluir frequência.');
+      mensagem.textContent = 'Erro ao excluir frequência.';
+      mensagem.style.color = 'var(--accent-red)';
     }
+  }
+
+  function exportarCSV() {
+    if (frequencias.length === 0) {
+      alert('Não há dados para exportar.');
+      return;
+    }
+
+    const cabecalho = ['ID', 'Aluno', 'Disciplina', 'Data da Aula', 'Presente'];
+    const linhas = frequencias.map(f => [
+      f.id,
+      `"${f.aluno_nome}"`,
+      `"${f.disciplina_nome}"`,
+      `"${new Date(f.data_aula).toLocaleDateString('pt-BR')}"`,
+      f.presente ? 'Sim' : 'Não'
+    ]);
+
+    const csv = [cabecalho.join(','), ...linhas.map(l => l.join(','))].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'frequencia.csv';
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function imprimirRelatorio() {
+    window.print();
   }
 
   // Event Listeners
   document.addEventListener('DOMContentLoaded', () => {
     carregarDados();
 
-    const novaFrequenciaBtn = document.getElementById('novaFrequencia');
-    if (novaFrequenciaBtn) {
-      novaFrequenciaBtn.addEventListener('click', () => abrirModalFrequencia());
+    const form = document.getElementById('formulario');
+    if (form) {
+      form.addEventListener('submit', salvar);
+    }
+
+    const cancelarBtn = document.getElementById('cancelar');
+    if (cancelarBtn) {
+      cancelarBtn.addEventListener('click', limparFormulario);
     }
 
     const recarregarBtn = document.getElementById('recarregar');
@@ -217,38 +239,18 @@
       recarregarBtn.addEventListener('click', carregarDados);
     }
 
-    const aplicarFiltrosBtn = document.getElementById('aplicarFiltros');
-    if (aplicarFiltrosBtn) {
-      aplicarFiltrosBtn.addEventListener('click', () => {
-        const filtros = {
-          aluno_id: document.getElementById('filtroAluno').value,
-          disciplina_id: document.getElementById('filtroDisciplina').value,
-          data_inicio: document.getElementById('filtroDataInicio').value,
-          data_fim: document.getElementById('filtroDataFim').value
-        };
-        renderizarTabela(filtros);
-      });
+    const exportarCSVBtn = document.getElementById('exportarCSV');
+    if (exportarCSVBtn) {
+      exportarCSVBtn.addEventListener('click', exportarCSV);
     }
 
-    const limparFiltrosBtn = document.getElementById('limparFiltros');
-    if (limparFiltrosBtn) {
-      limparFiltrosBtn.addEventListener('click', () => {
-        document.getElementById('filtroAluno').value = '';
-        document.getElementById('filtroDisciplina').value = '';
-        document.getElementById('filtroDataInicio').value = '';
-        document.getElementById('filtroDataFim').value = '';
-        renderizarTabela();
-      });
-    }
-
-    const formFrequencia = document.getElementById('formFrequencia');
-    if (formFrequencia) {
-      formFrequencia.addEventListener('submit', salvarFrequencia);
+    const imprimirRelatorioBtn = document.getElementById('imprimirRelatorio');
+    if (imprimirRelatorioBtn) {
+      imprimirRelatorioBtn.addEventListener('click', imprimirRelatorio);
     }
   });
 
   // Expor funções globalmente
   window.editarFrequencia = editarFrequencia;
   window.excluirFrequencia = excluirFrequencia;
-  window.fecharModalFrequencia = fecharModalFrequencia;
 })();

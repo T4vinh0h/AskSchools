@@ -9,6 +9,8 @@
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
   <link rel="stylesheet" href="CSS/dashboard-theme.css">
   <script src="JAVASCRIPT/sistema-ui.js" defer></script>
+  <script src="JAVASCRIPT/cache.js" defer></script>
+  <script src="JAVASCRIPT/logger.js" defer></script>
   <script src="JAVASCRIPT/boletim.js" defer></script>
 </head>
 <body>
@@ -97,6 +99,37 @@
         </a>
       </li>
 
+      <li class="sidebar-section-title">Gestão</li>
+
+      <li>
+        <a href="#" class="sidebar-nav-item" onclick="window.menu.abrir('professores')">
+          <div class="sidebar-nav-icon">
+            <i class="fas fa-chalkboard-teacher"></i>
+          </div>
+          <span>Professores</span>
+        </a>
+      </li>
+
+      <li>
+        <a href="#" class="sidebar-nav-item" onclick="window.menu.abrir('grade_horaria')">
+          <div class="sidebar-nav-icon">
+            <i class="fas fa-calendar-alt"></i>
+          </div>
+          <span>Grade Horária</span>
+        </a>
+      </li>
+
+      <li class="sidebar-section-title">Financeiro</li>
+
+      <li>
+        <a href="#" class="sidebar-nav-item" onclick="window.menu.abrir('financeiro')">
+          <div class="sidebar-nav-icon">
+            <i class="fas fa-dollar-sign"></i>
+          </div>
+          <span>Financeiro</span>
+        </a>
+      </li>
+
       <li class="sidebar-section-title">Sistema</li>
 
       <li>
@@ -133,6 +166,12 @@
       <p class="page-subtitle">AVALIAÇÃO</p>
       <h1 class="page-title">Boletim Escolar</h1>
       <div class="actions">
+        <button id="recarregar" type="button" class="btn btn-secondary" data-tooltip="Recarregar dados">
+          <i class="fas fa-sync-alt"></i> Atualizar
+        </button>
+        <button id="exportarCSV" type="button" class="btn btn-secondary" data-tooltip="Exportar dados para CSV">
+          <i class="fas fa-file-csv"></i> CSV
+        </button>
         <button id="imprimirBoletim" type="button" class="btn btn-primary" data-tooltip="Imprimir boletim">
           <i class="fas fa-print"></i> Imprimir
         </button>

@@ -3,8 +3,14 @@
   let disciplinas = [];
   let cursos = [];
   let alunos = [];
+  let editando = false;
 
   async function carregarDados() {
+    const caption = document.getElementById('resumo');
+    if (caption) {
+      caption.innerHTML = '<div class="skeleton skeleton-text"></div>Carregando registros...';
+    }
+
     try {
       const [notasRes, disciplinasRes, cursosRes, alunosRes] = await Promise.all([
         window.notas.listar(),
@@ -20,82 +26,50 @@
 
       preencherSelects();
       renderizarTabela();
+      if (caption) {
+        caption.textContent = `${notas.length} registro(s) encontrado(s)`;
+      }
     } catch (erro) {
       console.error('Erro ao carregar dados:', erro);
+      if (caption) {
+        caption.textContent = 'Erro ao carregar dados.';
+      }
     }
   }
 
   function preencherSelects() {
-    const filtroCurso = document.getElementById('filtroCurso');
-    const filtroDisciplina = document.getElementById('filtroDisciplina');
-    const notaAluno = document.getElementById('notaAluno');
-    const notaDisciplina = document.getElementById('notaDisciplina');
+    const alunoSelect = document.getElementById('aluno');
+    const disciplinaSelect = document.getElementById('disciplina');
 
-    // Preencher cursos
-    if (filtroCurso) {
-      filtroCurso.innerHTML = '<option value="">Selecione um curso</option>';
-      cursos.forEach(curso => {
-        const option = document.createElement('option');
-        option.value = curso.id;
-        option.textContent = curso.nome;
-        filtroCurso.appendChild(option);
-      });
-    }
-
-    // Preencher disciplinas
-    if (filtroDisciplina) {
-      filtroDisciplina.innerHTML = '<option value="">Todas as disciplinas</option>';
-      disciplinas.forEach(disciplina => {
-        const option = document.createElement('option');
-        option.value = disciplina.id;
-        option.textContent = disciplina.nome;
-        filtroDisciplina.appendChild(option);
-      });
-    }
-
-    // Preencher alunos no modal
-    if (notaAluno) {
-      notaAluno.innerHTML = '<option value="">Selecione um aluno</option>';
+    if (alunoSelect) {
+      alunoSelect.innerHTML = '<option value="">Selecione um aluno</option>';
       alunos.forEach(aluno => {
         const option = document.createElement('option');
         option.value = aluno.id;
         option.textContent = aluno.nome;
-        notaAluno.appendChild(option);
+        alunoSelect.appendChild(option);
       });
     }
 
-    // Preencher disciplinas no modal
-    if (notaDisciplina) {
-      notaDisciplina.innerHTML = '<option value="">Selecione uma disciplina</option>';
+    if (disciplinaSelect) {
+      disciplinaSelect.innerHTML = '<option value="">Selecione uma disciplina</option>';
       disciplinas.forEach(disciplina => {
         const option = document.createElement('option');
         option.value = disciplina.id;
         option.textContent = disciplina.nome;
-        notaDisciplina.appendChild(option);
+        disciplinaSelect.appendChild(option);
       });
     }
   }
 
-  function renderizarTabela(filtros = {}) {
-    const tbody = document.getElementById('tabelaNotas');
+  function renderizarTabela() {
+    const tbody = document.getElementById('lista');
     if (!tbody) return;
 
-    let notasFiltradas = [...notas];
-
-    if (filtros.curso_id) {
-      notasFiltradas = notasFiltradas.filter(n => n.curso_id == filtros.curso_id);
-    }
-    if (filtros.disciplina_id) {
-      notasFiltradas = notasFiltradas.filter(n => n.disciplina_id == filtros.disciplina_id);
-    }
-    if (filtros.bimestre) {
-      notasFiltradas = notasFiltradas.filter(n => n.bimestre == filtros.bimestre);
-    }
-
-    if (notasFiltradas.length === 0) {
+    if (notas.length === 0) {
       tbody.innerHTML = `
         <tr>
-          <td colspan="6" style="text-align: center; padding: 40px; color: var(--text-secondary);">
+          <td colspan="7" style="text-align: center; padding: 40px; color: var(--text-secondary);">
             Nenhuma nota encontrada.
           </td>
         </tr>
@@ -103,8 +77,9 @@
       return;
     }
 
-    tbody.innerHTML = notasFiltradas.map(nota => `
+    tbody.innerHTML = notas.map(nota => `
       <tr>
+        <td>${nota.id}</td>
         <td>${nota.aluno_nome}</td>
         <td>${nota.disciplina_nome}</td>
         <td>${nota.curso_nome}</td>
@@ -122,148 +97,181 @@
     `).join('');
   }
 
-  function abrirModalNota(nota = null) {
-    const modal = document.getElementById('modalNota');
-    const title = document.getElementById('modalNotaTitle');
-    const form = document.getElementById('formNota');
-
-    if (nota) {
-      title.textContent = 'Editar Nota';
-      document.getElementById('notaId').value = nota.id;
-      document.getElementById('notaAluno').value = nota.aluno_id;
-      document.getElementById('notaDisciplina').value = nota.disciplina_id;
-      document.getElementById('notaBimestre').value = nota.bimestre;
-      document.getElementById('notaValor').value = nota.nota;
-    } else {
-      title.textContent = 'Nova Nota';
+  function limparFormulario() {
+    const form = document.getElementById('formulario');
+    if (form) {
       form.reset();
-      document.getElementById('notaId').value = '';
     }
-
-    modal.classList.add('active');
+    document.getElementById('tituloFormulario').textContent = 'Nova Nota';
+    document.getElementById('salvar').textContent = 'Cadastrar';
+    document.getElementById('cancelar').hidden = true;
+    editando = false;
   }
 
-  function fecharModalNota() {
-    const modal = document.getElementById('modalNota');
-    modal.classList.remove('active');
+  function editarNota(id) {
+    const nota = notas.find(n => n.id === id);
+    if (!nota) return;
+
+    const form = document.getElementById('formulario');
+    document.getElementById('tituloFormulario').textContent = 'Editar Nota';
+    document.getElementById('aluno').value = nota.aluno_id;
+    document.getElementById('disciplina').value = nota.disciplina_id;
+    document.getElementById('bimestre').value = nota.bimestre;
+    document.getElementById('nota').value = nota.nota;
+    document.getElementById('salvar').textContent = 'Salvar alterações';
+    document.getElementById('cancelar').hidden = false;
+    editando = true;
+
+    form.dataset.id = id;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  async function salvarNota(e) {
+  async function salvar(e) {
     e.preventDefault();
 
-    const id = document.getElementById('notaId').value;
-    const aluno_id = document.getElementById('notaAluno').value;
-    const disciplina_id = document.getElementById('notaDisciplina').value;
-    const bimestre = document.getElementById('notaBimestre').value;
-    const nota = parseFloat(document.getElementById('notaValor').value);
+    const form = e.target;
+    const id = form.dataset.id;
+    const aluno_id = form.aluno_id.value;
+    const disciplina_id = form.disciplina_id.value;
+    const bimestre = form.bimestre.value;
+    const nota = parseFloat(form.nota.value);
 
     if (nota < 0 || nota > 10) {
-      alert('A nota deve estar entre 0 e 10.');
+      const mensagem = document.getElementById('mensagem');
+      mensagem.textContent = 'A nota deve estar entre 0 e 10.';
+      mensagem.style.color = 'var(--accent-red)';
       return;
     }
 
     try {
-      // Buscar matrícula do aluno
       const matriculasRes = await window.matriculas.listar();
       if (matriculasRes.ok) {
         const matricula = matriculasRes.dados.find(m => m.aluno_id == aluno_id);
         if (!matricula) {
-          alert('Aluno não possui matrícula ativa.');
+          const mensagem = document.getElementById('mensagem');
+          mensagem.textContent = 'Aluno não possui matrícula ativa.';
+          mensagem.style.color = 'var(--accent-red)';
           return;
         }
 
         const dados = {
-          aluno_id,
-          disciplina_id,
+          aluno_id: parseInt(aluno_id),
+          disciplina_id: parseInt(disciplina_id),
           matricula_id: matricula.id,
           bimestre,
           nota
         };
 
+        const mensagem = document.getElementById('mensagem');
+
         if (id) {
-          await window.notas.atualizar({ id, ...dados });
+          await window.notas.atualizar({ id: parseInt(id), ...dados });
+          mensagem.textContent = 'Nota atualizada com sucesso!';
+          mensagem.style.color = 'var(--accent-green)';
         } else {
           await window.notas.criar(dados);
+          mensagem.textContent = 'Nota cadastrada com sucesso!';
+          mensagem.style.color = 'var(--accent-green)';
         }
 
-        fecharModalNota();
+        limparFormulario();
+        delete form.dataset.id;
         carregarDados();
+
+        setTimeout(() => {
+          mensagem.textContent = '';
+        }, 3000);
       }
     } catch (erro) {
       console.error('Erro ao salvar nota:', erro);
-      alert('Erro ao salvar nota. Verifique se já existe uma nota para este aluno/disciplina/bimestre.');
-    }
-  }
-
-  function editarNota(id) {
-    const nota = notas.find(n => n.id === id);
-    if (nota) {
-      abrirModalNota(nota);
+      const mensagem = document.getElementById('mensagem');
+      mensagem.textContent = 'Erro ao salvar nota. Verifique se já existe uma nota para este aluno/disciplina/bimestre.';
+      mensagem.style.color = 'var(--accent-red)';
     }
   }
 
   async function excluirNota(id) {
     if (!confirm('Tem certeza que deseja excluir esta nota?')) return;
 
+    const mensagem = document.getElementById('mensagem');
+
     try {
       await window.notas.excluir(id);
+      mensagem.textContent = 'Nota excluída com sucesso!';
+      mensagem.style.color = 'var(--accent-green)';
       carregarDados();
+
+      setTimeout(() => {
+        mensagem.textContent = '';
+      }, 3000);
     } catch (erro) {
       console.error('Erro ao excluir nota:', erro);
-      alert('Erro ao excluir nota.');
+      mensagem.textContent = 'Erro ao excluir nota.';
+      mensagem.style.color = 'var(--accent-red)';
     }
+  }
+
+  function exportarCSV() {
+    if (notas.length === 0) {
+      alert('Não há dados para exportar.');
+      return;
+    }
+
+    const cabecalho = ['ID', 'Aluno', 'Disciplina', 'Curso', 'Bimestre', 'Nota'];
+    const linhas = notas.map(n => [
+      n.id,
+      `"${n.aluno_nome}"`,
+      `"${n.disciplina_nome}"`,
+      `"${n.curso_nome}"`,
+      n.bimestre,
+      n.nota
+    ]);
+
+    const csv = [cabecalho.join(','), ...linhas.map(l => l.join(','))].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'notas.csv';
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function imprimirRelatorio() {
+    window.print();
   }
 
   // Event Listeners
   document.addEventListener('DOMContentLoaded', () => {
     carregarDados();
 
+    const form = document.getElementById('formulario');
+    if (form) {
+      form.addEventListener('submit', salvar);
+    }
+
+    const cancelarBtn = document.getElementById('cancelar');
+    if (cancelarBtn) {
+      cancelarBtn.addEventListener('click', limparFormulario);
+    }
+
     const recarregarBtn = document.getElementById('recarregar');
     if (recarregarBtn) {
       recarregarBtn.addEventListener('click', carregarDados);
     }
 
-    const aplicarFiltrosBtn = document.getElementById('aplicarFiltros');
-    if (aplicarFiltrosBtn) {
-      aplicarFiltrosBtn.addEventListener('click', () => {
-        const filtros = {
-          curso_id: document.getElementById('filtroCurso').value,
-          disciplina_id: document.getElementById('filtroDisciplina').value,
-          bimestre: document.getElementById('filtroBimestre').value
-        };
-        renderizarTabela(filtros);
-      });
+    const exportarCSVBtn = document.getElementById('exportarCSV');
+    if (exportarCSVBtn) {
+      exportarCSVBtn.addEventListener('click', exportarCSV);
     }
 
-    const limparFiltrosBtn = document.getElementById('limparFiltros');
-    if (limparFiltrosBtn) {
-      limparFiltrosBtn.addEventListener('click', () => {
-        document.getElementById('filtroCurso').value = '';
-        document.getElementById('filtroDisciplina').value = '';
-        document.getElementById('filtroBimestre').value = '';
-        renderizarTabela();
-      });
-    }
-
-    const formNota = document.getElementById('formNota');
-    if (formNota) {
-      formNota.addEventListener('submit', salvarNota);
-    }
-
-    // Botão nova nota (adicionar ao header)
-    const pageHeader = document.querySelector('.page-header .actions');
-    if (pageHeader) {
-      const novaNotaBtn = document.createElement('button');
-      novaNotaBtn.type = 'button';
-      novaNotaBtn.className = 'btn btn-primary';
-      novaNotaBtn.innerHTML = '<i class="fas fa-plus"></i> Nova Nota';
-      novaNotaBtn.addEventListener('click', () => abrirModalNota());
-      pageHeader.insertBefore(novaNotaBtn, pageHeader.firstChild);
+    const imprimirRelatorioBtn = document.getElementById('imprimirRelatorio');
+    if (imprimirRelatorioBtn) {
+      imprimirRelatorioBtn.addEventListener('click', imprimirRelatorio);
     }
   });
 
   // Expor funções globalmente
   window.editarNota = editarNota;
   window.excluirNota = excluirNota;
-  window.fecharModalNota = fecharModalNota;
 })();
