@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; font-src https://cdnjs.cloudflare.com; object-src 'none'; base-uri 'none'; connect-src 'self'">
+  <title>Cursos - AskSchools</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="CSS/dashboard-theme.css">
+  <script src="JAVASCRIPT/sistema-ui.js" defer></script>
+  <script src="JAVASCRIPT/cursos-novo.js" defer></script>
+  <style>
+    .cursos-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+
+    .cursos-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .cursos-title {
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .curso-item {
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      margin-bottom: 12px;
+      overflow: hidden;
+      transition: all 0.2s ease;
+    }
+
+    .curso-item:hover {
+      border-color: var(--accent-orange);
+    }
+
+    .curso-header {
+      padding: 16px 20px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .curso-header:hover {
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .curso-name {
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .curso-arrow {
+      color: var(--text-secondary);
+      transition: transform 0.2s ease;
+    }
+
+    .curso-item.expanded .curso-arrow {
+      transform: rotate(180deg);
+    }
+
+    .turmas-container {
+      display: none;
+      padding: 0 20px 16px 20px;
+    }
+
+    .curso-item.expanded .turmas-container {
+      display: block;
+    }
+
+    .turma-row {
+      display: flex;
+      align-items: center;
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin-top: 8px;
+      cursor: pointer;
+      transition: background 0.2s ease;
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .turma-row:hover {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .turma-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .turma-curso-name {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .turma-identifier {
+      font-size: 12px;
+      font-style: italic;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .turma-details {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-left: 16px;
+    }
+
+    .turma-detail-item {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .turma-detail-item i {
+      margin-right: 4px;
+    }
+
+    .turma-avatars {
+      display: flex;
+      align-items: center;
+      margin-left: 16px;
+    }
+
+    .avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent-orange) 0%, var(--accent-orange-light) 100%);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 600;
+      border: 2px solid var(--bg-card);
+      margin-left: -8px;
+    }
+
+    .avatar:first-child {
+      margin-left: 0;
+    }
+
+    .avatar-badge {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--accent-blue);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 600;
+      border: 2px solid var(--bg-card);
+      margin-left: -8px;
+    }
+
+    .turma-progress {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-left: 16px;
+      min-width: 120px;
+    }
+
+    .progress-bar-container {
+      width: 80px;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent-green) 0%, var(--accent-blue) 100%);
+      border-radius: 3px;
+      transition: width 0.3s ease;
+    }
+
+    .progress-days {
+      font-size: 12px;
+      color: var(--text-secondary);
+      min-width: 60px;
+      text-align: right;
+    }
+
+    .turma-ocupacao {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-left: 16px;
+      min-width: 50px;
+      text-align: right;
+    }
+
+    .turma-ocupacao.full {
+      color: var(--accent-red);
+    }
+
+    .turma-ocupacao.warning {
+      color: var(--accent-orange);
+    }
+
+    .turma-ocupacao.good {
+      color: var(--accent-green);
+    }
+
+    /* Modal */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.7);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal-content {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 24px;
+      max-width: 600px;
+      width: 90%;
+      max-height: 80vh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 20px;
+      cursor: pointer;
+      padding: 4px;
+    }
+
+    .modal-close:hover {
+      color: var(--text-primary);
+    }
+
+    .modal-section {
+      margin-bottom: 20px;
+    }
+
+    .modal-section-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .modal-indicators {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .indicator-item {
+      background: rgba(255, 255, 255, 0.03);
+      padding: 12px;
+      border-radius: 8px;
+    }
+
+    .indicator-label {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+
+    .indicator-value {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .alunos-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .aluno-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 8px;
+    }
+
+    .aluno-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent-orange) 0%, var(--accent-orange-light) 100%);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .aluno-info {
+      flex: 1;
+    }
+
+    .aluno-name {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .aluno-email {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-secondary);
+    }
+
+    .empty-state i {
+      font-size: 48px;
+      margin-bottom: 12px;
+      opacity: 0.5;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">
+        <i class="fas fa-graduation-cap"></i>
+      </div>
+      <div class="sidebar-title">AskSchools</div>
+    </div>
+
+    <ul class="sidebar-nav">
+      <li>
+        <a href="#" class="sidebar-nav-item" onclick="window.menu.inicio()">
+          <div class="sidebar-nav-icon">
+            <i class="fas fa-home"></i>
+          </div>
+          <span>Dashboard</span>
+        </a>
+      </li>
+
+      <li>
+        <a href="#" class="sidebar-nav-item" onclick="window.menu.abrir('alunos')">
+          <div class="sidebar-nav-icon">
+            <i class="fas fa-user-graduate"></i>
+          </div>
+          <span>Alunos</span>
+        </a>
+      </li>
+
+      <li>
+        <a href="#" class="sidebar-nav-item active">
+          <div class="sidebar-nav-icon">
+            <i class="fas fa-book"></i>
+          </div>
+          <span>Cursos</span>
+        </a>
+      </li>
+
+      <li>
+        <a href="#" class="sidebar-nav-item" onclick="window.menu.abrir('matriculas')">
+          <div class="sidebar-nav-icon">
+            <i class="fas fa-clipboard-list"></i>
+          </div>
+          <span>Matrículas</span>
+        </a>
+      </li>
+
+      <li>
+        <a href="#" class="sidebar-nav-item" onclick="window.menu.abrir('indicadores')">
+          <div class="sidebar-nav-icon">
+            <i class="fas fa-chart-line"></i>
+          </div>
+          <span>Indicadores</span>
+        </a>
+      </li>
+
+      <li>
+        <a href="#" class="sidebar-nav-item" onclick="window.menu.abrir('pesquisas_filtros')">
+          <div class="sidebar-nav-icon">
+            <i class="fas fa-search"></i>
+          </div>
+          <span>Pesquisas</span>
+        </a>
+      </li>
+
+      <li>
+        <a href="#" class="sidebar-nav-item" onclick="window.menu.abrir('gestao_vagas')">
+          <div class="sidebar-nav-icon">
+            <i class="fas fa-door-open"></i>
+          </div>
+          <span>Gestão de Vagas</span>
+        </a>
+      </li>
+
+      <li class="sidebar-section-title">Sistema</li>
+
+      <li>
+        <a href="#" class="sidebar-nav-item">
+          <div class="sidebar-nav-icon">
+            <i class="fas fa-user-cog"></i>
+          </div>
+          <span>Configurações</span>
+        </a>
+      </li>
+
+      <li>
+        <a href="#" class="sidebar-nav-item">
+          <div class="sidebar-nav-icon">
+            <i class="fas fa-cog"></i>
+          </div>
+          <span>Billing</span>
+        </a>
+      </li>
+    </ul>
+
+    <div class="sidebar-footer">
+      <a href="#" class="sidebar-nav-item" onclick="window.auth.sair()">
+        <div class="sidebar-nav-icon">
+          <i class="fas fa-sign-out-alt"></i>
+        </div>
+        <span>Sair</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <div class="page-header">
+      <p class="page-subtitle">SISTEMA ACADÊMICO</p>
+      <h1 class="page-title">Cursos e Turmas</h1>
+      <div class="actions">
+        <button id="recarregar" type="button" class="btn btn-secondary">
+          <i class="fas fa-sync-alt"></i> Recarregar
+        </button>
+      </div>
+    </div>
+
+    <div class="cursos-card">
+      <div class="cursos-header">
+        <h2 class="cursos-title">Cursos</h2>
+      </div>
+      <div id="cursos-container">
+        <div class="empty-state">
+          <div class="skeleton skeleton-text"></div>
+          <p>Carregando cursos...</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Detalhes da Turma -->
+  <div id="modal-turma" class="modal-overlay">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modal-turma-title">Detalhes da Turma</h3>
+        <button class="modal-close" onclick="fecharModal()">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <div id="modal-turma-content"></div>
+    </div>
+  </div>
+
+</body>
+</html>
