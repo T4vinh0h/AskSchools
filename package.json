@@ -8,6 +8,7 @@
     "start": "electron ."
   },
   "dependencies": {
+    "chart.js": "^4.6.3",
     "dotenv": "^18.0.10",
     "mysql2": "^3.24.6",
     "node-cron": "^4.6.0"
