@@ -1,6 +1,32 @@
 const recarregarBtn = document.getElementById('recarregar');
 if (recarregarBtn) {
-  recarregarBtn.addEventListener('click', carregarDados);
+  recarregarBtn.addEventListener('click', () => carregarDados());
+}
+
+const aplicarFiltrosBtn = document.getElementById('aplicarFiltros');
+const limparFiltrosBtn = document.getElementById('limparFiltros');
+const filtroCurso = document.getElementById('filtroCurso');
+const filtroStatus = document.getElementById('filtroStatus');
+const filtroTurno = document.getElementById('filtroTurno');
+
+if (aplicarFiltrosBtn) {
+  aplicarFiltrosBtn.addEventListener('click', () => {
+    const filtros = {
+      curso_id: filtroCurso.value || null,
+      status: filtroStatus.value || null,
+      turno: filtroTurno.value || null
+    };
+    carregarDados(filtros);
+  });
+}
+
+if (limparFiltrosBtn) {
+  limparFiltrosBtn.addEventListener('click', () => {
+    if (filtroCurso) filtroCurso.value = '';
+    if (filtroStatus) filtroStatus.value = '';
+    if (filtroTurno) filtroTurno.value = '';
+    carregarDados();
+  });
 }
 
 let intervaloAtualizacao = null;
@@ -8,53 +34,85 @@ let cacheTendencia = null;
 let ultimaAtualizacaoTendencia = null;
 let usarDadosSimulados = false;
 
+// Mapa para gerenciar instâncias de Chart.js e evitar memory leaks
+const sparklineCharts = new Map();
+
 // Função para gerar dados de tendência simulados (fallback)
 function gerarTendenciaSimulada(valorAtual) {
   const pontos = 7;
   const dados = [];
-  let valor = valorAtual * 0.8;
+  const valorInicial = valorAtual * 0.85;
 
   for (let i = 0; i < pontos; i++) {
-    const variacao = 1 + (Math.random() * 0.2 - 0.1);
-    valor = valor * variacao;
-    if (i === pontos - 1) {
-      valor = valorAtual;
-    }
-    dados.push(Math.round(valor));
+    // Progressão linear consistente do valor inicial até o valor atual
+    const progresso = i / (pontos - 1);
+    const valor = valorInicial + (valorAtual - valorInicial) * progresso;
+    dados.push(parseFloat(valor.toFixed(1)));
   }
 
   const tendencia = dados[pontos - 1] - dados[0];
   return { dados, tendencia };
 }
 
-// Função para criar sparkline SVG
-function criarSparkline(dados, cor) {
-  const width = 60;
-  const height = 20;
-  const padding = 2;
+// Função para criar sparkline usando Chart.js
+function criarSparkline(canvasId, dados, cor) {
+  // Destruir chart anterior se existir
+  if (sparklineCharts.has(canvasId)) {
+    const chartAnterior = sparklineCharts.get(canvasId);
+    chartAnterior.destroy();
+    sparklineCharts.delete(canvasId);
+  }
 
-  const min = Math.min(...dados);
-  const max = Math.max(...dados);
-  const range = max - min || 1;
+  const canvas = document.getElementById(canvasId);
+  if (!canvas) return;
 
-  const pontos = dados.map((valor, index) => {
-    const x = padding + (index / (dados.length - 1)) * (width - padding * 2);
-    const y = height - padding - ((valor - min) / range) * (height - padding * 2);
-    return `${x},${y}`;
-  }).join(' ');
+  const ctx = canvas.getContext('2d');
 
-  return `
-    <svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" style="overflow: visible;">
-      <polyline
-        points="${pontos}"
-        fill="none"
-        stroke="${cor}"
-        stroke-width="2"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-      />
-    </svg>
-  `;
+  const chart = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: dados.map((_, i) => i),
+      datasets: [{
+        data: dados,
+        borderColor: cor,
+        borderWidth: 2,
+        pointRadius: 0,
+        pointHoverRadius: 3,
+        fill: false,
+        tension: 0.3
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          enabled: true,
+          displayColors: false,
+          callbacks: {
+            label: (context) => context.parsed.y.toFixed(1) + '%'
+          }
+        }
+      },
+      scales: {
+        x: { display: false },
+        y: { display: false }
+      },
+      interaction: {
+        intersect: false,
+        mode: 'index'
+      }
+    }
+  });
+
+  sparklineCharts.set(canvasId, chart);
+}
+
+// Função para limpar todos os sparkline charts
+function limparSparklineCharts() {
+  sparklineCharts.forEach((chart) => chart.destroy());
+  sparklineCharts.clear();
 }
 
 // Função para buscar dados de tendência do backend
@@ -78,20 +136,34 @@ async function buscarTendencia() {
   }
 }
 
-async function carregarDados() {
+async function carregarDados(filtros = {}) {
   try {
+    // Limpar charts anteriores
+    limparSparklineCharts();
+
     // Buscar tendência em paralelo (atualiza a cada 5 minutos)
     if (!cacheTendencia || !ultimaAtualizacaoTendencia || (new Date() - ultimaAtualizacaoTendencia) > 300000) {
       buscarTendencia();
     }
 
-    const [totaisRes, matriculasPorCursoRes, alunosSemMatriculaRes, cursosSemAlunosRes, ocupacaoRes] = await Promise.all([
+    const [totaisRes, matriculasPorCursoRes, alunosSemMatriculaRes, cursosSemAlunosRes, ocupacaoRes, cursosRes] = await Promise.all([
       window.dashboard.totais(),
-      window.dashboard.matriculasPorCurso(),
+      window.dashboard.matriculasPorCurso(filtros),
       window.dashboard.alunosSemMatricula(),
       window.dashboard.cursosSemAlunos(),
-      window.dashboard.ocupacaoPorCurso()
+      window.dashboard.ocupacaoPorCurso(),
+      window.api.listarCursos()
     ]);
+
+    // Preencher select de cursos se ainda não foi preenchido
+    if (filtroCurso && filtroCurso.options.length <= 1 && cursosRes.ok) {
+      cursosRes.dados.forEach(curso => {
+        const option = document.createElement('option');
+        option.value = curso.id;
+        option.textContent = curso.nome;
+        filtroCurso.appendChild(option);
+      });
+    }
 
     const totais = totaisRes.dados;
     const matriculasPorCurso = matriculasPorCursoRes.dados;
@@ -105,36 +177,38 @@ async function carregarDados() {
 
     const tbody = document.getElementById('tabelaMatriculasPorCurso');
     tbody.innerHTML = '';
-    matriculasPorCurso.forEach(curso => {
+    matriculasPorCurso.forEach((curso, index) => {
       const participacao = totais.matriculas > 0 ? ((curso.total_matriculas / totais.matriculas) * 100).toFixed(1) : 0;
+      const canvasId = `sparkline-curso-${curso.id}`;
 
       // Buscar dados de tendência real para este curso, ou usar simulados
-      let sparkline = '';
+      let dadosTendencia = [];
+      let corTendencia = 'var(--text-secondary)';
+
       if (usarDadosSimulados || !cacheTendencia || cacheTendencia.length === 0) {
         // Usar dados simulados baseados na porcentagem
         const tendencia = gerarTendenciaSimulada(parseFloat(participacao));
-        const corTendencia = tendencia.tendencia > 0 ? 'var(--accent-green)' : (tendencia.tendencia < 0 ? 'var(--accent-red)' : 'var(--text-secondary)');
-        sparkline = criarSparkline(tendencia.dados, corTendencia);
+        dadosTendencia = tendencia.dados;
+        corTendencia = tendencia.tendencia > 0 ? 'var(--accent-green)' : (tendencia.tendencia < 0 ? 'var(--accent-red)' : 'var(--text-secondary)');
       } else {
         // Usar dados reais - converter totais para porcentagens para consistência visual
         const tendenciaCurso = cacheTendencia.find(t => t.curso_id === curso.id);
         if (tendenciaCurso && tendenciaCurso.dados && tendenciaCurso.dados.length > 1) {
           // Converter totais históricos para porcentagens baseadas no total atual
-          const dadosTendencia = tendenciaCurso.dados.map(d => {
+          dadosTendencia = tendenciaCurso.dados.map(d => {
             // Estimar porcentagem histórica assumindo total de matrículas relativamente estável
             return (d.total / (totais.matriculas || 1)) * 100;
           });
           // Adicionar a porcentagem atual como último ponto
           dadosTendencia.push(parseFloat(participacao));
-          
+
           const tendenciaGeral = dadosTendencia[dadosTendencia.length - 1] - dadosTendencia[0];
-          const corTendencia = tendenciaGeral > 0 ? 'var(--accent-green)' : (tendenciaGeral < 0 ? 'var(--accent-red)' : 'var(--text-secondary)');
-          sparkline = criarSparkline(dadosTendencia, corTendencia);
+          corTendencia = tendenciaGeral > 0 ? 'var(--accent-green)' : (tendenciaGeral < 0 ? 'var(--accent-red)' : 'var(--text-secondary)');
         } else {
           // Fallback para simulados se não tiver dados reais para este curso
           const tendencia = gerarTendenciaSimulada(parseFloat(participacao));
-          const corTendencia = tendencia.tendencia > 0 ? 'var(--accent-green)' : (tendencia.tendencia < 0 ? 'var(--accent-red)' : 'var(--text-secondary)');
-          sparkline = criarSparkline(tendencia.dados, corTendencia);
+          dadosTendencia = tendencia.dados;
+          corTendencia = tendencia.tendencia > 0 ? 'var(--accent-green)' : (tendencia.tendencia < 0 ? 'var(--accent-red)' : 'var(--text-secondary)');
         }
       }
 
@@ -145,11 +219,18 @@ async function carregarDados() {
         <td>
           <div style="display: flex; align-items: center; gap: 8px;">
             <span>${participacao}%</span>
-            ${sparkline}
+            <div style="width: 60px; height: 20px;">
+              <canvas id="${canvasId}"></canvas>
+            </div>
           </div>
         </td>
       `;
       tbody.appendChild(tr);
+
+      // Criar o chart após adicionar ao DOM
+      setTimeout(() => {
+        criarSparkline(canvasId, dadosTendencia, corTendencia);
+      }, 0);
     });
 
     const divAlunosSem = document.getElementById('listaAlunosSemMatricula');
@@ -203,6 +284,7 @@ function pararAtualizacaoAutomatica() {
     clearInterval(intervaloAtualizacao);
     intervaloAtualizacao = null;
   }
+  limparSparklineCharts();
 }
 
 iniciarAtualizacaoAutomatica();
