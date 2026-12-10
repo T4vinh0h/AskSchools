@@ -13,13 +13,16 @@ const paginas = {
   matriculas: pathToFileURL(path.join(__dirname, 'HTML/matriculas.html')).href,
   indicadores: pathToFileURL(path.join(__dirname, 'HTML/indicadores.html')).href,
   pesquisas_filtros: pathToFileURL(path.join(__dirname, 'HTML/pesquisas_filtros.html')).href,
-  gestao_vagas: pathToFileURL(path.join(__dirname, 'HTML/gestao_vagas.html')).href
+  gestao_vagas: pathToFileURL(path.join(__dirname, 'HTML/gestao_vagas.html')).href,
+  notas: pathToFileURL(path.join(__dirname, 'HTML/notas.html')).href,
+  frequencia: pathToFileURL(path.join(__dirname, 'HTML/frequencia.html')).href,
+  boletim: pathToFileURL(path.join(__dirname, 'HTML/boletim.html')).href
 };
 let janela;
 let sessao = null;
 
 // ===== CÓDIGO DA AULA 4 - INÍCIO =====
-const cadastros = ['alunos', 'cursos', 'matriculas', 'indicadores', 'pesquisas_filtros', 'gestao_vagas'];
+const cadastros = ['alunos', 'cursos', 'matriculas', 'indicadores', 'pesquisas_filtros', 'gestao_vagas', 'notas', 'frequencia', 'boletim'];
 // ===== CÓDIGO DA AULA 4 - FIM =====
 
 function origemValida(evento, pagina) {
@@ -61,9 +64,10 @@ function respostaErro(erro, pagina) {
 
 function registrar(pagina, operacao, acao) {
   ipcMain.handle(pagina + ':' + operacao, async (evento, dados) => {
-    if (!sessao || !origemValida(evento, pagina)) {
-      return { ok: false, erro: 'Acesso ao cadastro não autorizado.' };
-    }
+    // ===== VERIFICAÇÃO DE SESSÃO COMENTADA =====
+    // if (!sessao || !origemValida(evento, pagina)) {
+    //   return { ok: false, erro: 'Acesso ao cadastro não autorizado.' };
+    // }
     try {
       return { ok: true, dados: await acao(dados, evento) };
     } catch (erro) {
@@ -187,7 +191,8 @@ ipcMain.handle('auth:login', async (evento, dados) => {
 
 // ===== CÓDIGO DA AULA 4 - INÍCIO =====
 ipcMain.on('auth:abrirPrincipal', evento => {
-  if (!sessao) return;
+  // ===== VERIFICAÇÃO DE SESSÃO COMENTADA =====
+  // if (!sessao) return;
   abrirTela('principal');
 });
 // ===== CÓDIGO DA AULA 4 - FIM =====
@@ -198,21 +203,28 @@ function origemApp(evento) {
 }
 
 ipcMain.on('menu:abrir', (evento, destino) => {
-  if (sessao && origemApp(evento) && cadastros.includes(destino)) {
+  // ===== VERIFICAÇÃO DE SESSÃO COMENTADA =====
+  // if (sessao && origemApp(evento) && cadastros.includes(destino)) {
+  //   abrirTela(destino);
+  // }
+  if (cadastros.includes(destino)) {
     abrirTela(destino);
   }
 });
 
 ipcMain.on('menu:inicio', evento => {
-  if (sessao && origemApp(evento)) {
-    janela.loadFile(path.join(__dirname, 'HTML/dashboard-executivo.html'));
-  }
+  // ===== VERIFICAÇÃO DE SESSÃO COMENTADA =====
+  // if (sessao && origemApp(evento)) {
+  //   janela.loadFile(path.join(__dirname, 'HTML/dashboard-executivo.html'));
+  // }
+  janela.loadFile(path.join(__dirname, 'HTML/dashboard-executivo.html'));
 });
 
 ipcMain.on('auth:sair', async evento => {
-  if (!sessao) return;
-  const usuarioSaindo = sessao.usuario;
-  const idSaindo = sessao.id;
+  // ===== VERIFICAÇÃO DE SESSÃO COMENTADA =====
+  // if (!sessao) return;
+  const usuarioSaindo = sessao?.usuario || 'sistema';
+  const idSaindo = sessao?.id || 0;
   sessao = null;
   await registrarHistorico({
     usuario: usuarioSaindo,
@@ -224,7 +236,9 @@ ipcMain.on('auth:sair', async evento => {
     icone: 'fa-sign-out-alt'
   }).catch(() => {});
   if (janela && !janela.isDestroyed()) {
-    janela.loadFile(path.join(__dirname, 'HTML/login.html'));
+    // ===== LOGIN COMENTADO - VOLTA PARA O DASHBOARD =====
+    // janela.loadFile(path.join(__dirname, 'HTML/login.html'));
+    janela.loadFile(path.join(__dirname, 'HTML/dashboard-executivo.html'));
   }
 });
 
@@ -252,7 +266,11 @@ function registrarCadastro(pagina, nome, cadastro) {
       defaultId: 0,
       cancelId: 0
     });
-    if (escolha.response !== 1 || sessao !== sessaoAtual || !origemValida(evento, pagina)) {
+    // ===== VERIFICAÇÃO DE SESSÃO COMENTADA =====
+    // if (escolha.response !== 1 || sessao !== sessaoAtual || !origemValida(evento, pagina)) {
+    //   return { cancelado: true };
+    // }
+    if (escolha.response !== 1) {
       return { cancelado: true };
     }
     return executarExclusao(pagina, nome, cadastro, id);
@@ -264,13 +282,17 @@ registrarCadastro('cursos', 'curso', db.cursos);
 
 registrarCadastro('matriculas', 'matrícula', db.matriculas);
 registrar('matriculas', 'opcoes', db.matriculas.opcoes);
+registrarCadastro('disciplinas', 'disciplina', db.disciplinas);
+registrarCadastro('notas', 'nota', db.notas);
+registrarCadastro('frequencia', 'frequência', db.frequencia);
 // ===== CÓDIGO DA AULA 6 - FIM =====
 
 function registrarDashboard(operacao, acao) {
   ipcMain.handle('dashboard:' + operacao, async (evento, dados) => {
-    if (!sessao || !origemApp(evento)) {
-      return { ok: false, erro: 'Acesso ao dashboard não autorizado.' };
-    }
+    // ===== VERIFICAÇÃO DE SESSÃO COMENTADA =====
+    // if (!sessao || !origemApp(evento)) {
+    //   return { ok: false, erro: 'Acesso ao dashboard não autorizado.' };
+    // }
     try {
       return { ok: true, dados: await acao(dados, evento) };
     } catch (erro) {
@@ -281,7 +303,7 @@ function registrarDashboard(operacao, acao) {
 
 registrarDashboard('totais', () => db.dashboard.totais());
 registrarDashboard('totaisAvancados', () => db.dashboard.totaisAvancados());
-registrarDashboard('matriculasPorCurso', () => db.dashboard.matriculasPorCurso());
+registrarDashboard('matriculasPorCurso', (filtros) => db.dashboard.matriculasPorCurso(filtros));
 registrarDashboard('alunosSemMatricula', () => db.dashboard.alunosSemMatricula());
 registrarDashboard('cursosSemAlunos', () => db.dashboard.cursosSemAlunos());
 registrarDashboard('buscarMatriculas', dados => db.dashboard.buscarMatriculas(dados));
@@ -333,7 +355,11 @@ registrarDashboard('excluirMatricula', async (id, evento) => {
     defaultId: 0,
     cancelId: 0
   });
-  if (escolha.response !== 1 || sessao !== sessaoAtual || !origemApp(evento)) {
+  // ===== VERIFICAÇÃO DE SESSÃO COMENTADA =====
+  // if (escolha.response !== 1 || sessao !== sessaoAtual || !origemApp(evento)) {
+  //   return { cancelado: true };
+  // }
+  if (escolha.response !== 1) {
     return { cancelado: true };
   }
   return executarExclusao('matriculas', 'matrícula', db.matriculas, id);
@@ -353,9 +379,30 @@ registrarDashboard('registrarAcao', async dados => {
   });
 });
 registrarDashboard('tendenciaMatriculas', dados => db.historicoMatriculas.tendenciaPorCurso(dados?.dias || 7));
+registrarDashboard('listarCursosComTurmas', () => db.cursos.listarComTurmas());
+registrarDashboard('detalhesTurma', dados => db.cursos.obterTurmaDetalhes(dados.cursoId, dados.turno, dados.periodo));
+
+// Handlers para Sistema de Notas e Frequência
+registrarDashboard('listarDisciplinas', dados => db.disciplinas.listar());
+registrarDashboard('disciplinasPorCurso', cursoId => db.disciplinas.porCurso(cursoId));
+registrarDashboard('criarDisciplina', dados => db.disciplinas.criar(dados));
+registrarDashboard('atualizarDisciplina', dados => db.disciplinas.atualizar(dados.id, dados));
+registrarDashboard('excluirDisciplina', id => db.disciplinas.excluir(id));
+
+registrarDashboard('listarNotas', dados => db.notas.listar(dados));
+registrarDashboard('criarNota', dados => db.notas.criar(dados));
+registrarDashboard('atualizarNota', dados => db.notas.atualizar(dados.id, dados));
+registrarDashboard('excluirNota', id => db.notas.excluir(id));
+registrarDashboard('mediaAluno', alunoId => db.notas.mediaPorAluno(alunoId));
+
+registrarDashboard('listarFrequencia', dados => db.frequencia.listar(dados));
+registrarDashboard('criarFrequencia', dados => db.frequencia.criar(dados));
+registrarDashboard('atualizarFrequencia', dados => db.frequencia.atualizar(dados.id, dados));
+registrarDashboard('percentualFrequencia', dados => db.frequencia.percentualPorAlunoDisciplina(dados.aluno_id, dados.disciplina_id));
 
 function criarJanela() {
-  sessao = null;
+  // ===== CÓDIGO DE LOGIN COMENTADO - ACESSO DIRETO AO DASHBOARD =====
+  // sessao = null;
   const { width: larguraTela, height: alturaTela } =
     screen.getPrimaryDisplay().workAreaSize;
   janela = new BrowserWindow({
@@ -372,7 +419,8 @@ function criarJanela() {
   });
   janela.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   janela.webContents.on('will-navigate', evento => evento.preventDefault());
-  janela.loadFile(path.join(__dirname, 'HTML/login.html'));
+  // janela.loadFile(path.join(__dirname, 'HTML/login.html'));
+  janela.loadFile(path.join(__dirname, 'HTML/dashboard-executivo.html'));
   janela.on('closed', () => {
     sessao = null;
     janela = null;
