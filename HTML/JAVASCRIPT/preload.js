@@ -50,7 +50,33 @@ contextBridge.exposeInMainWorld('dashboard', {
   excluirMatricula: id => ipcRenderer.invoke('dashboard:excluirMatricula', id),
   historico: (limite = 50) => ipcRenderer.invoke('dashboard:historico', { limite }),
   registrarAcao: dados => ipcRenderer.invoke('dashboard:registrarAcao', dados),
-  tendenciaMatriculas: dados => ipcRenderer.invoke('dashboard:tendenciaMatriculas', dados)
+  tendenciaMatriculas: dados => ipcRenderer.invoke('dashboard:tendenciaMatriculas', dados),
+  listarCursosComTurmas: () => ipcRenderer.invoke('dashboard:listarCursosComTurmas'),
+  detalhesTurma: dados => ipcRenderer.invoke('dashboard:detalhesTurma', dados)
+});
+
+contextBridge.exposeInMainWorld('api', {
+  listarAlunos: () => ipcRenderer.invoke('alunos:listar'),
+  listarCursos: () => ipcRenderer.invoke('cursos:listar'),
+  listarMatriculas: () => ipcRenderer.invoke('matriculas:listar')
+});
+
+// Sistema de Notas e Frequência
+contextBridge.exposeInMainWorld('disciplinas', {
+  ...apiCadastro('disciplinas'),
+  porCurso: cursoId => ipcRenderer.invoke('dashboard:disciplinasPorCurso', cursoId)
+});
+
+contextBridge.exposeInMainWorld('notas', {
+  ...apiCadastro('notas'),
+  listar: dados => ipcRenderer.invoke('dashboard:listarNotas', dados),
+  mediaAluno: alunoId => ipcRenderer.invoke('dashboard:mediaAluno', alunoId)
+});
+
+contextBridge.exposeInMainWorld('frequencia', {
+  ...apiCadastro('frequencia'),
+  listar: dados => ipcRenderer.invoke('dashboard:listarFrequencia', dados),
+  percentual: dados => ipcRenderer.invoke('dashboard:percentualFrequencia', dados)
 });
 
 // contextBridge.exposeInMainWorld('auth', {
