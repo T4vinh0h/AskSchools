@@ -1,5 +1,6 @@
 (function () {
   const CHAVE_CONFIG = 'askschools.configuracoes';
+  const CHAVE_TEMA = 'askschools.tema';
 
   const configPadrao = {
     nomeInstituicao: 'AskSchools',
@@ -17,6 +18,29 @@
 
   function salvarConfig(dados) {
     localStorage.setItem(CHAVE_CONFIG, JSON.stringify(dados));
+  }
+
+  function lerTema() {
+    return localStorage.getItem(CHAVE_TEMA) || 'dark';
+  }
+
+  function salvarTema(tema) {
+    localStorage.setItem(CHAVE_TEMA, tema);
+    aplicarTema(tema);
+  }
+
+  function alternarTema() {
+    const temaAtual = lerTema();
+    const novoTema = temaAtual === 'dark' ? 'light' : 'dark';
+    salvarTema(novoTema);
+  }
+
+  function aplicarTema(tema) {
+    if (tema === 'light') {
+      document.body.classList.add('light-mode');
+    } else {
+      document.body.classList.remove('light-mode');
+    }
   }
 
   function garantirEstilos() {
@@ -52,6 +76,7 @@
         margin-left: auto; transition: background .2s ease, color .2s ease;
       }
       .sidebar-toggle:hover { background: rgba(255,255,255,.08); color: var(--text-primary, #fff); }
+      .sidebar-toggle:last-child { margin-left: 8px; }
       .sidebar-abrir {
         display: none; position: fixed; top: 12px; left: 12px; z-index: 2500;
         width: 40px; height: 40px; align-items: center; justify-content: center;
@@ -198,6 +223,11 @@
 
   document.addEventListener('keydown', evento => {
     if (evento.key === 'Escape') fechar();
+    // Atalho para alternar tema: Ctrl+Shift+T
+    if (evento.ctrlKey && evento.shiftKey && evento.key === 'T') {
+      evento.preventDefault();
+      alternarTema();
+    }
   });
 
   const CHAVE_SIDEBAR = 'askschools.sidebar';
@@ -219,6 +249,7 @@
   function garantirControleSidebar() {
     garantirEstilos();
     aplicarEstadoSidebar();
+    aplicarTema(lerTema());
 
     const sidebar = document.querySelector('.sidebar');
     if (!sidebar) return;
@@ -233,6 +264,7 @@
 
     const cabecalho = sidebar.querySelector('.sidebar-header');
     if (cabecalho) {
+      // Botão de fechar sidebar
       const fechar = document.createElement('button');
       fechar.type = 'button';
       fechar.className = 'sidebar-toggle';
@@ -240,6 +272,19 @@
       fechar.innerHTML = '<i class="fas fa-angles-left"></i>';
       fechar.addEventListener('click', alternarSidebar);
       cabecalho.appendChild(fechar);
+
+      // Botão de toggle de tema
+      const temaToggle = document.createElement('button');
+      temaToggle.type = 'button';
+      temaToggle.className = 'sidebar-toggle';
+      temaToggle.title = 'Alternar tema (Ctrl+Shift+T)';
+      temaToggle.innerHTML = `<i class="fas ${lerTema() === 'dark' ? 'fa-moon' : 'fa-sun'}"></i>`;
+      temaToggle.addEventListener('click', () => {
+        alternarTema();
+        const icon = temaToggle.querySelector('i');
+        icon.className = lerTema() === 'dark' ? 'fas fa-moon' : 'fas fa-sun';
+      });
+      cabecalho.appendChild(temaToggle);
     }
   }
 
@@ -262,5 +307,5 @@
     });
   });
 
-  window.sistema = { abrirConfiguracoes, abrirBilling, fechar, lerConfig };
+  window.sistema = { abrirConfiguracoes, abrirBilling, fechar, lerConfig, alternarTema, lerTema };
 })();
