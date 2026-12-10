@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; font-src https://cdnjs.cloudflare.com; object-src 'none'; base-uri 'none'; connect-src 'self'">
+  <title>Boletim Escolar</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="CSS/dashboard-theme.css">
+  <script src="JAVASCRIPT/sistema-ui.js" defer></script>
+  <script src="JAVASCRIPT/boletim.js" defer></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">
+        <i class="fas fa-graduation-cap"></i>
+        <span>AskSchools</span>
+      </div>
+    </div>
+
+    <ul class="sidebar-nav">
+      <li class="sidebar-section-title">Acadêmico</li>
+
+      <li>
+        <a href="#" class="sidebar-nav-item" onclick="window.menu.abrir('dashboard-executivo')">
+          <div class="sidebar-nav-icon">
+            <i class="fas fa-home"></i>
+          </div>
+          <span>Dashboard</span>
+        </a>
+      </li>
+
+      <li>
+        <a href="#" class="sidebar-nav-item" onclick="window.menu.abrir('alunos')">
+          <div class="sidebar-nav-icon">
+            <i class="fas fa-user-graduate"></i>
+          </div>
+          <span>Alunos</span>
+        </a>
+      </li>
+
+      <li>
+        <a href="#" class="sidebar-nav-item" onclick="window.menu.abrir('cursos')">
+          <div class="sidebar-nav-icon">
+            <i class="fas fa-book"></i>
+          </div>
+          <span>Cursos</span>
+        </a>
+      </li>
+
+      <li>
+        <a href="#" class="sidebar-nav-item" onclick="window.menu.abrir('matriculas')">
+          <div class="sidebar-nav-icon">
+            <i class="fas fa-clipboard-list"></i>
+          </div>
+          <span>Matrículas</span>
+        </a>
+      </li>
+
+      <li>
+        <a href="#" class="sidebar-nav-item" onclick="window.menu.abrir('indicadores')">
+          <div class="sidebar-nav-icon">
+            <i class="fas fa-chart-line"></i>
+          </div>
+          <span>Indicadores</span>
+        </a>
+      </li>
+
+      <li class="sidebar-section-title">Avaliação</li>
+
+      <li>
+        <a href="#" class="sidebar-nav-item" onclick="window.menu.abrir('notas')">
+          <div class="sidebar-nav-icon">
+            <i class="fas fa-edit"></i>
+          </div>
+          <span>Notas</span>
+        </a>
+      </li>
+
+      <li>
+        <a href="#" class="sidebar-nav-item" onclick="window.menu.abrir('frequencia')">
+          <div class="sidebar-nav-icon">
+            <i class="fas fa-calendar-check"></i>
+          </div>
+          <span>Frequência</span>
+        </a>
+      </li>
+
+      <li>
+        <a href="#" class="sidebar-nav-item active">
+          <div class="sidebar-nav-icon">
+            <i class="fas fa-file-alt"></i>
+          </div>
+          <span>Boletim</span>
+        </a>
+      </li>
+
+      <li class="sidebar-section-title">Sistema</li>
+
+      <li>
+        <a href="#" class="sidebar-nav-item">
+          <div class="sidebar-nav-icon">
+            <i class="fas fa-user-cog"></i>
+          </div>
+          <span>Configurações</span>
+        </a>
+      </li>
+
+      <li>
+        <a href="#" class="sidebar-nav-item">
+          <div class="sidebar-nav-icon">
+            <i class="fas fa-cog"></i>
+          </div>
+          <span>Billing</span>
+        </a>
+      </li>
+    </ul>
+
+    <div class="sidebar-footer">
+      <a href="#" class="sidebar-nav-item" onclick="window.auth.sair()">
+        <div class="sidebar-nav-icon">
+          <i class="fas fa-sign-out-alt"></i>
+        </div>
+        <span>Sair</span>
+      </a>
+    </div>
+  </aside>
+
+  <div class="main-content">
+    <div class="page-header">
+      <p class="page-subtitle">AVALIAÇÃO</p>
+      <h1 class="page-title">Boletim Escolar</h1>
+      <div class="actions">
+        <button id="imprimirBoletim" type="button" class="btn btn-primary" data-tooltip="Imprimir boletim">
+          <i class="fas fa-print"></i> Imprimir
+        </button>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom: 20px;">
+      <div class="card-header">
+        <h2 class="card-title">Selecionar Aluno</h2>
+      </div>
+      <div style="padding: 16px; display: flex; gap: 12px; align-items: flex-end;">
+        <div style="flex: 1; min-width: 300px;">
+          <label class="form-label">Aluno</label>
+          <select id="selecionarAluno" class="form-input" style="width: 100%;">
+            <option value="">Selecione um aluno</option>
+          </select>
+        </div>
+        <button id="gerarBoletim" class="btn btn-primary">Gerar Boletim</button>
+      </div>
+    </div>
+
+    <div id="boletimContainer" style="display: none;">
+      <div class="card" style="margin-bottom: 20px;">
+        <div class="card-header">
+          <h2 class="card-title">Dados do Aluno</h2>
+        </div>
+        <div style="padding: 16px;">
+          <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px;">
+            <div>
+              <label style="font-size: 12px; color: var(--text-secondary);">Nome</label>
+              <div style="font-size: 16px; font-weight: 600;" id="boletimNome">-</div>
+            </div>
+            <div>
+              <label style="font-size: 12px; color: var(--text-secondary);">E-mail</label>
+              <div style="font-size: 16px;" id="boletimEmail">-</div>
+            </div>
+            <div>
+              <label style="font-size: 12px; color: var(--text-secondary);">Curso</label>
+              <div style="font-size: 16px;" id="boletimCurso">-</div>
+            </div>
+            <div>
+              <label style="font-size: 12px; color: var(--text-secondary);">Média Geral</label>
+              <div style="font-size: 24px; font-weight: 700; color: var(--accent-green);" id="boletimMedia">-</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Notas por Disciplina</h2>
+        </div>
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Disciplina</th>
+                <th>1º Bim</th>
+                <th>2º Bim</th>
+                <th>3º Bim</th>
+                <th>4º Bim</th>
+                <th>Média</th>
+                <th>Frequência</th>
+                <th>Situação</th>
+              </tr>
+            </thead>
+            <tbody id="tabelaBoletim">
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
