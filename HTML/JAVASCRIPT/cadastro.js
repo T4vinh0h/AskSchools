@@ -242,7 +242,32 @@ function iniciarCadastro({ api, tituloNovo, nomeRegistro, camposTabela, carregar
       });
     });
   }
-  // ===== FIM DO CÓDIGO DO BOTÃO GERAR RELATÓRIO =====
+
+  // ===== CÓDIGO DO BOTÃO EXPORTAR CSV =====
+  const exportarCSV = document.getElementById('exportarCSV');
+  if (exportarCSV) {
+    exportarCSV.addEventListener('click', () => {
+      executar(async () => {
+        const registros = await carregarLista();
+        if (window.exportador) {
+          if (nomeRegistro === 'Aluno') {
+            window.exportador.exportarAlunos(registros);
+          } else if (nomeRegistro === 'Curso') {
+            window.exportador.exportarCursos(registros);
+          } else if (nomeRegistro === 'Matrícula') {
+            window.exportador.exportarMatriculas(registros);
+          } else {
+            const tabela = document.querySelector('table');
+            if (tabela) {
+              window.exportador.exportarTabela(tabela, nomeRegistro.toLowerCase());
+            }
+          }
+        }
+      });
+    });
+  }
+  // ===== FIM DO CÓDIGO DO BOTÃO EXPORTAR CSV =====
+
 
   // ===== CÓDIGO DA AULA 6 - INÍCIO =====
   if (cancelar) {
