@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="CSS/dashboard-theme.css">
   <script src="JAVASCRIPT/sistema-ui.js" defer></script>
   <script src="JAVASCRIPT/relatorio.js" defer></script>
+  <script src="JAVASCRIPT/exportador.js" defer></script>
   <script src="JAVASCRIPT/cadastro.js" defer></script>
   <script src="JAVASCRIPT/matriculas.js" defer></script>
 </head>
@@ -152,8 +153,8 @@
         </div>
         
         <div class="actions">
-          <button id="salvar" type="submit" class="btn btn-primary">Cadastrar</button>
-          <button id="cancelar" type="button" class="btn btn-secondary" hidden>Cancelar edição</button>
+          <button id="salvar" type="submit" class="btn btn-primary" data-tooltip="Salvar matrícula no banco de dados">Cadastrar</button>
+          <button id="cancelar" type="button" class="btn btn-secondary" hidden data-tooltip="Cancelar edição e limpar formulário">Cancelar edição</button>
         </div>
       </form>
     </div>
@@ -167,7 +168,10 @@
           <button id="recarregar" type="button" class="btn btn-secondary">
             <i class="fas fa-sync-alt"></i> Atualizar
           </button>
-          <button id="imprimirRelatorio" type="button" class="btn btn-primary">
+          <button id="exportarCSV" type="button" class="btn btn-secondary" data-tooltip="Exportar dados para CSV">
+            <i class="fas fa-file-csv"></i> CSV
+          </button>
+          <button id="imprimirRelatorio" type="button" class="btn btn-primary" data-tooltip="Imprimir relatório de matrículas">
             <i class="fas fa-print"></i> Relatório
           </button>
         </div>
@@ -175,7 +179,7 @@
       
       <div class="table-container">
         <table>
-          <caption id="resumo">Carregando registros...</caption>
+          <caption id="resumo"><div class="skeleton skeleton-text"></div>Carregando registros...</caption>
           <thead>
             <tr>
               <th scope="col">Código</th>
