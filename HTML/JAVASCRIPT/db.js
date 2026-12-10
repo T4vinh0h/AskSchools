@@ -173,6 +173,64 @@ const cursos = {
   async excluir(id) {
     const [resultado] = await pool.execute('DELETE FROM cursos WHERE id = ?', [validarId(id)]);
     return confirmarRegistro(resultado, id, 'Curso não encontrado. Atualize a lista.');
+  },
+
+  async listarComTurmas() {
+    const [cursosRows] = await pool.execute(
+      'SELECT id, nome, carga_horaria, descricao, vagas, data_inicio, data_formatura FROM cursos ORDER BY nome'
+    );
+
+    for (const curso of cursosRows) {
+      const [matriculasRows] = await pool.execute(`
+        SELECT
+          m.id,
+          m.aluno_id,
+          m.curso_id,
+          m.turno,
+          m.periodo_letivo,
+          a.nome,
+          a.email
+        FROM matriculas m
+        JOIN alunos a ON m.aluno_id = a.id
+        WHERE m.curso_id = ? AND m.status = 'ativa'
+        ORDER BY a.nome
+      `, [curso.id]);
+
+      curso.turmas = matriculasRows;
+    }
+
+    return cursosRows;
+  },
+
+  async obterTurmaDetalhes(cursoId, turno, periodo) {
+    const [cursoRows] = await pool.execute(
+      'SELECT id, nome, carga_horaria, descricao, vagas, data_inicio, data_formatura FROM cursos WHERE id = ?',
+      [validarId(cursoId)]
+    );
+
+    if (!cursoRows.length) {
+      return null;
+    }
+
+    const curso = cursoRows[0];
+
+    const [alunosRows] = await pool.execute(`
+      SELECT
+        a.id,
+        a.nome,
+        a.email,
+        m.data_matricula
+      FROM matriculas m
+      JOIN alunos a ON m.aluno_id = a.id
+      WHERE m.curso_id = ? AND m.turno = ? AND m.periodo_letivo = ? AND m.status = 'ativa'
+      ORDER BY a.nome
+    `, [cursoId, turno, periodo]);
+
+    return {
+      curso,
+      turma: { turno, periodo },
+      alunos: alunosRows
+    };
   }
 };
 
@@ -415,14 +473,40 @@ const dashboard = {
       vagas_disponiveis: totalVagas
     };
   },
-  async matriculasPorCurso() {
-    const [linhas] = await pool.execute(`
+  async matriculasPorCurso(filtros = {}) {
+    let query = `
       SELECT c.id, c.nome as curso_nome, COUNT(m.id) as total_matriculas
       FROM cursos c
       LEFT JOIN matriculas m ON c.id = m.curso_id
+    `;
+    const conditions = [];
+    const params = [];
+
+    if (filtros.curso_id) {
+      conditions.push('c.id = ?');
+      params.push(filtros.curso_id);
+    }
+
+    if (filtros.status) {
+      conditions.push('(m.status = ? OR m.status IS NULL)');
+      params.push(filtros.status);
+    }
+
+    if (filtros.turno) {
+      conditions.push('(m.turno = ? OR m.turno IS NULL)');
+      params.push(filtros.turno);
+    }
+
+    if (conditions.length > 0) {
+      query += ' WHERE ' + conditions.join(' AND ');
+    }
+
+    query += `
       GROUP BY c.id, c.nome
       ORDER BY total_matriculas DESC
-    `);
+    `;
+
+    const [linhas] = await pool.execute(query, params);
     return linhas;
   },
   async alunosSemMatricula() {
@@ -838,6 +922,234 @@ const historicoMatriculas = {
   }
 };
 
+// Disciplinas
+const disciplinas = {
+  async listar() {
+    const [linhas] = await pool.execute(`
+      SELECT d.*, c.nome as curso_nome
+      FROM disciplinas d
+      JOIN cursos c ON d.curso_id = c.id
+      ORDER BY c.nome, d.nome
+    `);
+    return linhas;
+  },
+  async porCurso(cursoId) {
+    const [linhas] = await pool.execute(`
+      SELECT * FROM disciplinas WHERE curso_id = ? ORDER BY nome
+    `, [cursoId]);
+    return linhas;
+  },
+  async criar(dados) {
+    const [resultado] = await pool.execute(`
+      INSERT INTO disciplinas (curso_id, nome, carga_horaria)
+      VALUES (?, ?, ?)
+    `, [dados.curso_id, dados.nome, dados.carga_horaria]);
+    return resultado.insertId;
+  },
+  async atualizar(id, dados) {
+    await pool.execute(`
+      UPDATE disciplinas SET curso_id = ?, nome = ?, carga_horaria = ?
+      WHERE id = ?
+    `, [dados.curso_id, dados.nome, dados.carga_horaria, id]);
+  },
+  async excluir(id) {
+    await pool.execute('DELETE FROM disciplinas WHERE id = ?', [id]);
+  }
+};
+
+// Notas
+const notas = {
+  async listar(dados = {}) {
+    let query = `
+      SELECT n.*, a.nome as aluno_nome, d.nome as disciplina_nome, c.nome as curso_nome
+      FROM notas n
+      JOIN alunos a ON n.aluno_id = a.id
+      JOIN disciplinas d ON n.disciplina_id = d.id
+      JOIN cursos c ON d.curso_id = c.id
+    `;
+    const conditions = [];
+    const params = [];
+
+    if (dados.aluno_id) {
+      conditions.push('n.aluno_id = ?');
+      params.push(dados.aluno_id);
+    }
+    if (dados.disciplina_id) {
+      conditions.push('n.disciplina_id = ?');
+      params.push(dados.disciplina_id);
+    }
+    if (dados.bimestre) {
+      conditions.push('n.bimestre = ?');
+      params.push(dados.bimestre);
+    }
+
+    if (conditions.length > 0) {
+      query += ' WHERE ' + conditions.join(' AND ');
+    }
+
+    query += ' ORDER BY n.bimestre, d.nome';
+
+    const [linhas] = await pool.execute(query, params);
+    return linhas;
+  },
+  async criar(dados) {
+    const [resultado] = await pool.execute(`
+      INSERT INTO notas (aluno_id, disciplina_id, matricula_id, bimestre, nota)
+      VALUES (?, ?, ?, ?, ?)
+    `, [dados.aluno_id, dados.disciplina_id, dados.matricula_id, dados.bimestre, dados.nota]);
+    return resultado.insertId;
+  },
+  async atualizar(id, dados) {
+    await pool.execute(`
+      UPDATE notas SET nota = ? WHERE id = ?
+    `, [dados.nota, id]);
+  },
+  async excluir(id) {
+    await pool.execute('DELETE FROM notas WHERE id = ?', [id]);
+  },
+  async mediaPorAluno(alunoId) {
+    const [linhas] = await pool.execute(`
+      SELECT aluno_id, AVG(nota) as media
+      FROM notas
+      WHERE aluno_id = ?
+      GROUP BY aluno_id
+    `, [alunoId]);
+    return linhas[0] || null;
+  }
+};
+
+// Frequência
+const frequencia = {
+  async listar(dados = {}) {
+    let query = `
+      SELECT f.*, a.nome as aluno_nome, d.nome as disciplina_nome
+      FROM frequencia f
+      JOIN alunos a ON f.aluno_id = a.id
+      JOIN disciplinas d ON f.disciplina_id = d.id
+    `;
+    const conditions = [];
+    const params = [];
+
+    if (dados.aluno_id) {
+      conditions.push('f.aluno_id = ?');
+      params.push(dados.aluno_id);
+    }
+    if (dados.disciplina_id) {
+      conditions.push('f.disciplina_id = ?');
+      params.push(dados.disciplina_id);
+    }
+    if (dados.data_inicio) {
+      conditions.push('f.data_aula >= ?');
+      params.push(dados.data_inicio);
+    }
+    if (dados.data_fim) {
+      conditions.push('f.data_aula <= ?');
+      params.push(dados.data_fim);
+    }
+
+    if (conditions.length > 0) {
+      query += ' WHERE ' + conditions.join(' AND ');
+    }
+
+    query += ' ORDER BY f.data_aula DESC';
+
+    const [linhas] = await pool.execute(query, params);
+    return linhas;
+  },
+  async criar(dados) {
+    const [resultado] = await pool.execute(`
+      INSERT INTO frequencia (aluno_id, disciplina_id, data_aula, presente)
+      VALUES (?, ?, ?, ?)
+    `, [dados.aluno_id, dados.disciplina_id, dados.data_aula, dados.presente]);
+    return resultado.insertId;
+  },
+  async atualizar(id, dados) {
+    await pool.execute(`
+      UPDATE frequencia SET presente = ? WHERE id = ?
+    `, [dados.presente, id]);
+  },
+  async percentualPorAlunoDisciplina(alunoId, disciplinaId) {
+    const [linhas] = await pool.execute(`
+      SELECT
+        COUNT(*) as total_aulas,
+        SUM(CASE WHEN presente = TRUE THEN 1 ELSE 0 END) as aulas_presentes
+      FROM frequencia
+      WHERE aluno_id = ? AND disciplina_id = ?
+    `, [alunoId, disciplinaId]);
+    const row = linhas[0] || { total_aulas: 0, aulas_presentes: 0 };
+    if (row.total_aulas === 0) return 0;
+    return Math.round((row.aulas_presentes / row.total_aulas) * 100);
+  }
+};
+
+// Calendário Acadêmico
+const calendario = {
+  async listar(dados = {}) {
+    let query = `
+      SELECT e.*, c.nome as curso_nome
+      FROM eventos_calendario e
+      LEFT JOIN cursos c ON e.curso_id = c.id
+    `;
+    const conditions = [];
+    const params = [];
+
+    if (dados.data_inicio) {
+      conditions.push('e.data_inicio >= ?');
+      params.push(dados.data_inicio);
+    }
+    if (dados.data_fim) {
+      conditions.push('e.data_inicio <= ?');
+      params.push(dados.data_fim);
+    }
+    if (dados.tipo) {
+      conditions.push('e.tipo = ?');
+      params.push(dados.tipo);
+    }
+    if (dados.curso_id) {
+      conditions.push('e.curso_id = ?');
+      params.push(dados.curso_id);
+    }
+
+    if (conditions.length > 0) {
+      query += ' WHERE ' + conditions.join(' AND ');
+    }
+
+    query += ' ORDER BY e.data_inicio ASC';
+
+    const [linhas] = await pool.execute(query, params);
+    return linhas;
+  },
+  async criar(dados) {
+    const [resultado] = await pool.execute(`
+      INSERT INTO eventos_calendario (titulo, descricao, data_inicio, data_fim, tipo, curso_id)
+      VALUES (?, ?, ?, ?, ?, ?)
+    `, [dados.titulo, dados.descricao, dados.data_inicio, dados.data_fim, dados.tipo, dados.curso_id || null]);
+    return resultado.insertId;
+  },
+  async atualizar(id, dados) {
+    await pool.execute(`
+      UPDATE eventos_calendario SET titulo = ?, descricao = ?, data_inicio = ?, data_fim = ?, tipo = ?, curso_id = ?
+      WHERE id = ?
+    `, [dados.titulo, dados.descricao, dados.data_inicio, dados.data_fim, dados.tipo, dados.curso_id || null, id]);
+  },
+  async excluir(id) {
+    await pool.execute('DELETE FROM eventos_calendario WHERE id = ?', [id]);
+  },
+  async porMes(ano, mes) {
+    const dataInicio = `${ano}-${String(mes).padStart(2, '0')}-01`;
+    const dataFim = `${ano}-${String(mes).padStart(2, '0')}-31`;
+
+    const [linhas] = await pool.execute(`
+      SELECT e.*, c.nome as curso_nome
+      FROM eventos_calendario e
+      LEFT JOIN cursos c ON e.curso_id = c.id
+      WHERE e.data_inicio >= ? AND e.data_inicio <= ?
+      ORDER BY e.data_inicio ASC
+    `, [dataInicio, dataFim]);
+    return linhas;
+  }
+};
+
 module.exports = {
   autenticar,
   alunos,
@@ -848,5 +1160,8 @@ module.exports = {
   dashboard,
   historico,
   historicoMatriculas,
+  disciplinas,
+  notas,
+  frequencia,
   fechar
 };
