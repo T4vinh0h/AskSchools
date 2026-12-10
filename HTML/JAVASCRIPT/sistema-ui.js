@@ -52,6 +52,7 @@
         position: fixed; inset: 0; background: rgba(0,0,0,.7);
         display: none; align-items: center; justify-content: center; z-index: 3000;
       }
+      body.light-mode .sistema-overlay { background: rgba(0,0,0,.4); }
       .sistema-overlay.ativo { display: flex; }
       .sistema-modal {
         background: var(--bg-card, #222536); color: var(--text-primary, #fff);
@@ -62,20 +63,20 @@
       .sistema-modal p, .sistema-modal label { color: var(--text-secondary, #9a9cab); }
       .sistema-modal .campo { display: flex; flex-direction: column; gap: 6px; margin: 12px 0; }
       .sistema-modal input {
-        padding: 10px 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,.12);
-        background: rgba(255,255,255,.05); color: inherit;
+        padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border-subtle, rgba(255,255,255,.12));
+        background: var(--bg-overlay-light, rgba(255,255,255,.05)); color: inherit;
       }
       .sistema-acoes { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
       .kpi-card { cursor: pointer; }
       .btn { padding: 10px 20px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; border: none; }
-      .btn-secondary { background: rgba(255,255,255,.1); color: #fff; border: 1px solid rgba(255,255,255,.12); }
-      .btn-primary { background: linear-gradient(135deg, #ff6b35, #fb6340); color: #fff; }
+      .btn-secondary { background: var(--bg-overlay-medium, rgba(255,255,255,.1)); color: var(--text-primary, #fff); border: 1px solid var(--border-subtle, rgba(255,255,255,.12)); }
+      .btn-primary { background: linear-gradient(135deg, #ff6b35, #fb6340); color: var(--text-white, #fff); }
       .sidebar-toggle {
         background: none; border: none; color: var(--text-secondary, #9a9cab);
         font-size: 18px; cursor: pointer; padding: 6px 10px; border-radius: 8px;
         margin-left: auto; transition: background .2s ease, color .2s ease;
       }
-      .sidebar-toggle:hover { background: rgba(255,255,255,.08); color: var(--text-primary, #fff); }
+      .sidebar-toggle:hover { background: var(--bg-overlay-light, rgba(255,255,255,.08)); color: var(--text-primary, #fff); }
       .sidebar-toggle:last-child { margin-left: 8px; }
       .sidebar-abrir {
         display: none; position: fixed; top: 12px; left: 12px; z-index: 2500;
@@ -83,7 +84,7 @@
         background: var(--bg-card, #222536); color: var(--text-primary, #fff);
         border: 1px solid var(--border-subtle, rgba(255,255,255,.08));
         border-radius: 10px; font-size: 16px; cursor: pointer;
-        box-shadow: 0 4px 15px rgba(0,0,0,.3);
+        box-shadow: var(--shadow-card, 0 4px 15px rgba(0,0,0,.3));
       }
       body.sidebar-oculta .sidebar { display: none !important; }
       body.sidebar-oculta .sidebar-abrir { display: flex; }

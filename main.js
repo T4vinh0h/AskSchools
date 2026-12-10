@@ -67,10 +67,9 @@ function respostaErro(erro, pagina) {
 
 function registrar(pagina, operacao, acao) {
   ipcMain.handle(pagina + ':' + operacao, async (evento, dados) => {
-    // ===== VERIFICAÇÃO DE SESSÃO COMENTADA =====
-    // if (!sessao || !origemValida(evento, pagina)) {
-    //   return { ok: false, erro: 'Acesso ao cadastro não autorizado.' };
-    // }
+    if (!sessao || !origemValida(evento, pagina)) {
+      return { ok: false, erro: 'Acesso ao cadastro não autorizado.' };
+    }
     try {
       return { ok: true, dados: await acao(dados, evento) };
     } catch (erro) {
@@ -194,8 +193,7 @@ ipcMain.handle('auth:login', async (evento, dados) => {
 
 // ===== CÓDIGO DA AULA 4 - INÍCIO =====
 ipcMain.on('auth:abrirPrincipal', evento => {
-  // ===== VERIFICAÇÃO DE SESSÃO COMENTADA =====
-  // if (!sessao) return;
+  if (!sessao) return;
   abrirTela('principal');
 });
 // ===== CÓDIGO DA AULA 4 - FIM =====
@@ -206,26 +204,19 @@ function origemApp(evento) {
 }
 
 ipcMain.on('menu:abrir', (evento, destino) => {
-  // ===== VERIFICAÇÃO DE SESSÃO COMENTADA =====
-  // if (sessao && origemApp(evento) && cadastros.includes(destino)) {
-  //   abrirTela(destino);
-  // }
-  if (cadastros.includes(destino)) {
+  if (sessao && origemApp(evento) && cadastros.includes(destino)) {
     abrirTela(destino);
   }
 });
 
 ipcMain.on('menu:inicio', evento => {
-  // ===== VERIFICAÇÃO DE SESSÃO COMENTADA =====
-  // if (sessao && origemApp(evento)) {
-  //   janela.loadFile(path.join(__dirname, 'HTML/dashboard-executivo.html'));
-  // }
-  janela.loadFile(path.join(__dirname, 'HTML/dashboard-executivo.html'));
+  if (sessao && origemApp(evento)) {
+    janela.loadFile(path.join(__dirname, 'HTML/dashboard-executivo.html'));
+  }
 });
 
 ipcMain.on('auth:sair', async evento => {
-  // ===== VERIFICAÇÃO DE SESSÃO COMENTADA =====
-  // if (!sessao) return;
+  if (!sessao) return;
   const usuarioSaindo = sessao?.usuario || 'sistema';
   const idSaindo = sessao?.id || 0;
   sessao = null;
@@ -239,9 +230,7 @@ ipcMain.on('auth:sair', async evento => {
     icone: 'fa-sign-out-alt'
   }).catch(() => {});
   if (janela && !janela.isDestroyed()) {
-    // ===== LOGIN COMENTADO - VOLTA PARA O DASHBOARD =====
-    // janela.loadFile(path.join(__dirname, 'HTML/login.html'));
-    janela.loadFile(path.join(__dirname, 'HTML/dashboard-executivo.html'));
+    janela.loadFile(path.join(__dirname, 'HTML/login.html'));
   }
 });
 
@@ -269,10 +258,9 @@ function registrarCadastro(pagina, nome, cadastro) {
       defaultId: 0,
       cancelId: 0
     });
-    // ===== VERIFICAÇÃO DE SESSÃO COMENTADA =====
-    // if (escolha.response !== 1 || sessao !== sessaoAtual || !origemValida(evento, pagina)) {
-    //   return { cancelado: true };
-    // }
+    if (escolha.response !== 1 || sessao !== sessaoAtual || !origemValida(evento, pagina)) {
+      return { cancelado: true };
+    }
     if (escolha.response !== 1) {
       return { cancelado: true };
     }
@@ -295,10 +283,9 @@ registrarCadastro('mensalidades', 'mensalidade', db.mensalidades);
 
 function registrarDashboard(operacao, acao) {
   ipcMain.handle('dashboard:' + operacao, async (evento, dados) => {
-    // ===== VERIFICAÇÃO DE SESSÃO COMENTADA =====
-    // if (!sessao || !origemApp(evento)) {
-    //   return { ok: false, erro: 'Acesso ao dashboard não autorizado.' };
-    // }
+    if (!sessao || !origemApp(evento)) {
+      return { ok: false, erro: 'Acesso ao dashboard não autorizado.' };
+    }
     try {
       return { ok: true, dados: await acao(dados, evento) };
     } catch (erro) {
@@ -361,10 +348,9 @@ registrarDashboard('excluirMatricula', async (id, evento) => {
     defaultId: 0,
     cancelId: 0
   });
-  // ===== VERIFICAÇÃO DE SESSÃO COMENTADA =====
-  // if (escolha.response !== 1 || sessao !== sessaoAtual || !origemApp(evento)) {
-  //   return { cancelado: true };
-  // }
+    if (escolha.response !== 1 || sessao !== sessaoAtual || !origemApp(evento)) {
+      return { cancelado: true };
+    }
   if (escolha.response !== 1) {
     return { cancelado: true };
   }
@@ -434,8 +420,7 @@ registrarDashboard('resumoMensalidades', () => db.mensalidades.resumo());
 registrarDashboard('inadimplencia', () => db.mensalidades.inadimplencia());
 
 function criarJanela() {
-  // ===== CÓDIGO DE LOGIN COMENTADO - ACESSO DIRETO AO DASHBOARD =====
-  // sessao = null;
+  sessao = null;
   const { width: larguraTela, height: alturaTela } =
     screen.getPrimaryDisplay().workAreaSize;
   janela = new BrowserWindow({
@@ -452,8 +437,7 @@ function criarJanela() {
   });
   janela.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   janela.webContents.on('will-navigate', evento => evento.preventDefault());
-  // janela.loadFile(path.join(__dirname, 'HTML/login.html'));
-  janela.loadFile(path.join(__dirname, 'HTML/dashboard-executivo.html'));
+  janela.loadFile(path.join(__dirname, 'HTML/login.html'));
   janela.on('closed', () => {
     sessao = null;
     janela = null;

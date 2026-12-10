@@ -1,5 +1,145 @@
 [
   {
+    "id": 1796916738444,
+    "uid": "17c40f4f-0d66-44c8-a358-e61f6a56e3fe",
+    "usuario": "admin",
+    "acao": "acesso",
+    "entidade": "sessao",
+    "entidade_id": 1,
+    "titulo": "Sessão encerrada",
+    "detalhes": "",
+    "cor": "red",
+    "icone": "fa-sign-out-alt",
+    "criado_em": "2026-12-10T15:32:18.444Z",
+    "sincronizado": true
+  },
+  {
+    "id": 1796916724452,
+    "uid": "f1f56d08-1db8-40cc-801f-92c7121f7c3c",
+    "usuario": "admin",
+    "acao": "criacao",
+    "entidade": "matriculas",
+    "entidade_id": 182,
+    "titulo": "Matrícula #182 - Carlos Eduardo (Inteligência Artificial) adicionado",
+    "detalhes": "",
+    "cor": "orange",
+    "icone": "fa-user-plus",
+    "criado_em": "2026-12-10T15:32:04.452Z",
+    "sincronizado": true
+  },
+  {
+    "id": 1796916664366,
+    "uid": "9f2828b6-a0d4-494a-89eb-3b99691f4e30",
+    "usuario": "admin",
+    "acao": "alteracao",
+    "entidade": "matriculas",
+    "entidade_id": 78,
+    "titulo": "Matrícula #78 transferida (Aaron Paul)",
+    "detalhes": "Redes de Computadores → Inteligência Artificial",
+    "cor": "blue",
+    "icone": "fa-exchange-alt",
+    "criado_em": "2026-12-10T15:31:04.366Z",
+    "sincronizado": true
+  },
+  {
+    "id": 1796916628864,
+    "uid": "84ca798b-83be-4034-bd8f-1c3ed56d7f88",
+    "usuario": "admin",
+    "acao": "alteracao",
+    "entidade": "vagas",
+    "entidade_id": 2,
+    "titulo": "Vagas de \"Análise e Desenvolvimento de Sistemas\" alteradas",
+    "detalhes": "40 → 15 vagas",
+    "cor": "green",
+    "icone": "fa-door-open",
+    "criado_em": "2026-12-10T15:30:28.864Z",
+    "sincronizado": true
+  },
+  {
+    "id": 1796916624287,
+    "uid": "ebb48808-a942-490f-be57-0d2bdbed7d18",
+    "usuario": "admin",
+    "acao": "alteracao",
+    "entidade": "vagas",
+    "entidade_id": 2,
+    "titulo": "Vagas de \"Análise e Desenvolvimento de Sistemas\" alteradas",
+    "detalhes": "82 → 40 vagas",
+    "cor": "green",
+    "icone": "fa-door-open",
+    "criado_em": "2026-12-10T15:30:24.287Z",
+    "sincronizado": true
+  },
+  {
+    "id": 1796916486623,
+    "uid": "87643fc2-926c-4988-907c-53581c3bf71f",
+    "usuario": "admin",
+    "acao": "criacao",
+    "entidade": "alunos",
+    "entidade_id": 181,
+    "titulo": "Aluno #181 - teste adicionado",
+    "detalhes": "teste@gmail.com",
+    "cor": "orange",
+    "icone": "fa-user-plus",
+    "criado_em": "2026-12-10T15:28:06.623Z",
+    "sincronizado": true
+  },
+  {
+    "id": 1796916357747,
+    "uid": "442a3d10-4f74-4b75-9cd2-5a2ac5e1c475",
+    "usuario": "admin",
+    "acao": "acesso",
+    "entidade": "sessao",
+    "entidade_id": 1,
+    "titulo": "Login realizado no sistema",
+    "detalhes": "",
+    "cor": "green",
+    "icone": "fa-sign-in-alt",
+    "criado_em": "2026-12-10T15:25:57.747Z",
+    "sincronizado": true
+  },
+  {
+    "id": 1796916295513,
+    "uid": "21af2a5f-15f5-4d09-8acf-5f48293bed0f",
+    "usuario": "admin",
+    "acao": "acesso",
+    "entidade": "sessao",
+    "entidade_id": 1,
+    "titulo": "Login realizado no sistema",
+    "detalhes": "",
+    "cor": "green",
+    "icone": "fa-sign-in-alt",
+    "criado_em": "2026-12-10T15:24:55.513Z",
+    "sincronizado": true
+  },
+  {
+    "id": 1796916204844,
+    "uid": "232d8952-dbc4-4614-b486-417bf04fc5b6",
+    "usuario": "admin",
+    "acao": "acesso",
+    "entidade": "sessao",
+    "entidade_id": 1,
+    "titulo": "Login realizado no sistema",
+    "detalhes": "",
+    "cor": "green",
+    "icone": "fa-sign-in-alt",
+    "criado_em": "2026-12-10T15:23:24.844Z",
+    "sincronizado": true
+  },
+  {
+    "id": 1796915890363,
+    "uid": "476157b8-6234-4615-bd3e-a485cbfd6157",
+    "usuario": "admin",
+    "acao": "acesso",
+    "entidade": "sessao",
+    "entidade_id": 1,
+    "titulo": "Login realizado no sistema",
+    "detalhes": "",
+    "cor": "green",
+    "icone": "fa-sign-in-alt",
+    "criado_em": "2026-12-10T15:18:10.363Z",
+    "sincronizado": true
+  },
+  {
     "id": 1796831386767,
     "uid": "ca678256-0179-4f05-936b-7f901c736d3c",
     "usuario": "admin",
@@ -11,7 +151,7 @@
     "cor": "green",
     "icone": "fa-sign-in-alt",
     "criado_em": "2026-12-09T15:49:46.767Z",
-    "sincronizado": false
+    "sincronizado": true
   },
   {
     "id": 1796780268272,
@@ -23,6 +163,7 @@
     "detalhes": "",
     "cor": "green",
     "icone": "fa-sign-in-alt",
-    "criado_em": "2026-12-09T01:37:48.272Z"
+    "criado_em": "2026-12-09T01:37:48.272Z",
+    "sincronizado": true
   }
 ]
