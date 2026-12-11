@@ -31,102 +31,109 @@ function criarGrafico(id, config) {
   return new Chart(canvas.getContext('2d'), config);
 }
 
-const mainChart = criarGrafico('mainChart', {
-  type: 'line',
-  data: {
-    labels: ['JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ'],
-    datasets: [{
-      label: 'Matrículas',
-      data: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-      borderColor: '#e14eca',
-      backgroundColor: 'rgba(225, 78, 202, 0.1)',
-      borderWidth: 3,
-      fill: true,
-      tension: 0.4,
-      pointRadius: 4,
-      pointBackgroundColor: '#e14eca',
-      pointBorderColor: '#fff',
-      pointBorderWidth: 2
-    }]
-  },
-  options: {
-    ...chartOptions,
-    plugins: {
-      ...chartOptions.plugins,
-      tooltip: {
-        ...chartOptions.plugins.tooltip,
-        callbacks: {
-          label: function(context) {
-            const rotulo = mainChart?.data?.datasets?.[0]?.label || 'valor';
-            return `${context.parsed.y} ${rotulo.toLowerCase()}`;
+let mainChart = null;
+let chartEntrada = null;
+let chartOcupacao = null;
+let chartRetencao = null;
+
+function inicializarGraficos() {
+  mainChart = criarGrafico('mainChart', {
+    type: 'line',
+    data: {
+      labels: ['JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ'],
+      datasets: [{
+        label: 'Matrículas',
+        data: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+        borderColor: '#e14eca',
+        backgroundColor: 'rgba(225, 78, 202, 0.1)',
+        borderWidth: 3,
+        fill: true,
+        tension: 0.4,
+        pointRadius: 4,
+        pointBackgroundColor: '#e14eca',
+        pointBorderColor: '#fff',
+        pointBorderWidth: 2
+      }]
+    },
+    options: {
+      ...chartOptions,
+      plugins: {
+        ...chartOptions.plugins,
+        tooltip: {
+          ...chartOptions.plugins.tooltip,
+          callbacks: {
+            label: function(context) {
+              const rotulo = mainChart?.data?.datasets?.[0]?.label || 'valor';
+              return `${context.parsed.y} ${rotulo.toLowerCase()}`;
+            }
           }
         }
       }
     }
-  }
-});
+  });
 
-const chartEntrada = criarGrafico('chart1', {
-  type: 'line',
-  data: {
-    labels: ['JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ'],
-    datasets: [{
-      label: 'Matrículas',
-      data: [0, 0, 0, 0, 0, 0],
-      borderColor: '#e14eca',
-      backgroundColor: 'rgba(225, 78, 202, 0.1)',
-      borderWidth: 2,
-      fill: true,
-      tension: 0.4,
-      pointRadius: 3
-    }]
-  },
-  options: chartOptions
-});
+  chartEntrada = criarGrafico('chart1', {
+    type: 'line',
+    data: {
+      labels: ['JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ'],
+      datasets: [{
+        label: 'Matrículas',
+        data: [0, 0, 0, 0, 0, 0],
+        borderColor: '#e14eca',
+        backgroundColor: 'rgba(225, 78, 202, 0.1)',
+        borderWidth: 2,
+        fill: true,
+        tension: 0.4,
+        pointRadius: 3
+      }]
+    },
+    options: chartOptions
+  });
 
-const chartOcupacao = criarGrafico('chart2', {
-  type: 'bar',
-  data: {
-    labels: [],
-    datasets: [{
-      label: 'Ocupação',
-      data: [],
-      backgroundColor: ['#1d8cf8', '#e14eca', '#00f2c3', '#fd5d93', '#ff8d72', '#ffd600'],
-      borderRadius: 6
-    }]
-  },
-  options: {
-    ...chartOptions,
-    plugins: {
-      ...chartOptions.plugins,
-      tooltip: {
-        ...chartOptions.plugins.tooltip,
-        callbacks: {
-          label: function(context) {
-            return `${context.parsed.y}% ocupado`;
+  chartOcupacao = criarGrafico('chart2', {
+    type: 'bar',
+    data: {
+      labels: [],
+      datasets: [{
+        label: 'Ocupação',
+        data: [],
+        backgroundColor: ['#1d8cf8', '#e14eca', '#00f2c3', '#fd5d93', '#ff8d72', '#ffd600'],
+        borderRadius: 6
+      }]
+    },
+    options: {
+      ...chartOptions,
+      plugins: {
+        ...chartOptions.plugins,
+        tooltip: {
+          ...chartOptions.plugins.tooltip,
+          callbacks: {
+            label: function(context) {
+              return `${context.parsed.y}% ocupado`;
+            }
           }
         }
       }
     }
-  }
-});
+  });
 
-criarGrafico('chart3', {
-  type: 'line',
-  data: {
-    labels: ['JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ'],
-    datasets: [{
-      label: 'Retenção',
-      data: [92, 93, 94, 93.5, 94, 94.2],
-      borderColor: '#00f2c3',
-      backgroundColor: 'rgba(0, 242, 195, 0.1)',
-      borderWidth: 2,
-      fill: true,
-      tension: 0.4
-    }]
-  },
-  options: chartOptions
-});
+  chartRetencao = criarGrafico('chart3', {
+    type: 'line',
+    data: {
+      labels: ['JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ'],
+      datasets: [{
+        label: 'Retenção',
+        data: [92, 93, 94, 93.5, 94, 94.2],
+        borderColor: '#00f2c3',
+        backgroundColor: 'rgba(0, 242, 195, 0.1)',
+        borderWidth: 2,
+        fill: true,
+        tension: 0.4
+      }]
+    },
+    options: chartOptions
+  });
+}
 
 function conferir(resposta, fallback = 'Não foi possível carregar os dados.') {
   if (!resposta || !resposta.ok) {
@@ -706,6 +713,11 @@ document.addEventListener('keydown', function(e) {
 
 async function carregarDashboard() {
   try {
+    // Inicializar gráficos na primeira carga
+    if (!mainChart || !chartEntrada || !chartOcupacao || !chartRetencao) {
+      inicializarGraficos();
+    }
+
     const [totais, ocupacao, pendentes, historico] = await Promise.all([
       conferir(await window.dashboard.totais()),
       conferir(await window.dashboard.ocupacaoPorCurso()),
@@ -792,8 +804,11 @@ document.getElementById('kpiMatriculas').addEventListener('click', () => window.
 document.getElementById('kpiVagas').addEventListener('click', () => window.menu.abrir('gestao_vagas'));
 document.getElementById('kpiCursos').addEventListener('click', () => window.menu.abrir('cursos'));
 
-renderCalendar(currentMonth, currentYear);
-carregarDashboard();
+document.addEventListener('DOMContentLoaded', () => {
+  renderCalendar(currentMonth, currentYear);
+  carregarDashboard();
+});
+
 window.addEventListener('focus', carregarHistorico);
 window.openModal = openModal;
 window.closeModal = closeModal;
